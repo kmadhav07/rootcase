@@ -16,8 +16,8 @@
         "Ruff and Pytest both pass"
       ],
       "verify": "uv sync --locked && uv run ruff check . && uv run ruff format --check . && uv run pytest",
-      "passes": false,
-      "evidence": null
+      "passes": true,
+      "evidence": "2026-12-24, clean local clone of commit 07708e0, which includes uv.lock. uv sync --locked: exit 0, 7 packages installed, Python 3.12.13. ruff check: 'All checks passed!'. ruff format --check: '6 files already formatted'. pytest: '3 passed' (shop, rootcase and evals import)."
     },
     {
       "id": "M0-02",
@@ -27,8 +27,8 @@
         "The check is proven by a deliberately bad import that it catches"
       ],
       "verify": "uv run pytest tests/test_boundaries.py",
-      "passes": false,
-      "evidence": null
+      "passes": true,
+      "evidence": "2026-12-24, working tree that became the commit 'M0-02: import boundary'. pytest tests/test_boundaries.py: 10 failed, 7 passed before the checker was written; all 17 pass after. Full suite: '20 passed'. Ruff check and format pass. A real 'from evals.labels import answer as a' planted in a throwaway copy of src/rootcase failed with 'sneaky.py:1 imports evals.labels'. Known limit: dynamic imports such as importlib.import_module('shop') are not caught."
     },
     {
       "id": "M0-03",
