@@ -41,7 +41,7 @@
       ],
       "verify": "gh repo view --json visibility && gh run list --branch main --limit 1",
       "passes": false,
-      "evidence": null
+      "evidence": "2026-12-24. Repo kmadhav07/rootcase is PUBLIC, approved by the user. Run 51629112135 on main (4a4bf3c): success, '20 passed'. Run 51629497263 on a temporary branch with 'import shop' in src/rootcase: failure as intended, 'sneaky.py:1 imports shop'. A pattern search of the full git history found no keys. The first push of that temporary branch, made at the same moment as the workflow file, started no run; the next push did."
     },
     {
       "id": "M0-04",
