@@ -1,0 +1,23 @@
+[project]
+name = "rootcase"
+version = "0.1.0"
+description = "Turns an alert into a cited diagnosis and an honest count of affected customers."
+requires-python = "==3.12.*"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+[build-system]
+requires = ["uv_build>=0.9.26,<0.10"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+# One project, three packages, all in src/.
+module-name = ["shop", "rootcase", "evals"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

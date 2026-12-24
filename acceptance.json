@@ -1,0 +1,126 @@
+{
+  "milestone": "M0",
+  "goal": "Prove the risky assumptions before building: cases replay offline, the free LLM quota is enough, and the stack fits in 8 GB.",
+  "rules": [
+    "Work top to bottom, one item at a time.",
+    "Agents may change only 'passes' and 'evidence'. Only the user may add, edit or delete items.",
+    "Set 'passes' to true only after running 'verify'. Put the command and its real result in 'evidence'."
+  ],
+  "items": [
+    {
+      "id": "M0-01",
+      "title": "Project skeleton",
+      "done_when": [
+        "uv installs the project on Python 3.12 from a committed lockfile",
+        "Packages shop, rootcase and evals exist and can be imported",
+        "Ruff and Pytest both pass"
+      ],
+      "verify": "uv sync --locked && uv run ruff check . && uv run ruff format --check . && uv run pytest",
+      "passes": false,
+      "evidence": null
+    },
+    {
+      "id": "M0-02",
+      "title": "Import boundary",
+      "done_when": [
+        "An automated check fails if rootcase imports shop or evals",
+        "The check is proven by a deliberately bad import that it catches"
+      ],
+      "verify": "uv run pytest tests/test_boundaries.py",
+      "passes": false,
+      "evidence": null
+    },
+    {
+      "id": "M0-03",
+      "title": "Public repo and CI",
+      "done_when": [
+        "The GitHub repo is public, created only after the user says yes",
+        "GitHub Actions runs the M0-01 and M0-02 checks on every push and pull request",
+        "The latest run on main is green",
+        "No secrets are in the git history"
+      ],
+      "verify": "gh repo view --json visibility && gh run list --branch main --limit 1",
+      "passes": false,
+      "evidence": null
+    },
+    {
+      "id": "M0-04",
+      "title": "Case schema, version 1",
+      "done_when": [
+        "Manifest, evidence and impact hold every field listed in PLAN.md section 3",
+        "The private label has its own schema and is not part of the case folder",
+        "Tests show a valid case is accepted, and that a missing field, wrong type, unknown schema version or duplicate evidence ID is rejected with a clear message"
+      ],
+      "verify": "uv run pytest tests/test_case_schema.py",
+      "passes": false,
+      "evidence": null
+    },
+    {
+      "id": "M0-05",
+      "title": "Three handwritten cases",
+      "done_when": [
+        "One known fault (provider timeout), one healthy traffic spike, and one unusual fault (expired TLS certificate between Orders and Payments)",
+        "All three match the schema, and their checksums and item counts are correct",
+        "The user has personally written each label's reference evidence (agents may guide and validate, not write it), and every evidence ID in it exists in the case",
+        "Labels are stored outside the case folders, and case IDs and contents do not give away the answer",
+        "The unusual fault is recorded as used, so it cannot be a held-out unseen family in M5"
+      ],
+      "verify": "uv run pytest tests/test_handwritten_cases.py, then the user reads all three cases",
+      "passes": false,
+      "evidence": null
+    },
+    {
+      "id": "M0-06",
+      "title": "Offline replay",
+      "done_when": [
+        "One command loads a case and prints its time window, evidence timeline, impact counts and known gaps",
+        "It works for all three cases with network access blocked and no API key set",
+        "It never reads the private labels, and running it twice gives identical output",
+        "It gives no diagnosis: rules start in M1"
+      ],
+      "verify": "uv run pytest tests/test_replay.py && uv run rootcase replay cases/case-001",
+      "passes": false,
+      "evidence": null
+    },
+    {
+      "id": "M0-07",
+      "title": "Throwaway LLM trial",
+      "done_when": [
+        "Both LLM methods (one call, and a tool loop of at most 9 calls) run on all three cases using one current Groq model",
+        "Each run records model, date, requests, input, cached and output tokens, and the raw answer",
+        "Evidence size per case is recorded, with a note on whether real captures will be larger",
+        "The code lives in spikes/, nothing in the three packages imports it, and the API key comes only from the environment"
+      ],
+      "verify": "Read the saved run records in docs/m0/ and recompute the token totals from them",
+      "passes": false,
+      "evidence": null
+    },
+    {
+      "id": "M0-08",
+      "title": "Quota row chosen",
+      "done_when": [
+        "Uncached tokens per case = input - cached + output, added across both LLM methods",
+        "The highest of the three cases, not the average, selects the row in PLAN.md section 6",
+        "Requests per case also fit the daily limit, and Groq's current limits were rechecked",
+        "The user has approved the choice, written in docs/m0/quota.md. Over 60K means stop and redesign"
+      ],
+      "verify": "The user reviews docs/m0/quota.md",
+      "passes": false,
+      "evidence": null
+    },
+    {
+      "id": "M0-09",
+      "title": "Memory test on the Mac",
+      "done_when": [
+        "Before the test: Mac restarted, Docker set to 2 GB and 4 CPUs, Chrome closed",
+        "PostgreSQL and the collector run in Docker, two small placeholder FastAPI services run directly, and k6 sends a constant rate for 15 minutes",
+        "Swap is sampled every 30 seconds and ends no more than 100 MB above its starting value (provisional: repeat with real services in M1)",
+        "Memory pressure and actual CPU and memory use of each process and container are recorded too",
+        "No container is killed for memory, and the raw samples are saved in docs/m0/"
+      ],
+      "verify": "Run the memory test script and compare its first and last swap samples",
+      "passes": false,
+      "evidence": null
+    }
+  ]
+}

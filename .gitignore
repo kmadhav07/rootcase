@@ -1,0 +1,13 @@
+# Rebuilt by uv
+.venv/
+
+# Python and tool caches
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets
+.env
+
+# macOS
+.DS_Store
