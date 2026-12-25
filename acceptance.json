@@ -67,7 +67,7 @@
       ],
       "verify": "uv run pytest tests/test_handwritten_cases.py, then the user reads all three cases",
       "passes": true,
-      "evidence": "2026-12-26. pytest tests/test_handwritten_cases.py: '15 passed'. Full suite: '95 passed'. Ruff check and format pass. A made-up evidence ID in a copy of a label made the test fail. AI assisted the user in investigating all three cases and selecting the evidence IDs; Claude named the two mechanisms. The user approved changing this item's criterion on 2026-12-26 to allow that for practice labels only. The expired TLS certificate is recorded as used in labels/README.md."
+      "evidence": "2026-12-26. pytest tests/test_handwritten_cases.py: '15 passed'. Full suite: '95 passed'. Ruff check and format pass. A made-up evidence ID in a copy of a label made the test fail. AI assisted the user in investigating all three cases and selecting the evidence IDs; Claude named the two mechanisms. The user approved changing this item's criterion on 2026-12-26 to allow that for practice labels only. The expired TLS certificate is recorded as used in labels/README.md. The user confirmed on 2026-12-26 that they read all three cases."
     },
     {
       "id": "M0-06",
