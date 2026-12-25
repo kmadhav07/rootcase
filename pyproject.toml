@@ -26,3 +26,5 @@ module-name = ["shop", "rootcase", "evals"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Throwaway trials. They are tested, but never installed with the packages.
+pythonpath = ["spikes"]
