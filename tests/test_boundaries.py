@@ -9,7 +9,7 @@ ROOTCASE = Path(__file__).parents[1] / "src" / "rootcase"
 FORBIDDEN = {"shop", "evals"}
 
 
-def find_forbidden_imports(package):
+def find_forbidden_imports(package, forbidden=FORBIDDEN):
     """Return 'file:line imports name' for each forbidden import in a folder."""
     problems = []
     for path in sorted(package.rglob("*.py")):
@@ -22,7 +22,7 @@ def find_forbidden_imports(package):
             else:
                 continue
             for name in names:
-                if name.split(".")[0] in FORBIDDEN:
+                if name.split(".")[0] in forbidden:
                     where = f"{path.relative_to(package)}:{node.lineno}"
                     problems.append(f"{where} imports {name}")
     return problems
@@ -78,3 +78,13 @@ def test_rootcase_respects_the_boundary():
     assert (ROOTCASE / "__init__.py").exists()
 
     assert find_forbidden_imports(ROOTCASE) == []
+
+
+@pytest.mark.parametrize("name", ["shop", "rootcase", "evals"])
+def test_no_package_imports_a_throwaway_spike(name):
+    spikes = {"spikes"} | {
+        path.name for path in (ROOTCASE.parents[1] / "spikes").iterdir()
+    }
+    assert "llm_trial" in spikes
+
+    assert find_forbidden_imports(ROOTCASE.parent / name, spikes) == []

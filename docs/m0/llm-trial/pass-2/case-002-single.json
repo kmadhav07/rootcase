@@ -1,0 +1,98 @@
+{
+ "case_id": "case-002",
+ "method": "single",
+ "date": "2026-12-25",
+ "settings": {
+  "model": "openai/gpt-oss-120b",
+  "temperature": 0,
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 3000
+ },
+ "instructions_sha256": "9606b8e6799658cb3c635f58cd05407cdbef007e68e1e3bfbf17ed19a988f446",
+ "evidence_size": {
+  "items": 47,
+  "first_message_chars": 4263,
+  "file_bytes": 11900
+ },
+ "totals": {
+  "requests": 1,
+  "rate_limited": 0,
+  "input": 2083,
+  "cached": 0,
+  "output": 1184,
+  "uncached": 3267,
+  "api_seconds": 2.05,
+  "waited_seconds": 0.0
+ },
+ "answer": {
+  "verdict": "insufficient_evidence",
+  "causes": [],
+  "evidence_for": [
+   {
+    "id": "ev-002",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-032",
+    "kind": "direct"
+   }
+  ],
+  "evidence_against": [
+   {
+    "id": "ev-003",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-010",
+    "kind": "direct"
+   }
+  ],
+  "missing_checks": [
+   "Explicit measurement of orders request timeout expirations",
+   "Detailed logs of provider timeout occurrences",
+   "Correlation of 504 responses with payment latency per request"
+  ],
+  "next_step": "Add instrumentation to capture when orders service returns a 504 due to payment latency, review and possibly increase the orders\u2011payments timeout setting, and monitor connection\u2011pool wait times to rule out starvation."
+ },
+ "problem": null,
+ "unknown_evidence_ids": [],
+ "raw_answer": "{\n  \"verdict\": \"insufficient_evidence\",\n  \"causes\": [],\n  \"evidence_for\": [\n    {\n      \"id\": \"ev-002\",\n      \"kind\": \"direct\"\n    },\n    {\n      \"id\": \"ev-032\",\n      \"kind\": \"direct\"\n    }\n  ],\n  \"evidence_against\": [\n    {\n      \"id\": \"ev-003\",\n      \"kind\": \"direct\"\n    },\n    {\n      \"id\": \"ev-010\",\n      \"kind\": \"direct\"\n    }\n  ],\n  \"missing_checks\": [\n    \"Explicit measurement of orders request timeout expirations\",\n    \"Detailed logs of provider timeout occurrences\",\n    \"Correlation of 504 responses with payment latency per request\"\n  ],\n  \"next_step\": \"Add instrumentation to capture when orders service returns a 504 due to payment latency, review and possibly increase the orders\u2011payments timeout setting, and monitor connection\u2011pool wait times to rule out starvation.\"\n}",
+ "tool_outputs": [],
+ "requests": [
+  {
+   "sent_at": "2026-12-25T21:24:03.020+00:00",
+   "waited_s": 0.0,
+   "latency_s": 2.048,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "stop",
+   "message": {
+    "role": "assistant",
+    "content": "{\n  \"verdict\": \"insufficient_evidence\",\n  \"causes\": [],\n  \"evidence_for\": [\n    {\n      \"id\": \"ev-002\",\n      \"kind\": \"direct\"\n    },\n    {\n      \"id\": \"ev-032\",\n      \"kind\": \"direct\"\n    }\n  ],\n  \"evidence_against\": [\n    {\n      \"id\": \"ev-003\",\n      \"kind\": \"direct\"\n    },\n    {\n      \"id\": \"ev-010\",\n      \"kind\": \"direct\"\n    }\n  ],\n  \"missing_checks\": [\n    \"Explicit measurement of orders request timeout expirations\",\n    \"Detailed logs of provider timeout occurrences\",\n    \"Correlation of 504 responses with payment latency per request\"\n  ],\n  \"next_step\": \"Add instrumentation to capture when orders service returns a 504 due to payment latency, review and possibly increase the orders\u2011payments timeout setting, and monitor connection\u2011pool wait times to rule out starvation.\"\n}",
+    "reasoning": "We need to decide verdict. Look at evidence: metrics show checkout_requests increasing, with many status_402 (declines) and some status_504 (gateway timeout). In ord-r16 window at 14:20 and 14:21, status_504 =0. In ord-r17 windows later, there are status_504 counts: ev-014 has 0, ev-018 has 0, ev-028 0, ev-035 0, ev-040 0, ev-046 0. Actually status_504 column shows 0 for all. Wait earlier metric for ord-r16 had status_504 column but values 0. So no timeouts? However earlier metric for ord-r16 had status_201 60, status_402 58, status_504 2 at ev-002. So there were 2 timeouts at 14:20:30. At ev-008 also 3 timeouts. So early period had some 504s. Later after deployment ord-r17, status_504 still 0. So maybe initial issue resolved.\n\nPayments metrics: charge_requests counts increase, errors column is 0 always. So payments not erroring.\n\nDB health: pool_in_use_max rises from 2 to 4, waiting always 0. No pool starvation.\n\nCPU percent: orders CPU rises to 49-55% after deployment, payments CPU up to 58% then down.\n\nLogs: warning \"connection pool use doubled in 90 s\" at 14:22:11, pool_in_use went from 2 to 4 (matches db health). No waiting.\n\nAlso payments WARN about retry_budget not set.\n\nTraces show orders call payments taking longer: first trace 174ms total, second 354ms, third 942ms. The third is long (almost 1s). Payments call took 872ms. That could cause orders to exceed timeout leading to 504? But status_504 after deployment is 0. However earlier 504s at 14:20:30 maybe due to provider_timeout (payments slow). Payments p95_ms at 14:20:30 is 188ms, later increases to 335ms, 338ms, etc. Not huge.\n\nBut the 504s early could be due to provider_timeout: orders waiting for payments response beyond its timeout. The metric shows orders p95_ms 242ms at ev-002, 242ms at ev-008. That's not huge. But maybe orders timeout threshold lower? Not sure.\n\nGiven evidence, there were some 504s early, but later none. Could be a transient provider timeout due to payments latency spike? However payments latency didn't spike dramatically early (p95 188ms). The traces show payments call 104ms early, later 299ms, later 872ms. The 872ms could cause timeout if orders timeout is lower (maybe 500ms). That could cause 504s later, but we don't see them.\n\nThus we have some evidence of occasional timeouts, but not enough to pinpoint cause. Could be provider_timeout or validation_regression? No validation errors.\n\nPool starvation not observed (waiting 0). Slow_query not observed (query_p95_ms low). So likely provider_timeout.\n\nBut we need evidence for and against. For: 504 status counts early, long payment call durations later, warning about connection pool use (maybe causing delay). Against: no pool waiting, payments errors 0, later no 504s.\n\nVerdict: insufficient_evidence? Because we have some hints but not conclusive cause.\n\nWe need to output JSON with verdict, causes (if diagnosed). Since insufficient_evidence, we should not include causes? The instruction: \"Give at most three causes, most likely first, and none unless the verdict is diagnosed.\" So if verdict is insufficient_evidence, causes array should be empty.\n\nWe need evidence_for and evidence_against arrays with IDs and kind. Provide at least one each.\n\nEvidence_for provider_timeout: ev-002 (status_504), ev-005 trace shows payments call 104ms (maybe not). Better: ev-032 trace shows payments call 872ms, long latency. Also ev-030 warning about metrics scrape delay (maybe not). Use ev-032 as direct evidence of long payment latency.\n\nEvidence_against: ev-010 db health shows no waiting, ev-020 etc. Also payments errors 0 ev-003 etc. Use ev-003 as direct evidence of no payment errors.\n\nMissing checks: maybe missing end-to-end latency thresholds, missing request timeout config, missing detailed logs of timeouts.\n\nNext step: increase monitoring of orders timeout, add tracing of timeout events, review orders timeout config.\n\nNow construct JSON.\n\n"
+   },
+   "usage": {
+    "queue_time": 0.158866447,
+    "prompt_tokens": 2083,
+    "prompt_time": 0.049633622,
+    "completion_tokens": 1184,
+    "completion_time": 1.749385444,
+    "total_tokens": 3267,
+    "total_time": 1.799019066,
+    "completion_tokens_details": {
+     "reasoning_tokens": 971
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "65",
+    "x-ratelimit-remaining-tokens": "2956",
+    "x-ratelimit-reset-requests": "8h23m59.999s",
+    "x-ratelimit-reset-tokens": "37.83s"
+   },
+   "error": null
+  }
+ ]
+}

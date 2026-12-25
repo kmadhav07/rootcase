@@ -1,0 +1,363 @@
+{
+ "case_id": "case-001",
+ "method": "tools",
+ "date": "2026-12-25",
+ "settings": {
+  "model": "openai/gpt-oss-120b",
+  "temperature": 0,
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 3000
+ },
+ "instructions_sha256": "9606b8e6799658cb3c635f58cd05407cdbef007e68e1e3bfbf17ed19a988f446",
+ "evidence_size": {
+  "items": 42,
+  "first_message_chars": 436,
+  "file_bytes": 11348
+ },
+ "totals": {
+  "requests": 6,
+  "rate_limited": 0,
+  "input": 9343,
+  "cached": 4864,
+  "output": 884,
+  "uncached": 5363,
+  "api_seconds": 2.33,
+  "waited_seconds": 39.15
+ },
+ "answer": {
+  "verdict": "diagnosed",
+  "causes": [
+   {
+    "id": "provider_timeout",
+    "description": "Payments service became slow (p95 > 1\u202fs, up to 6\u202fs) causing orders to exceed its 2\u202fs deadline and return 504"
+   }
+  ],
+  "evidence_for": [
+   {
+    "id": "ev-022",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-026",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-019",
+    "kind": "circumstantial"
+   },
+   {
+    "id": "ev-023",
+    "kind": "circumstantial"
+   }
+  ],
+  "evidence_against": [],
+  "missing_checks": [
+   "detailed payments service health (CPU, memory, GC pauses)",
+   "orders service timeout configuration and retry policy",
+   "database connection pool usage metrics"
+  ],
+  "next_step": "Investigate why payments latency spiked (e.g., load, resource contention), increase the orders service timeout or add back\u2011pressure/retry, and add monitoring for payments latency and orders timeout breaches."
+ },
+ "problem": null,
+ "unknown_evidence_ids": [],
+ "raw_answer": "{\n  \"verdict\": \"diagnosed\",\n  \"causes\": [\n    {\n      \"id\": \"provider_timeout\",\n      \"description\": \"Payments service became slow (p95 > 1\u202fs, up to 6\u202fs) causing orders to exceed its 2\u202fs deadline and return 504\"\n    }\n  ],\n  \"evidence_for\": [\n    { \"id\": \"ev-022\", \"kind\": \"direct\" },\n    { \"id\": \"ev-026\", \"kind\": \"direct\" },\n    { \"id\": \"ev-019\", \"kind\": \"circumstantial\" },\n    { \"id\": \"ev-023\", \"kind\": \"circumstantial\" }\n  ],\n  \"evidence_against\": [],\n  \"missing_checks\": [\n    \"detailed payments service health (CPU, memory, GC pauses)\",\n    \"orders service timeout configuration and retry policy\",\n    \"database connection pool usage metrics\"\n  ],\n  \"next_step\": \"Investigate why payments latency spiked (e.g., load, resource contention), increase the orders service timeout or add back\u2011pressure/retry, and add monitoring for payments latency and orders timeout breaches.\"\n}",
+ "tool_outputs": [
+  {
+   "name": "metrics",
+   "arguments": "{\"service\":\"orders\"}",
+   "output": "orders \"checkout_requests\" revision ord-r14\n  id time window_s started status_201 status_402 status_504 p50_ms p95_ms\n  ev-005 10:00:30.000 30 60 58 2 0 202 251\n  ev-010 10:01:00.000 30 60 58 2 0 192 246\n  ev-022 10:01:30.000 30 60 38 1 18 1163 2044\n  ev-030 10:02:00.000 30 60 32 2 27 1655 2040\n  ev-035 10:02:30.000 30 60 28 4 26 1558 2049\n  ev-037 10:03:00.000 30 60 30 3 27 1688 2048\n  ev-041 10:03:30.000 30 60 29 2 30 1822 2046"
+  },
+  {
+   "name": "metrics",
+   "arguments": "{\"service\":\"payments\"}",
+   "output": "payments \"charge_requests\" revision pay-r7\n  id time window_s finished errors p50_ms p95_ms\n  ev-006 10:00:30.200 30 60 0 152 186\n  ev-011 10:01:00.200 30 60 0 136 185\npayments \"process_cpu_percent\" revision pay-r7\n  id time avg\n  ev-013 10:01:00.600 24\npayments \"charge_requests\" revision pay-r8\n  id time window_s finished errors p50_ms p95_ms\n  ev-023 10:01:30.200 30 57 0 1109 5987\n  ev-031 10:02:00.200 30 58 0 1519 6365\n  ev-036 10:02:30.200 30 60 0 1646 6120\n  ev-038 10:03:00.200 30 60 0 1620 6625\n  ev-042 10:03:30.200 30 60 0 1764 6146\npayments \"process_cpu_percent\" revision pay-r8\n  id time avg\n  ev-033 10:02:00.600 27\n  ev-040 10:03:00.600 26"
+  },
+  {
+   "name": "logs",
+   "arguments": "{\"service\":\"orders\"}",
+   "output": "5x orders \"INFO\" \"checkout started\"\n  ev-003 10:00:28.040 ord-r14 {\"checkout\":\"chk-5057\"}\n  ev-007 10:00:40.015 ord-r14 {\"checkout\":\"chk-5081\"}\n  ev-015 10:01:05.025 ord-r14 {\"checkout\":\"chk-5131\"}\n  ev-017 10:01:06.526 ord-r14 {\"checkout\":\"chk-5134\"}\n  ev-025 10:01:40.517 ord-r14 {\"checkout\":\"chk-5202\"}\n2x orders \"ERROR\" \"payments call: no response within 2000 ms\"\n  ev-019 10:01:08.553 ord-r14 {\"checkout\":\"chk-5134\",\"operation\":\"op-5134\"}\n  ev-027 10:01:42.540 ord-r14 {\"checkout\":\"chk-5202\",\"operation\":\"op-5202\"}\n1x orders \"INFO\" \"operation lookup: charged, order confirmed\"\n  ev-021 10:01:09.553 ord-r14 {\"checkout\":\"chk-5134\",\"operation\":\"op-5134\"}\n1x orders \"INFO\" \"currency table refreshed\"\n  ev-024 10:01:37.300 ord-r14 {\"entries\":2}\n1x orders \"WARN\" \"operation lookup: pending, order left unconfirmed\"\n  ev-028 10:01:43.540 ord-r14 {\"checkout\":\"chk-5202\",\"operation\":\"op-5202\"}"
+  },
+  {
+   "name": "logs",
+   "arguments": "{\"service\":\"payments\"}",
+   "output": "1x payments \"WARN\" \"retry_budget not set, using default 3\"\n  ev-001 10:00:12.100 pay-r7 {}\n1x payments \"INFO\" \"charge declined\"\n  ev-004 10:00:28.254 pay-r7 {\"operation\":\"op-5057\",\"duration_ms\":165}\n4x payments \"INFO\" \"charge completed\"\n  ev-009 10:00:40.195 pay-r7 {\"operation\":\"op-5081\",\"duration_ms\":155}\n  ev-018 10:01:06.750 pay-r8 {\"operation\":\"op-5131\",\"duration_ms\":1679}\n  ev-020 10:01:09.347 pay-r8 {\"operation\":\"op-5134\",\"duration_ms\":2794}\n  ev-029 10:01:45.028 pay-r8 {\"operation\":\"op-5202\",\"duration_ms\":4488}\n1x payments \"WARN\" \"metrics scrape took 640 ms\"\n  ev-034 10:02:21.800 pay-r8 {}"
+  },
+  {
+   "name": "traces",
+   "arguments": "{\"service\":\"orders\"}",
+   "output": "3 traces; spans are service name start_ms+ms status\n  ev-008 10:00:40.015 ord-r14\n    \"orders\" \"POST /checkout\" 0+200 201\n    \"orders\" \"db: save order and operation\" 4+6 \"ok\"\n    \"orders\" \"call payments\" 26+155 \"ok\"\n    \"payments\" \"POST /charges\" 27+153 \"ok\"\n  ev-016 10:01:05.025 ord-r14\n    \"orders\" \"POST /checkout\" 0+1745 201\n    \"orders\" \"db: save order and operation\" 4+6 \"ok\"\n    \"orders\" \"call payments\" 46+1679 \"ok\"\n    \"payments\" \"POST /charges\" 47+1677 \"ok\"\n    \"payments\" \"wait: settlement ack\" 187+1536 \"ok\"\n  ev-026 10:01:40.517 ord-r14\n    \"orders\" \"POST /checkout\" 0+2024 504\n    \"orders\" \"db: save order and operation\" 4+6 \"ok\"\n    \"orders\" \"call payments\" 24+2000 \"deadline_exceeded\"\n    \"payments\" \"POST /charges\" 25+4486 \"ok\"\n    \"payments\" \"wait: settlement ack\" 152+4358 \"ok\""
+  }
+ ],
+ "requests": [
+  {
+   "sent_at": "2026-12-25T21:23:21.079+00:00",
+   "waited_s": 0.0,
+   "latency_s": 0.212,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "We need to investigate incident. Use tools to get metrics, logs, traces, deployments, impact. Let's start by fetching metrics for orders and payments.",
+    "tool_calls": [
+     {
+      "id": "fc_1b7abeea-29f8-4ad3-b48a-e4685a6bc05f",
+      "type": "function",
+      "function": {
+       "name": "metrics",
+       "arguments": "{\"service\":\"orders\"}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.047362353,
+    "prompt_tokens": 718,
+    "prompt_time": 0.005080407,
+    "completion_tokens": 57,
+    "completion_time": 0.088065252,
+    "total_tokens": 775,
+    "total_time": 0.093145659,
+    "prompt_tokens_details": {
+     "cached_tokens": 512
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 31
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "71",
+    "x-ratelimit-remaining-tokens": "4249",
+    "x-ratelimit-reset-requests": "6h57m36s",
+    "x-ratelimit-reset-tokens": "28.132s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-25T21:23:21.291+00:00",
+   "waited_s": 0.0,
+   "latency_s": 0.183,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "We see metrics with ev- IDs. Need also payments metrics.",
+    "tool_calls": [
+     {
+      "id": "fc_67259faa-ce2d-48ca-9422-e61aa607bf95",
+      "type": "function",
+      "function": {
+       "name": "metrics",
+       "arguments": "{\"service\":\"payments\"}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.04733094,
+    "prompt_tokens": 1007,
+    "prompt_time": 0.00580138,
+    "completion_tokens": 32,
+    "completion_time": 0.056064675,
+    "total_tokens": 1039,
+    "total_time": 0.061866055,
+    "prompt_tokens_details": {
+     "cached_tokens": 768
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 14
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "70",
+    "x-ratelimit-remaining-tokens": "3724",
+    "x-ratelimit-reset-requests": "7h12m0s",
+    "x-ratelimit-reset-tokens": "32.07s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-25T21:23:27.463+00:00",
+   "waited_s": 5.98,
+   "latency_s": 0.348,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "Orders metrics show p95 latency increasing dramatically after 10:01:30. Also status_504 (gateway timeout) appears: ev-022 has 1 timeout, ev-030 2, ev-035 4, ev-037 3, ev-041 2. So timeouts increasing.\n\nPayments metrics show charge_requests count decreasing after 10:01:30 (57,58,60,60,60) but p95 latency huge (up to 6 seconds). So provider_timeout possible.\n\nNow logs.",
+    "tool_calls": [
+     {
+      "id": "fc_cb13c401-1842-4db6-80c6-efcce8eac88e",
+      "type": "function",
+      "function": {
+       "name": "logs",
+       "arguments": "{\"service\":\"orders\"}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.049385137,
+    "prompt_tokens": 1344,
+    "prompt_time": 0.035334443,
+    "completion_tokens": 127,
+    "completion_time": 0.187909269,
+    "total_tokens": 1471,
+    "total_time": 0.223243712,
+    "prompt_tokens_details": {
+     "cached_tokens": 512
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 109
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "69",
+    "x-ratelimit-remaining-tokens": "3938",
+    "x-ratelimit-reset-requests": "7h26m24s",
+    "x-ratelimit-reset-tokens": "30.465s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-25T21:23:35.711+00:00",
+   "waited_s": 7.89,
+   "latency_s": 0.181,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "Payments logs.",
+    "tool_calls": [
+     {
+      "id": "fc_5bddd994-542f-461e-b7ab-9c090ef7b583",
+      "type": "function",
+      "function": {
+       "name": "logs",
+       "arguments": "{\"service\":\"payments\"}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.050943219,
+    "prompt_tokens": 1807,
+    "prompt_time": 0.013764751,
+    "completion_tokens": 22,
+    "completion_time": 0.030922371,
+    "total_tokens": 1829,
+    "total_time": 0.044687122,
+    "prompt_tokens_details": {
+     "cached_tokens": 1280
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 10
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "68",
+    "x-ratelimit-remaining-tokens": "3018",
+    "x-ratelimit-reset-requests": "7h40m48s",
+    "x-ratelimit-reset-tokens": "37.365s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-25T21:23:52.757+00:00",
+   "waited_s": 16.86,
+   "latency_s": 0.179,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "Traces.",
+    "tool_calls": [
+     {
+      "id": "fc_751010bf-7f9a-428a-a4ba-9c36f7f2b1f1",
+      "type": "function",
+      "function": {
+       "name": "traces",
+       "arguments": "{\"service\":\"orders\"}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.048573684,
+    "prompt_tokens": 2065,
+    "prompt_time": 0.008256626,
+    "completion_tokens": 23,
+    "completion_time": 0.03274063,
+    "total_tokens": 2088,
+    "total_time": 0.040997256,
+    "prompt_tokens_details": {
+     "cached_tokens": 1792
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 4
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "67",
+    "x-ratelimit-remaining-tokens": "4484",
+    "x-ratelimit-reset-requests": "7h55m12s",
+    "x-ratelimit-reset-tokens": "26.37s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-25T21:24:01.361+00:00",
+   "waited_s": 8.42,
+   "latency_s": 1.231,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "stop",
+   "message": {
+    "role": "assistant",
+    "content": "{\n  \"verdict\": \"diagnosed\",\n  \"causes\": [\n    {\n      \"id\": \"provider_timeout\",\n      \"description\": \"Payments service became slow (p95 > 1\u202fs, up to 6\u202fs) causing orders to exceed its 2\u202fs deadline and return 504\"\n    }\n  ],\n  \"evidence_for\": [\n    { \"id\": \"ev-022\", \"kind\": \"direct\" },\n    { \"id\": \"ev-026\", \"kind\": \"direct\" },\n    { \"id\": \"ev-019\", \"kind\": \"circumstantial\" },\n    { \"id\": \"ev-023\", \"kind\": \"circumstantial\" }\n  ],\n  \"evidence_against\": [],\n  \"missing_checks\": [\n    \"detailed payments service health (CPU, memory, GC pauses)\",\n    \"orders service timeout configuration and retry policy\",\n    \"database connection pool usage metrics\"\n  ],\n  \"next_step\": \"Investigate why payments latency spiked (e.g., load, resource contention), increase the orders service timeout or add back\u2011pressure/retry, and add monitoring for payments latency and orders timeout breaches.\"\n}",
+    "reasoning": "Traces show increasing latency for payments calls, and at ev-026 the orders call timed out (504) after 2000ms deadline, while payments took 4.5s.\n\nThus provider_timeout likely cause: payments slow, orders timeout.\n\nAlso possible slow_query? But orders DB spans are quick (6ms). So not DB.\n\nPool starvation? No evidence of connection wait.\n\nValidation regression? Not.\n\nThus cause: provider_timeout.\n\nNow need evidence IDs: ev-022, ev-030, ev-035, ev-037, ev-041 for timeouts; ev-026 trace shows deadline_exceeded; ev-019, ev-027 errors logs; ev-034 metrics scrape delay maybe not.\n\nWe need to produce JSON with verdict diagnosed, cause provider_timeout, evidence_for list IDs, evidence_against maybe none, missing_checks maybe \"db connection pool usage\", \"checkout request completeness\". Next step: monitor payments latency, increase timeout, investigate payments service performance.\n\nLet's compile.\n\nEvidence_for: ev-022 (status_504), ev-026 (trace deadline_exceeded), ev-019 (error log), ev-034 (metrics scrape delay maybe not needed). Also ev-023 etc show high p95 latency.\n\nPick a few: ev-022, ev-026, ev-019, ev-023 (payments high latency). Provide as direct or circumstantial. ev-022 direct (timeout). ev-026 direct (deadline_exceeded). ev-019 circumstantial (error log). ev-023 circumstantial (high latency). Evidence_against maybe none.\n\nMissing checks: \"payments service health metrics (CPU, memory)\", \"orders timeout configuration\", \"database connection pool metrics\". Provide.\n\nNext step: increase orders timeout, investigate payments performance, possibly add retries.\n\nNow produce JSON."
+   },
+   "usage": {
+    "queue_time": 0.048698042,
+    "prompt_tokens": 2402,
+    "prompt_time": 0.054955298,
+    "completion_tokens": 623,
+    "completion_time": 1.026523492,
+    "total_tokens": 3025,
+    "total_time": 1.08147879,
+    "completion_tokens_details": {
+     "reasoning_tokens": 367
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "66",
+    "x-ratelimit-remaining-tokens": "5443",
+    "x-ratelimit-reset-requests": "8h9m36s",
+    "x-ratelimit-reset-tokens": "19.177s"
+   },
+   "error": null
+  }
+ ]
+}

@@ -1,0 +1,187 @@
+{
+ "case_id": "case-003",
+ "method": "single",
+ "date": "2026-12-25",
+ "settings": {
+  "model": "openai/gpt-oss-120b",
+  "temperature": 0,
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 3000
+ },
+ "instructions_sha256": "9606b8e6799658cb3c635f58cd05407cdbef007e68e1e3bfbf17ed19a988f446",
+ "evidence_size": {
+  "items": 53,
+  "first_message_chars": 4904,
+  "file_bytes": 14017
+ },
+ "totals": {
+  "requests": 1,
+  "rate_limited": 0,
+  "input": 2369,
+  "cached": 0,
+  "output": 1196,
+  "uncached": 3565,
+  "api_seconds": 1.75,
+  "waited_seconds": 0.0
+ },
+ "answer": {
+  "verdict": "diagnosed",
+  "causes": [
+   {
+    "id": "other",
+    "description": "TLS certificate for payments expired at 2026-02-03T09:12:00Z, causing TLS handshake failures (connection_error) in orders when calling payments, leading to 502 Bad Gateway responses."
+   }
+  ],
+  "evidence_for": [
+   {
+    "id": "ev-001",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-027",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-043",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-028",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-044",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-033",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-036",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-047",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-052",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-032",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-035",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-046",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-051",
+    "kind": "direct"
+   }
+  ],
+  "evidence_against": [
+   {
+    "id": "ev-012",
+    "kind": "circumstantial"
+   },
+   {
+    "id": "ev-022",
+    "kind": "circumstantial"
+   },
+   {
+    "id": "ev-038",
+    "kind": "circumstantial"
+   },
+   {
+    "id": "ev-049",
+    "kind": "circumstantial"
+   },
+   {
+    "id": "ev-013",
+    "kind": "circumstantial"
+   },
+   {
+    "id": "ev-023",
+    "kind": "circumstantial"
+   },
+   {
+    "id": "ev-039",
+    "kind": "circumstantial"
+   },
+   {
+    "id": "ev-050",
+    "kind": "circumstantial"
+   },
+   {
+    "id": "ev-004",
+    "kind": "circumstantial"
+   },
+   {
+    "id": "ev-010",
+    "kind": "circumstantial"
+   },
+   {
+    "id": "ev-015",
+    "kind": "circumstantial"
+   },
+   {
+    "id": "ev-019",
+    "kind": "circumstantial"
+   }
+  ],
+  "missing_checks": [
+   "monitoring for TLS certificate expiry on payments service",
+   "alerting on upcoming certificate expiration",
+   "automatic certificate rotation / renewal process"
+  ],
+  "next_step": "Renew the payments service TLS certificate (or roll out a new cert) and restart the payments service; add monitoring and alerts for certificate expiry to prevent future handshake failures."
+ },
+ "problem": null,
+ "unknown_evidence_ids": [],
+ "raw_answer": "{\n  \"verdict\": \"diagnosed\",\n  \"causes\": [\n    {\n      \"id\": \"other\",\n      \"description\": \"TLS certificate for payments expired at 2026-02-03T09:12:00Z, causing TLS handshake failures (connection_error) in orders when calling payments, leading to 502 Bad Gateway responses.\"\n    }\n  ],\n  \"evidence_for\": [\n    { \"id\": \"ev-001\", \"kind\": \"direct\" },\n    { \"id\": \"ev-027\", \"kind\": \"direct\" },\n    { \"id\": \"ev-043\", \"kind\": \"direct\" },\n    { \"id\": \"ev-028\", \"kind\": \"direct\" },\n    { \"id\": \"ev-044\", \"kind\": \"direct\" },\n    { \"id\": \"ev-033\", \"kind\": \"direct\" },\n    { \"id\": \"ev-036\", \"kind\": \"direct\" },\n    { \"id\": \"ev-047\", \"kind\": \"direct\" },\n    { \"id\": \"ev-052\", \"kind\": \"direct\" },\n    { \"id\": \"ev-032\", \"kind\": \"direct\" },\n    { \"id\": \"ev-035\", \"kind\": \"direct\" },\n    { \"id\": \"ev-046\", \"kind\": \"direct\" },\n    { \"id\": \"ev-051\", \"kind\": \"direct\" }\n  ],\n  \"evidence_against\": [\n    { \"id\": \"ev-012\", \"kind\": \"circumstantial\" },\n    { \"id\": \"ev-022\", \"kind\": \"circumstantial\" },\n    { \"id\": \"ev-038\", \"kind\": \"circumstantial\" },\n    { \"id\": \"ev-049\", \"kind\": \"circumstantial\" },\n    { \"id\": \"ev-013\", \"kind\": \"circumstantial\" },\n    { \"id\": \"ev-023\", \"kind\": \"circumstantial\" },\n    { \"id\": \"ev-039\", \"kind\": \"circumstantial\" },\n    { \"id\": \"ev-050\", \"kind\": \"circumstantial\" },\n    { \"id\": \"ev-004\", \"kind\": \"circumstantial\" },\n    { \"id\": \"ev-010\", \"kind\": \"circumstantial\" },\n    { \"id\": \"ev-015\", \"kind\": \"circumstantial\" },\n    { \"id\": \"ev-019\", \"kind\": \"circumstantial\" }\n  ],\n  \"missing_checks\": [\n    \"monitoring for TLS certificate expiry on payments service\",\n    \"alerting on upcoming certificate expiration\",\n    \"automatic certificate rotation / renewal process\"\n  ],\n  \"next_step\": \"Renew the payments service TLS certificate (or roll out a new cert) and restart the payments service; add monitoring and alerts for certificate expiry to prevent future handshake failures.\"\n}",
+ "tool_outputs": [],
+ "requests": [
+  {
+   "sent_at": "2026-12-25T21:25:30.307+00:00",
+   "waited_s": 0.0,
+   "latency_s": 1.754,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "stop",
+   "message": {
+    "role": "assistant",
+    "content": "{\n  \"verdict\": \"diagnosed\",\n  \"causes\": [\n    {\n      \"id\": \"other\",\n      \"description\": \"TLS certificate for payments expired at 2026-02-03T09:12:00Z, causing TLS handshake failures (connection_error) in orders when calling payments, leading to 502 Bad Gateway responses.\"\n    }\n  ],\n  \"evidence_for\": [\n    { \"id\": \"ev-001\", \"kind\": \"direct\" },\n    { \"id\": \"ev-027\", \"kind\": \"direct\" },\n    { \"id\": \"ev-043\", \"kind\": \"direct\" },\n    { \"id\": \"ev-028\", \"kind\": \"direct\" },\n    { \"id\": \"ev-044\", \"kind\": \"direct\" },\n    { \"id\": \"ev-033\", \"kind\": \"direct\" },\n    { \"id\": \"ev-036\", \"kind\": \"direct\" },\n    { \"id\": \"ev-047\", \"kind\": \"direct\" },\n    { \"id\": \"ev-052\", \"kind\": \"direct\" },\n    { \"id\": \"ev-032\", \"kind\": \"direct\" },\n    { \"id\": \"ev-035\", \"kind\": \"direct\" },\n    { \"id\": \"ev-046\", \"kind\": \"direct\" },\n    { \"id\": \"ev-051\", \"kind\": \"direct\" }\n  ],\n  \"evidence_against\": [\n    { \"id\": \"ev-012\", \"kind\": \"circumstantial\" },\n    { \"id\": \"ev-022\", \"kind\": \"circumstantial\" },\n    { \"id\": \"ev-038\", \"kind\": \"circumstantial\" },\n    { \"id\": \"ev-049\", \"kind\": \"circumstantial\" },\n    { \"id\": \"ev-013\", \"kind\": \"circumstantial\" },\n    { \"id\": \"ev-023\", \"kind\": \"circumstantial\" },\n    { \"id\": \"ev-039\", \"kind\": \"circumstantial\" },\n    { \"id\": \"ev-050\", \"kind\": \"circumstantial\" },\n    { \"id\": \"ev-004\", \"kind\": \"circumstantial\" },\n    { \"id\": \"ev-010\", \"kind\": \"circumstantial\" },\n    { \"id\": \"ev-015\", \"kind\": \"circumstantial\" },\n    { \"id\": \"ev-019\", \"kind\": \"circumstantial\" }\n  ],\n  \"missing_checks\": [\n    \"monitoring for TLS certificate expiry on payments service\",\n    \"alerting on upcoming certificate expiration\",\n    \"automatic certificate rotation / renewal process\"\n  ],\n  \"next_step\": \"Renew the payments service TLS certificate (or roll out a new cert) and restart the payments service; add monitoring and alerts for certificate expiry to prevent future handshake failures.\"\n}",
+    "reasoning": "We need to decide verdict. Evidence shows failures: status_502 (bad gateway) and status_504 (gateway timeout) appear in orders checkout_requests after revision ord-r19. Also logs show TLS handshake failures causing payments call failed. payments_client_connections drop to 0 opened, many open_failed counts (16,48,60). This suggests provider_timeout? Actually TLS handshake failure indicates connection error, maybe due to payments service certificate expiration? Listener status shows certificate not_before 2025-11-05, not_after 2026-02-03T09:12:00Z. At 09:12:00 certificate expires. After that, TLS handshake fails, causing orders to fail to call payments, leading to 502 errors. This is a validation regression? Not exactly; it's a certificate expiration causing connection errors. Known causes list does not include cert expiration. So we use id \"other\" and describe mechanism.\n\nVerdict: diagnosed (technical fault and cause identified). Causes: other (certificate expiration causing TLS handshake failures). Could also include provider_timeout? But the error is connection_error, not timeout. So other.\n\nEvidence_for: certificate expiration (ev-001 shows not_after 09:12:00). TLS handshake failures logs ev-027, ev-043, ev-028, ev-044. Also payments_client_connections open_failed spikes ev-033, ev-036, ev-047, ev-052. Also checkout_requests status_502 spikes ev-032, ev-035, ev-046, ev-051.\n\nEvidence_against: maybe metrics show pool not starved, db health fine, CPU low, so not pool_starvation, slow_query, validation_regression, provider_timeout.\n\nMissing checks: certificate rotation monitoring, health check for TLS cert, alert on upcoming cert expiry.\n\nNext_step: rotate/renew payments TLS certificate, restart services, add monitoring for cert expiry.\n\nNow construct JSON. Include up to three causes, only one other. Provide evidence IDs.\n\nLet's list evidence_for IDs: ev-001 (cert expiry), ev-027, ev-043 (TLS handshake ended by client), ev-028, ev-044 (orders error), ev-033, ev-036, ev-047, ev-052 (open_failed). Also ev-032, ev-035, ev-046, ev-051 (502). Provide some.\n\nEvidence_against IDs: ev-012, ev-022, ev-038, ev-049 (db health fine), ev-013, ev-023, ev-039, ev-050 (cpu low), ev-004, ev-010, ev-015 (connections ok before), ev-019 (no failures before). Use some.\n\nMissing_checks list strings.\n\nNow produce JSON."
+   },
+   "usage": {
+    "queue_time": 0.04799381,
+    "prompt_tokens": 2369,
+    "prompt_time": 0.054916299,
+    "completion_tokens": 1196,
+    "completion_time": 1.514928396,
+    "total_tokens": 3565,
+    "total_time": 1.569844695,
+    "completion_tokens_details": {
+     "reasoning_tokens": 564
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "55",
+    "x-ratelimit-remaining-tokens": "1477",
+    "x-ratelimit-reset-requests": "10h48m0s",
+    "x-ratelimit-reset-tokens": "48.922s"
+   },
+   "error": null
+  }
+ ]
+}
