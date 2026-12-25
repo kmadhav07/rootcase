@@ -39,6 +39,14 @@ def parse_swap(text):
     return float(found[1])
 
 
+def parse_docker_swap(text):
+    """Swap used inside Docker's own machine. The Mac's swap figure leaves it out."""
+    sizes = dict(re.findall(r"(SwapTotal|SwapFree):\s+(\d+) kB", text))
+    if len(sizes) != 2:
+        return None
+    return round((int(sizes["SwapTotal"]) - int(sizes["SwapFree"])) / 1024, 1)
+
+
 def not_ready(
     docker_memory,
     docker_cpus,
@@ -165,6 +173,9 @@ def sample(second, processes):
         if "Docker.app" in line or "com.apple.Virtualization.VirtualMachine" in line
     ]
     record["docker_on_mac_mb"] = round(sum(docker) / 1024, 1)
+    record["docker_swap_mb"] = parse_docker_swap(
+        output(*COMPOSE, "exec", "-T", "postgres", "cat", "/proc/meminfo")
+    )
     record["containers"] = {
         item["Name"]: {"memory": item["MemUsage"], "cpu": item["CPUPerc"]}
         for item in map(

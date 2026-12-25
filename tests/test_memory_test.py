@@ -48,6 +48,13 @@ def test_unexpected_swap_text_is_an_error_not_zero():
         run.parse_swap("something else")
 
 
+def test_docker_swap_is_read_or_reported_as_unknown():
+    text = "SwapCached: 0 kB\nSwapTotal:  2097152 kB\nSwapFree:  1994752 kB\n"
+
+    assert run.parse_docker_swap(text) == 100.0
+    assert run.parse_docker_swap("") is None
+
+
 def test_steady_swap_passes():
     assert run.judge(**facts()) == ("pass", [])
 
