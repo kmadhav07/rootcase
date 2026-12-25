@@ -21,6 +21,7 @@ def facts(**changes):
         "killed_in_logs": False,
         "load": {"finished": 9000, "dropped": 0, "failed": 0},
         "expected_requests": 9000,
+        "spans": 36000,
     }
     return good | changes
 
@@ -96,11 +97,24 @@ def test_a_killed_database_process_fails():
         {"samples": []},
         {"containers": {}},
         {"load": None},
+        {"spans": 0},
+        {"spans": 30000},
         {"load": {"finished": 8000, "dropped": 0, "failed": 0}},
         {"load": {"finished": 9000, "dropped": 200, "failed": 0}},
         {"load": {"finished": 9000, "dropped": 0, "failed": 200}},
     ],
-    ids=["short", "gaps", "none", "no-stack", "no-k6", "too-few", "dropped", "failed"],
+    ids=[
+        "short",
+        "gaps",
+        "none",
+        "no-stack",
+        "no-k6",
+        "no-traces",
+        "lost-traces",
+        "too-few",
+        "dropped",
+        "failed",
+    ],
 )
 def test_a_weak_test_is_inconclusive_not_a_pass(change):
     result, reasons = run.judge(**facts(**change))

@@ -24,6 +24,7 @@ GIB = 1024**3
 EVERY = 30  # Seconds between samples.
 RATE = 10  # Checkouts a second. PLAN.md needs at least 100 in 30 seconds.
 MAX_GROWTH_MB = 100
+SPANS = 4  # Per checkout: three in orders, one in payments.
 MAX_LOST = 0.01  # Share of requests that may be missing, dropped or failed.
 
 
@@ -83,6 +84,7 @@ def judge(
     killed_in_logs,
     load,
     expected_requests,
+    spans,
     swap_before=None,
 ):
     """Return (result, reasons). A test that did not really load the Mac cannot pass."""
@@ -114,6 +116,8 @@ def judge(
         or load["failed"] > allowed
     ):
         doubts.append(f"load was not steady: {load}")
+    if spans < expected_requests * SPANS * (1 - MAX_LOST):
+        doubts.append(f"the collector saved only {spans} spans")
     if failures:
         return "fail", failures + doubts
     return ("inconclusive", doubts) if doubts else ("pass", [])
@@ -212,6 +216,18 @@ def container_states():
     return states
 
 
+def saved_spans(folder):
+    """Count the spans the collector wrote, to prove that it really worked."""
+    copy = folder / "traces.tmp"
+    output(*COMPOSE, "cp", "collector:/capture/traces.jsonl", str(copy))
+    if not copy.exists():
+        return 0
+    with copy.open(encoding="utf-8") as file:
+        count = sum(line.count('"spanId"') for line in file)
+    copy.unlink()
+    return count
+
+
 def wait_for(url, seconds=60):
     for _ in range(seconds * 2):
         try:
@@ -271,6 +287,8 @@ def measure(folder, seconds):
                 file.flush()
                 print(f"{samples[-1]['second']:>6} s  swap {samples[-1]['swap_mb']} MB")
         processes["k6"].wait(timeout=60)
+        time.sleep(6)  # The services send their last spans within five seconds.
+        spans = saved_spans(folder)
         containers = container_states()
         logs = output(*COMPOSE, "logs", "--no-color", "postgres")
     finally:
@@ -287,6 +305,7 @@ def measure(folder, seconds):
         "killed_in_logs": "terminated by signal 9" in logs,
         "load": load,
         "expected_requests": seconds * RATE,
+        "spans": spans,
         "swap_before": before,
     }
 
