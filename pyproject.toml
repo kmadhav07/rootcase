@@ -2,6 +2,9 @@
 name = "rootcase"
 version = "0.1.0"
 description = "Turns an alert into a cited diagnosis and an honest count of affected customers."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = "==3.12.*"
 dependencies = [
     "pydantic>=2.14.4",
@@ -15,14 +18,21 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.8",
 ]
-memory-test = [
+# What the shop needs. Replay must work without it.
+shop = [
     "fastapi>=0.168.5",
-    "httpx>=0.29.0",
-    "opentelemetry-exporter-otlp-proto-http>=1.46.2",
-    "opentelemetry-sdk>=1.46.2",
     "psycopg[binary,pool]>=3.3.11",
     "uvicorn>=0.58.0",
 ]
+memory-test = [
+    { include-group = "shop" },
+    "httpx>=0.29.0",
+    "opentelemetry-exporter-otlp-proto-http>=1.46.2",
+    "opentelemetry-sdk>=1.46.2",
+]
+
+[tool.uv]
+default-groups = ["dev", "shop"]
 
 [build-system]
 requires = ["uv_build>=0.9.26,<0.10"]
