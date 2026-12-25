@@ -1,0 +1,126 @@
+{
+  "milestone": "M0",
+  "goal": "Prove the risky assumptions before building: cases replay offline, the free LLM quota is enough, and the stack fits in 8 GB.",
+  "rules": [
+    "Work top to bottom, one item at a time.",
+    "Agents may change only 'passes' and 'evidence'. Only the user may add, edit or delete items.",
+    "Set 'passes' to true only after running 'verify'. Put the command and its real result in 'evidence'."
+  ],
+  "items": [
+    {
+      "id": "M0-01",
+      "title": "Project skeleton",
+      "done_when": [
+        "uv installs the project on Python 3.12 from a committed lockfile",
+        "Packages shop, rootcase and evals exist and can be imported",
+        "Ruff and Pytest both pass"
+      ],
+      "verify": "uv sync --locked && uv run ruff check . && uv run ruff format --check . && uv run pytest",
+      "passes": true,
+      "evidence": "2026-12-24, clean local clone of commit 07708e0, which includes uv.lock. uv sync --locked: exit 0, 7 packages installed, Python 3.12.13. ruff check: 'All checks passed!'. ruff format --check: '6 files already formatted'. pytest: '3 passed' (shop, rootcase and evals import)."
+    },
+    {
+      "id": "M0-02",
+      "title": "Import boundary",
+      "done_when": [
+        "An automated check fails if rootcase imports shop or evals",
+        "The check is proven by a deliberately bad import that it catches"
+      ],
+      "verify": "uv run pytest tests/test_boundaries.py",
+      "passes": true,
+      "evidence": "2026-12-24, working tree that became the commit 'M0-02: import boundary'. pytest tests/test_boundaries.py: 10 failed, 7 passed before the checker was written; all 17 pass after. Full suite: '20 passed'. Ruff check and format pass. A real 'from evals.labels import answer as a' planted in a throwaway copy of src/rootcase failed with 'sneaky.py:1 imports evals.labels'. Known limit: dynamic imports such as importlib.import_module('shop') are not caught."
+    },
+    {
+      "id": "M0-03",
+      "title": "Public repo and CI",
+      "done_when": [
+        "The GitHub repo is public, created only after the user says yes",
+        "GitHub Actions runs the M0-01 and M0-02 checks on every push and pull request",
+        "The latest run on main is green",
+        "No secrets are in the git history"
+      ],
+      "verify": "gh repo view --json visibility && gh run list --branch main --limit 1",
+      "passes": true,
+      "evidence": "2026-12-24. Repo kmadhav07/rootcase is PUBLIC, approved by the user. Run 51629112135 on main (4a4bf3c): success, '20 passed'. Run 51629497263 on a temporary branch with 'import shop' in src/rootcase: failure as intended, 'sneaky.py:1 imports shop'. A pattern search of the full git history found no keys. The first push of that temporary branch, made at the same moment as the workflow file, started no run; the next push did. Pull request run 51630302470: success."
+    },
+    {
+      "id": "M0-04",
+      "title": "Case schema, version 1",
+      "done_when": [
+        "Manifest, evidence and impact hold every field listed in PLAN.md section 3",
+        "The private label has its own schema and is not part of the case folder",
+        "Tests show a valid case is accepted, and that a missing field, wrong type, unknown schema version or duplicate evidence ID is rejected with a clear message"
+      ],
+      "verify": "uv run pytest tests/test_case_schema.py",
+      "passes": true,
+      "evidence": "2026-12-25, working tree that became the commit 'M0-04: case schema'. pytest tests/test_case_schema.py: '60 passed'. Full suite: '80 passed'. Ruff check and format pass. Removing each of six rules in throwaway copies (strict types, no extra fields, version, time window, duplicate IDs, complete diagnosis) made at least one test fail. Review found that whitespace-only text was accepted: 11 new tests failed, then passed after the fix."
+    },
+    {
+      "id": "M0-05",
+      "title": "Three handwritten cases",
+      "done_when": [
+        "One known fault (provider timeout), one healthy traffic spike, and one unusual fault (expired TLS certificate between Orders and Payments)",
+        "All three match the schema, and their checksums and item counts are correct",
+        "Each practice label's reference evidence is submitted by the user, AI assistance is allowed and disclosed in labels/README.md, and every evidence ID in it exists in the case. M5 reference evidence must still be human-written (PLAN.md section 6)",
+        "Labels are stored outside the case folders, and case IDs and contents do not give away the answer",
+        "The unusual fault is recorded as used, so it cannot be a held-out unseen family in M5"
+      ],
+      "verify": "uv run pytest tests/test_handwritten_cases.py, then the user reads all three cases",
+      "passes": true,
+      "evidence": "2026-12-26. pytest tests/test_handwritten_cases.py: '15 passed'. Full suite: '95 passed'. Ruff check and format pass. A made-up evidence ID in a copy of a label made the test fail. AI assisted the user in investigating all three cases and selecting the evidence IDs; Claude named the two mechanisms. The user approved changing this item's criterion on 2026-12-26 to allow that for practice labels only. The expired TLS certificate is recorded as used in labels/README.md. The user confirmed on 2026-12-26 that they read all three cases."
+    },
+    {
+      "id": "M0-06",
+      "title": "Offline replay",
+      "done_when": [
+        "One command loads a case and prints its time window, evidence timeline, impact counts and known gaps",
+        "It works for all three cases with network access blocked and no API key set",
+        "It never reads the private labels, and running it twice gives identical output",
+        "It gives no diagnosis: rules start in M1"
+      ],
+      "verify": "uv run pytest tests/test_replay.py && uv run rootcase replay cases/case-001",
+      "passes": true,
+      "evidence": "2026-12-26, working tree that became the commit 'M0-06: offline replay'. pytest tests/test_replay.py: '26 passed'. Full suite: '121 passed'. Ruff check and format pass. uv run rootcase replay cases/case-001 printed the window, 42 evidence items, impact counts and 3 known gaps. All three cases also replayed with an empty environment while macOS sandbox-exec blocked the network and the labels folder; two runs of each gave identical output. Nine deliberate faults in throwaway copies each made at least one test fail. An independent AI review found two crashes (non-UTF-8 terminal, date at the calendar limit); a new test failed for each, then passed after the fix. Known limit: checksums and item counts are not verified on load; refusing a damaged case is an M1 exit test."
+    },
+    {
+      "id": "M0-07",
+      "title": "Throwaway LLM trial",
+      "done_when": [
+        "Both LLM methods (one call, and a tool loop of at most 9 calls) run on all three cases using one current Groq model",
+        "Each run records model, date, requests, input, cached and output tokens, and the raw answer",
+        "Evidence size per case is recorded, with a note on whether real captures will be larger",
+        "The code lives in spikes/, nothing in the three packages imports it, and the API key comes only from the environment"
+      ],
+      "verify": "Read the saved run records in docs/m0/ and recompute the token totals from them",
+      "passes": true,
+      "evidence": "2026-12-26. openai/gpt-oss-120b on Groq's free plan, no fallback. Both methods ran on all three cases in two passes: 12 records in docs/m0/llm-trial/, summary in docs/m0/llm-trial.md. Token totals recomputed from the raw requests with jq match all 12 records. Highest case, both methods: 13973 uncached tokens; 21397 if nothing were cached. 53 requests in total, 2 refused with status 429 and retried. case-002 with the tool loop gave no answer in either pass: a garbled tool call in pass 1, all 9 requests used in pass 2. The failures are recorded as they happened. The labels folder was blocked by macOS during both passes, and the prompt was committed before the first run. Full suite: '159 passed'. Ruff check and format pass. The user graded the case-003 single-call cause as correct."
+    },
+    {
+      "id": "M0-08",
+      "title": "Quota row chosen",
+      "done_when": [
+        "Uncached tokens per case = input - cached + output, added across both LLM methods",
+        "The highest of the three cases, not the average, selects the row in PLAN.md section 6",
+        "Requests per case also fit the daily limit, and Groq's current limits were rechecked",
+        "The user has approved the choice, written in docs/m0/quota.md. Over 60K means stop and redesign"
+      ],
+      "verify": "The user reviews docs/m0/quota.md",
+      "passes": true,
+      "evidence": "2026-12-26. The user reviewed docs/m0/quota.md and approved row 1 (up to 25K) on the cautious estimate. Highest case, both methods, recomputed from the raw records with jq: 13973 uncached tokens, 21397 if nothing were cached. At most 10 requests per case-run fit the account's 100 a day. Plan: 9 case-runs a day, 12 days. Groq's limits were rechecked the same day: 100 requests a day and 8000 tokens a minute are reported by the account; 200000 tokens a day comes only from the published table and is recorded as an assumption. Condition: measure again on real captures in M2. With the user's approval, PLAN.md section 6 was corrected from 900 calls to at most 1000."
+    },
+    {
+      "id": "M0-09",
+      "title": "Memory test on the Mac",
+      "done_when": [
+        "Before the test: Mac restarted, Docker set to 2 GB and 4 CPUs, Chrome closed",
+        "PostgreSQL and the collector run in Docker, two small placeholder FastAPI services run directly, and k6 sends a constant rate for 15 minutes",
+        "Swap is sampled every 30 seconds and ends no more than 100 MB above its starting value (provisional: repeat with real services in M1)",
+        "Memory pressure and actual CPU and memory use of each process and container are recorded too",
+        "No container is killed for memory, and the raw samples are saved in docs/m0/"
+      ],
+      "verify": "Run the memory test script and compare its first and last swap samples",
+      "passes": true,
+      "evidence": "2026-12-26. uv run --group memory-test python spikes/memory_test/run.py: 'pass: all limits kept'. Mac restarted, Docker 2 GB and 4 CPUs, Chrome closed. 15 minutes at 10 checkouts a second: 9001 finished, 0 dropped, 0 failed, 36004 spans saved by the collector. First swap sample 0.0 MB, last 0.0 MB, highest 0.0 MB over 31 samples. Memory pressure normal in every sample. No container killed or restarted. Raw samples with memory and CPU per process and container: docs/m0/memory-test/run-1. Provisional: the services are placeholders, so repeat with the real ones in M1. Full suite: '192 passed'. Ruff check and format pass."
+    }
+  ]
+}

@@ -1,126 +1,187 @@
 {
-  "milestone": "M0",
-  "goal": "Prove the risky assumptions before building: cases replay offline, the free LLM quota is enough, and the stack fits in 8 GB.",
+  "milestone": "M1",
+  "goal": "One thin path that can be trusted: a checkout that never double-charges, a sealed case that cannot hide late or missing evidence, and a report from simple rules.",
   "rules": [
     "Work top to bottom, one item at a time.",
     "Agents may change only 'passes' and 'evidence'. Only the user may add, edit or delete items.",
-    "Set 'passes' to true only after running 'verify'. Put the command and its real result in 'evidence'."
+    "Set 'passes' to true only after running 'verify'. Put the command and its real result in 'evidence'.",
+    "All earlier tests must still pass. M0 is finished; its list is in docs/m0/acceptance.json.",
+    "Not in M1: impact counts, other faults, the scorer (M2); detector, LLM, web page (M3); live mode and recovery (M4)."
   ],
   "items": [
     {
-      "id": "M0-01",
-      "title": "Project skeleton",
+      "id": "M1-01",
+      "title": "Shop foundation",
       "done_when": [
-        "uv installs the project on Python 3.12 from a committed lockfile",
-        "Packages shop, rootcase and evals exist and can be imported",
-        "Ruff and Pytest both pass"
+        "One command starts PostgreSQL and the collector in Docker, pinned by digest and open only to this Mac. Orders and Payments run directly as two separate processes",
+        "Orders and Payments never import each other, and each has its own database role. A test shows that Orders cannot read the Payments ledger",
+        "The database schema is plain SQL in the repo, and applying it twice changes nothing",
+        "CI runs the database tests against a real PostgreSQL. All M0 tests still pass, and replay still works without the shop's dependencies installed"
       ],
-      "verify": "uv sync --locked && uv run ruff check . && uv run ruff format --check . && uv run pytest",
-      "passes": true,
-      "evidence": "2026-12-24, clean local clone of commit 07708e0, which includes uv.lock. uv sync --locked: exit 0, 7 packages installed, Python 3.12.13. ruff check: 'All checks passed!'. ruff format --check: '6 files already formatted'. pytest: '3 passed' (shop, rootcase and evals import)."
+      "verify": "uv run pytest tests/test_shop_foundation.py, and CI is green",
+      "passes": false,
+      "evidence": null
     },
     {
-      "id": "M0-02",
-      "title": "Import boundary",
+      "id": "M1-02",
+      "title": "Payments simulator",
       "done_when": [
-        "An automated check fails if rootcase imports shop or evals",
-        "The check is proven by a deliberately bad import that it catches"
+        "A charge needs an operation ID. The charge and its ledger row are saved in one transaction",
+        "The same operation ID with the same payload returns the first result. With a different payload it returns 409 and charges nothing",
+        "20 simultaneous requests with one operation ID leave exactly 1 ledger row, and all 20 get the same result",
+        "Uniqueness is enforced by the database: a second row inserted directly with the same operation ID is refused",
+        "An operation can be looked up as charged, declined, pending or not found",
+        "Payment events are append-only: the database refuses an UPDATE or DELETE",
+        "Money is whole minor units with a currency, INR or USD. Zero, negative and fractional amounts are rejected"
       ],
-      "verify": "uv run pytest tests/test_boundaries.py",
-      "passes": true,
-      "evidence": "2026-12-24, working tree that became the commit 'M0-02: import boundary'. pytest tests/test_boundaries.py: 10 failed, 7 passed before the checker was written; all 17 pass after. Full suite: '20 passed'. Ruff check and format pass. A real 'from evals.labels import answer as a' planted in a throwaway copy of src/rootcase failed with 'sneaky.py:1 imports evals.labels'. Known limit: dynamic imports such as importlib.import_module('shop') are not caught."
+      "verify": "uv run pytest tests/test_payments.py",
+      "passes": false,
+      "evidence": null
     },
     {
-      "id": "M0-03",
-      "title": "Public repo and CI",
+      "id": "M1-03",
+      "title": "Checkout",
       "done_when": [
-        "The GitHub repo is public, created only after the user says yes",
-        "GitHub Actions runs the M0-01 and M0-02 checks on every push and pull request",
-        "The latest run on main is green",
-        "No secrets are in the git history"
+        "The order and its payment operation ID are committed before Payments is called, and no database transaction is open during the call",
+        "The same customer and checkout key with the same payload returns the same order. With a different payload it returns 409 and changes nothing",
+        "20 simultaneous requests with one checkout key leave 1 order and 1 charge",
+        "20 simultaneous requests with one checkout key and two different payloads leave 1 order and 1 charge. Every request with the losing payload gets 409",
+        "Uniqueness is enforced by the database: a second order inserted directly with the same customer and checkout key is refused",
+        "A declined card gives 402 and is recorded as declined, not as a technical failure",
+        "Every request is logged before it needs a database connection, so it is still visible when the database is down"
       ],
-      "verify": "gh repo view --json visibility && gh run list --branch main --limit 1",
-      "passes": true,
-      "evidence": "2026-12-24. Repo kmadhav07/rootcase is PUBLIC, approved by the user. Run 51629112135 on main (4a4bf3c): success, '20 passed'. Run 51629497263 on a temporary branch with 'import shop' in src/rootcase: failure as intended, 'sneaky.py:1 imports shop'. A pattern search of the full git history found no keys. The first push of that temporary branch, made at the same moment as the workflow file, started no run; the next push did. Pull request run 51630302470: success."
+      "verify": "uv run pytest tests/test_checkout.py",
+      "passes": false,
+      "evidence": null
     },
     {
-      "id": "M0-04",
-      "title": "Case schema, version 1",
+      "id": "M1-04",
+      "title": "Lost responses and crashes never double-charge",
       "done_when": [
-        "Manifest, evidence and impact hold every field listed in PLAN.md section 3",
-        "The private label has its own schema and is not part of the case folder",
-        "Tests show a valid case is accepted, and that a missing field, wrong type, unknown schema version or duplicate evidence ID is rejected with a clear message"
+        "Orders waits 2 seconds for Payments. After a timeout it looks up the operation before anything is sent again",
+        "100 checkouts whose charge succeeds but whose response is lost: each is retried once with the same key, and the ledger holds exactly 100 charges and 100 confirmed orders",
+        "20 simultaneous retries after one lost response leave 1 charge and 1 confirmed order",
+        "Orders is killed at three points: after saving and before calling, after the charge and before confirming, and after confirming and before replying. A retry then leaves 1 charge and a confirmed order each time",
+        "If Payments is unreachable or the lookup is still pending, the order stays unconfirmed and is never reported as paid or failed",
+        "If PostgreSQL is unavailable, checkout answers 503 within 3 seconds and nothing is charged",
+        "The ledger is checked by a separate query that does not use Orders' own records"
       ],
-      "verify": "uv run pytest tests/test_case_schema.py",
-      "passes": true,
-      "evidence": "2026-12-25, working tree that became the commit 'M0-04: case schema'. pytest tests/test_case_schema.py: '60 passed'. Full suite: '80 passed'. Ruff check and format pass. Removing each of six rules in throwaway copies (strict types, no extra fields, version, time window, duplicate IDs, complete diagnosis) made at least one test fail. Review found that whitespace-only text was accepted: 11 new tests failed, then passed after the fix."
+      "verify": "uv run pytest tests/test_lost_responses.py",
+      "passes": false,
+      "evidence": null
     },
     {
-      "id": "M0-05",
-      "title": "Three handwritten cases",
+      "id": "M1-05",
+      "title": "Telemetry that can prove nothing is missing",
       "done_when": [
-        "One known fault (provider timeout), one healthy traffic spike, and one unusual fault (expired TLS certificate between Orders and Payments)",
-        "All three match the schema, and their checksums and item counts are correct",
-        "Each practice label's reference evidence is submitted by the user, AI assistance is allowed and disclosed in labels/README.md, and every evidence ID in it exists in the case. M5 reference evidence must still be human-written (PLAN.md section 6)",
-        "Labels are stored outside the case folders, and case IDs and contents do not give away the answer",
-        "The unusual fault is recorded as used, so it cannot be a held-out unseen family in M5"
+        "Both services send logs and traces through the collector into one unrotated file. A request writes a 'started' record before it does any work",
+        "Every record carries its service, revision and a sequence number that rises by 1 for each service run. A test removes one record and the gap is found",
+        "One checkout can be followed across both services by its trace ID",
+        "With the collector stopped, 100 of 100 checkouts still succeed, and the gap is detected afterwards",
+        "No record contains a customer ID, checkout key or database address. A test plants each one and searches the captured file"
       ],
-      "verify": "uv run pytest tests/test_handwritten_cases.py, then the user reads all three cases",
-      "passes": true,
-      "evidence": "2026-12-26. pytest tests/test_handwritten_cases.py: '15 passed'. Full suite: '95 passed'. Ruff check and format pass. A made-up evidence ID in a copy of a label made the test fail. AI assisted the user in investigating all three cases and selecting the evidence IDs; Claude named the two mechanisms. The user approved changing this item's criterion on 2026-12-26 to allow that for practice labels only. The expired TLS certificate is recorded as used in labels/README.md. The user confirmed on 2026-12-26 that they read all three cases."
+      "verify": "uv run pytest tests/test_telemetry.py",
+      "passes": false,
+      "evidence": null
     },
     {
-      "id": "M0-06",
-      "title": "Offline replay",
+      "id": "M1-06",
+      "title": "Provider timeout fault",
       "done_when": [
-        "One command loads a case and prints its time window, evidence timeline, impact counts and known gaps",
-        "It works for all three cases with network access blocked and no API key set",
-        "It never reads the private labels, and running it twice gives identical output",
-        "It gives no diagnosis: rules start in M1"
+        "A second Payments revision answers later than Orders will wait. The switch is recorded as a deployment with a diff, among believable harmless ones",
+        "At 10 checkouts a second for 60 seconds, the normal revision gives no 504. With the slow revision at least 20% of checkouts give 504",
+        "With the slow revision, no operation is charged twice",
+        "No name, log line or diff in the captured evidence contains the fault's name"
       ],
-      "verify": "uv run pytest tests/test_replay.py && uv run rootcase replay cases/case-001",
-      "passes": true,
-      "evidence": "2026-12-26, working tree that became the commit 'M0-06: offline replay'. pytest tests/test_replay.py: '26 passed'. Full suite: '121 passed'. Ruff check and format pass. uv run rootcase replay cases/case-001 printed the window, 42 evidence items, impact counts and 3 known gaps. All three cases also replayed with an empty environment while macOS sandbox-exec blocked the network and the labels folder; two runs of each gave identical output. Nine deliberate faults in throwaway copies each made at least one test fail. An independent AI review found two crashes (non-UTF-8 terminal, date at the calendar limit); a new test failed for each, then passed after the fix. Known limit: checksums and item counts are not verified on load; refusing a damaged case is an M1 exit test."
+      "verify": "uv run pytest tests/test_provider_timeout.py",
+      "passes": false,
+      "evidence": null
     },
     {
-      "id": "M0-07",
-      "title": "Throwaway LLM trial",
+      "id": "M1-07",
+      "title": "Capture",
       "done_when": [
-        "Both LLM methods (one call, and a tool loop of at most 9 calls) run on all three cases using one current Groq model",
-        "Each run records model, date, requests, input, cached and output tokens, and the raw answer",
-        "Evidence size per case is recorded, with a note on whether real captures will be larger",
-        "The code lives in spikes/, nothing in the three packages imports it, and the API key comes only from the environment"
+        "One command starts the shop, sends a constant rate with k6, switches the revision when asked, stops at the cutoff and cleans up after itself, also when interrupted",
+        "Requests counted from the telemetry equal k6's finished requests plus those still open at cutoff. k6 dropped iterations are recorded separately",
+        "The environment instance, start, cutoff, revisions, k6 result and memory are recorded for every capture"
       ],
-      "verify": "Read the saved run records in docs/m0/ and recompute the token totals from them",
-      "passes": true,
-      "evidence": "2026-12-26. openai/gpt-oss-120b on Groq's free plan, no fallback. Both methods ran on all three cases in two passes: 12 records in docs/m0/llm-trial/, summary in docs/m0/llm-trial.md. Token totals recomputed from the raw requests with jq match all 12 records. Highest case, both methods: 13973 uncached tokens; 21397 if nothing were cached. 53 requests in total, 2 refused with status 429 and retried. case-002 with the tool loop gave no answer in either pass: a garbled tool call in pass 1, all 9 requests used in pass 2. The failures are recorded as they happened. The labels folder was blocked by macOS during both passes, and the prompt was committed before the first run. Full suite: '159 passed'. Ruff check and format pass. The user graded the case-003 single-call cause as correct."
+      "verify": "uv run pytest tests/test_capture.py, then one real capture on the Mac",
+      "passes": false,
+      "evidence": null
     },
     {
-      "id": "M0-08",
-      "title": "Quota row chosen",
+      "id": "M1-08",
+      "title": "Sealing",
       "done_when": [
-        "Uncached tokens per case = input - cached + output, added across both LLM methods",
-        "The highest of the three cases, not the average, selects the row in PLAN.md section 6",
-        "Requests per case also fit the daily limit, and Groq's current limits were rechecked",
-        "The user has approved the choice, written in docs/m0/quota.md. Over 60K means stop and redesign"
+        "The four steps in PLAN.md section 3 happen in order: record the length and keep complete lines, let the collector finish and check sequences, reject or accept, then write checksums and rename",
+        "A record that arrives after the cutoff is not in the sealed evidence, whatever its own timestamp says. It is counted in known gaps as late",
+        "A record that never arrives makes the capture rejected. The rejection and its reason are logged, and no case folder appears",
+        "A half-written last line is left out and noted as a gap",
+        "Killing the sealer at any step leaves either a complete case or none",
+        "Sealing the same capture twice gives byte-identical files",
+        "Impact is written as an explicit 'not_measured', which cannot be confused with zero affected orders. The three M0 cases load unchanged, without editing their files"
       ],
-      "verify": "The user reviews docs/m0/quota.md",
-      "passes": true,
-      "evidence": "2026-12-26. The user reviewed docs/m0/quota.md and approved row 1 (up to 25K) on the cautious estimate. Highest case, both methods, recomputed from the raw records with jq: 13973 uncached tokens, 21397 if nothing were cached. At most 10 requests per case-run fit the account's 100 a day. Plan: 9 case-runs a day, 12 days. Groq's limits were rechecked the same day: 100 requests a day and 8000 tokens a minute are reported by the account; 200000 tokens a day comes only from the published table and is recorded as an assumption. Condition: measure again on real captures in M2. With the user's approval, PLAN.md section 6 was corrected from 900 calls to at most 1000."
+      "verify": "uv run pytest tests/test_sealing.py",
+      "passes": false,
+      "evidence": null
     },
     {
-      "id": "M0-09",
-      "title": "Memory test on the Mac",
+      "id": "M1-09",
+      "title": "Damaged cases are refused",
       "done_when": [
-        "Before the test: Mac restarted, Docker set to 2 GB and 4 CPUs, Chrome closed",
-        "PostgreSQL and the collector run in Docker, two small placeholder FastAPI services run directly, and k6 sends a constant rate for 15 minutes",
-        "Swap is sampled every 30 seconds and ends no more than 100 MB above its starting value (provisional: repeat with real services in M1)",
-        "Memory pressure and actual CPU and memory use of each process and container are recorded too",
-        "No container is killed for memory, and the raw samples are saved in docs/m0/"
+        "Loading checks every checksum and item count. A changed byte, or a missing, extra or renamed file, is refused with a message that names the file",
+        "Checksums must cover every file except the manifest. Duplicate keys, NaN and Infinity are refused",
+        "The three M0 cases still load, and their replay output is unchanged",
+        "A known limit is stated: checksums catch damage, not someone who rewrites the manifest too"
       ],
-      "verify": "Run the memory test script and compare its first and last swap samples",
-      "passes": true,
-      "evidence": "2026-12-26. uv run --group memory-test python spikes/memory_test/run.py: 'pass: all limits kept'. Mac restarted, Docker 2 GB and 4 CPUs, Chrome closed. 15 minutes at 10 checkouts a second: 9001 finished, 0 dropped, 0 failed, 36004 spans saved by the collector. First swap sample 0.0 MB, last 0.0 MB, highest 0.0 MB over 31 samples. Memory pressure normal in every sample. No container killed or restarted. Raw samples with memory and CPU per process and container: docs/m0/memory-test/run-1. Provisional: the services are placeholders, so repeat with the real ones in M1. Full suite: '192 passed'. Ruff check and format pass."
+      "verify": "uv run pytest tests/test_damaged_cases.py tests/test_replay.py",
+      "passes": false,
+      "evidence": null
+    },
+    {
+      "id": "M1-10",
+      "title": "Rules",
+      "done_when": [
+        "Rules read a loaded case and return the output in PLAN.md section 5: verdict, up to three causes, evidence for and against, direct or circumstantial, missing checks and next step",
+        "Every cited record shows the fact it is cited for, not only a valid ID. For provider_timeout the rule needs an Orders timeout, Payments answering later than the deadline, and a start time after the trigger, and it cites each",
+        "Taking any one of those facts out of a copy of case-001 changes the diagnosis. Timeouts while Payments answers quickly are not called provider_timeout",
+        "The same case always gives the same output, and no cited ID is missing from the case",
+        "case-001 gives diagnosed with provider_timeout and cites the deployment that triggered it. case-002 gives healthy",
+        "case-003 gives insufficient_evidence, because no M1 rule knows that fault. This is recorded as a limit of the rules, and its label is not changed",
+        "Healthy needs evidence of health. Without request metrics the verdict is insufficient_evidence",
+        "Thresholds are written with their reasons before a fresh capture is judged, and are not changed to fit it",
+        "Rules never read labels, the network or an LLM"
+      ],
+      "verify": "uv run pytest tests/test_rules.py",
+      "passes": false,
+      "evidence": null
+    },
+    {
+      "id": "M1-11",
+      "title": "Plain-text report",
+      "done_when": [
+        "'uv run rootcase report CASE' prints the verdict, causes, cited evidence, evidence against, missing checks, next step and known gaps, and says that rules produced it",
+        "Impact marked 'not_measured' is shown as 'not measured', never as zero",
+        "It works with network and labels blocked and no API key, and two runs are identical",
+        "Captured text cannot control the terminal or fake a line, and a damaged case prints no report"
+      ],
+      "verify": "uv run pytest tests/test_report.py && uv run rootcase report cases/case-001",
+      "passes": false,
+      "evidence": null
+    },
+    {
+      "id": "M1-12",
+      "title": "Whole path on the Mac",
+      "done_when": [
+        "Two new captures, one with the slow revision and one healthy, go from checkout to report with the documented commands. The reports give the right verdicts, or the failure is recorded as it is",
+        "An independent check of the ledger finds no double charge in either capture",
+        "The 15-minute memory test is repeated with the real services and passes the M0-09 limits",
+        "A separate reviewer with fresh context and no edit tools runs the payment and sealing checks and shows its evidence",
+        "The README lets a stranger start the shop, make a capture and read its report"
+      ],
+      "verify": "Follow the README in a clean clone, then read docs/m1/results.md",
+      "passes": false,
+      "evidence": null
     }
   ]
 }
