@@ -1,0 +1,119 @@
+{
+ "case_id": "case-001",
+ "method": "single",
+ "date": "2026-12-25",
+ "settings": {
+  "model": "openai/gpt-oss-120b",
+  "temperature": 0,
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 3000
+ },
+ "instructions_sha256": "9606b8e6799658cb3c635f58cd05407cdbef007e68e1e3bfbf17ed19a988f446",
+ "evidence_size": {
+  "items": 42,
+  "first_message_chars": 4688,
+  "file_bytes": 11348
+ },
+ "totals": {
+  "requests": 1,
+  "rate_limited": 0,
+  "input": 2164,
+  "cached": 0,
+  "output": 950,
+  "uncached": 3114,
+  "api_seconds": 1.8,
+  "waited_seconds": 0.0
+ },
+ "answer": {
+  "verdict": "diagnosed",
+  "causes": [
+   {
+    "id": "provider_timeout",
+    "description": "payments service takes longer than the 2\u202fs deadline imposed by orders, especially after the pay\u2011r8 deployment changed settlement\u2011ack timing, causing orders to hit 504 (deadline_exceeded)."
+   }
+  ],
+  "evidence_for": [
+   {
+    "id": "ev-026",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-019",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-027",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-023",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-014",
+    "kind": "direct"
+   }
+  ],
+  "evidence_against": [
+   {
+    "id": "ev-012",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-032",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-039",
+    "kind": "direct"
+   }
+  ],
+  "missing_checks": [
+   "customer\u2011level impact metrics (failed vs declined)",
+   "full trace coverage for all checkout requests",
+   "verification of orders' timeout configuration and payments' response deadline"
+  ],
+  "next_step": "Rollback or adjust the pay\u2011r8 change that moved settlement acknowledgment before the response, or increase the orders service timeout beyond 2\u202fs, then monitor payments latency and error rates."
+ },
+ "problem": null,
+ "unknown_evidence_ids": [],
+ "raw_answer": "{\n  \"verdict\": \"diagnosed\",\n  \"causes\": [\n    {\n      \"id\": \"provider_timeout\",\n      \"description\": \"payments service takes longer than the 2\u202fs deadline imposed by orders, especially after the pay\u2011r8 deployment changed settlement\u2011ack timing, causing orders to hit 504 (deadline_exceeded).\"\n    }\n  ],\n  \"evidence_for\": [\n    { \"id\": \"ev-026\", \"kind\": \"direct\" },\n    { \"id\": \"ev-019\", \"kind\": \"direct\" },\n    { \"id\": \"ev-027\", \"kind\": \"direct\" },\n    { \"id\": \"ev-023\", \"kind\": \"direct\" },\n    { \"id\": \"ev-014\", \"kind\": \"direct\" }\n  ],\n  \"evidence_against\": [\n    { \"id\": \"ev-012\", \"kind\": \"direct\" },\n    { \"id\": \"ev-032\", \"kind\": \"direct\" },\n    { \"id\": \"ev-039\", \"kind\": \"direct\" }\n  ],\n  \"missing_checks\": [\n    \"customer\u2011level impact metrics (failed vs declined)\",\n    \"full trace coverage for all checkout requests\",\n    \"verification of orders' timeout configuration and payments' response deadline\"\n  ],\n  \"next_step\": \"Rollback or adjust the pay\u2011r8 change that moved settlement acknowledgment before the response, or increase the orders service timeout beyond 2\u202fs, then monitor payments latency and error rates.\"\n}",
+ "tool_outputs": [],
+ "requests": [
+  {
+   "sent_at": "2026-12-25T21:23:19.273+00:00",
+   "waited_s": 0.0,
+   "latency_s": 1.801,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "stop",
+   "message": {
+    "role": "assistant",
+    "content": "{\n  \"verdict\": \"diagnosed\",\n  \"causes\": [\n    {\n      \"id\": \"provider_timeout\",\n      \"description\": \"payments service takes longer than the 2\u202fs deadline imposed by orders, especially after the pay\u2011r8 deployment changed settlement\u2011ack timing, causing orders to hit 504 (deadline_exceeded).\"\n    }\n  ],\n  \"evidence_for\": [\n    { \"id\": \"ev-026\", \"kind\": \"direct\" },\n    { \"id\": \"ev-019\", \"kind\": \"direct\" },\n    { \"id\": \"ev-027\", \"kind\": \"direct\" },\n    { \"id\": \"ev-023\", \"kind\": \"direct\" },\n    { \"id\": \"ev-014\", \"kind\": \"direct\" }\n  ],\n  \"evidence_against\": [\n    { \"id\": \"ev-012\", \"kind\": \"direct\" },\n    { \"id\": \"ev-032\", \"kind\": \"direct\" },\n    { \"id\": \"ev-039\", \"kind\": \"direct\" }\n  ],\n  \"missing_checks\": [\n    \"customer\u2011level impact metrics (failed vs declined)\",\n    \"full trace coverage for all checkout requests\",\n    \"verification of orders' timeout configuration and payments' response deadline\"\n  ],\n  \"next_step\": \"Rollback or adjust the pay\u2011r8 change that moved settlement acknowledgment before the response, or increase the orders service timeout beyond 2\u202fs, then monitor payments latency and error rates.\"\n}",
+    "reasoning": "We need to decide verdict. Evidence shows some orders got 504 (gateway timeout) due to payments call deadline exceeded. Errors: orders \"ERROR\" payments call: no response within 2000 ms (ev-019, ev-027). Also trace ev-026 shows call payments took 2000ms deadline exceeded, but payments actually took long (POST /charges 4486ms, wait ack 4358ms). Payments metrics show increased p95 latency after revision pay-r8 (p95 up to 6-7 seconds). Also payments CPU avg ~24-27% fine. DB health shows pool usage low (max 3 of 20). So not pool starvation. Slow query? DB query p95 7-8ms, fine. Validation regression? Not indicated. Provider timeout: payments answers later than orders will wait (orders timeout 2000ms). That matches provider_timeout cause. So we have technical fault: provider_timeout due to payments taking too long after deployment pay-r8 changed settlement ack timing (background -> before_response) causing longer latency. So verdict diagnosed. Causes list: provider_timeout with description. Possibly also slow_query? No. So only provider_timeout.\n\nEvidence_for: need IDs that directly support cause: ev-026 trace shows deadline_exceeded after 2000ms, ev-019/027 errors, payments metrics ev-023-042 show high p95 (up to 6s). Also deployment ev-014 indicates change to settlement ack timing. So include those IDs.\n\nEvidence_against: any evidence that contradicts? DB health shows no pool starvation, so that counters pool_starvation. Could include ev-012, ev-032, ev-039 as against pool_starvation. Also slow_query evidence ev-012 etc. So include one.\n\nMissing_checks: maybe need to check payments timeout config, request tracing completeness, customer impact details. Provide list.\n\nNext_step: Recommend increase orders timeout or adjust payments to respond earlier, rollback pay-r8 change, monitor latency.\n\nNow construct JSON.\n\nWe must include at most three causes, none unless verdict diagnosed. So include one cause.\n\nStructure:\n\n{\n \"verdict\":\"diagnosed\",\n \"causes\":[{\"id\":\"provider_timeout\",\"description\":\"payments service takes longer than orders' 2s deadline, especially after pay-r8 deployment changed settlement ack timing, causing orders to hit 504\"}],\n \"evidence_for\":[{\"id\":\"ev-026\",\"kind\":\"direct\"},{\"id\":\"ev-019\",\"kind\":\"direct\"},{\"id\":\"ev-023\",\"kind\":\"direct\"},{\"id\":\"ev-014\",\"kind\":\"direct\"}],\n \"evidence_against\":[{\"id\":\"ev-012\",\"kind\":\"direct\"},{\"id\":\"ev-032\",\"kind\":\"direct\"}],\n \"missing_checks\":[\"customer-level impact metrics\",\"full trace coverage for all checkout requests\",\"payments timeout configuration verification\"],\n \"next_step\":\"Rollback or adjust the pay-r8 deployment change that moved settlement acknowledgment before response, or increase orders' timeout to >2s, and monitor payments latency.\"\n}\n\nMake sure JSON valid."
+   },
+   "usage": {
+    "queue_time": 0.320555487,
+    "prompt_tokens": 2164,
+    "prompt_time": 0.05265864,
+    "completion_tokens": 950,
+    "completion_time": 1.320272013,
+    "total_tokens": 3114,
+    "total_time": 1.372930653,
+    "completion_tokens_details": {
+     "reasoning_tokens": 622
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "72",
+    "x-ratelimit-remaining-tokens": "4905",
+    "x-ratelimit-reset-requests": "6h43m12s",
+    "x-ratelimit-reset-tokens": "23.212s"
+   },
+   "error": null
+  }
+ ]
+}

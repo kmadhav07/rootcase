@@ -92,8 +92,8 @@
         "The code lives in spikes/, nothing in the three packages imports it, and the API key comes only from the environment"
       ],
       "verify": "Read the saved run records in docs/m0/ and recompute the token totals from them",
-      "passes": false,
-      "evidence": null
+      "passes": true,
+      "evidence": "2026-12-26. openai/gpt-oss-120b on Groq's free plan, no fallback. Both methods ran on all three cases in two passes: 12 records in docs/m0/llm-trial/, summary in docs/m0/llm-trial.md. Token totals recomputed from the raw requests with jq match all 12 records. Highest case, both methods: 13973 uncached tokens; 21397 if nothing were cached. 53 requests in total, 2 refused with status 429 and retried. case-002 with the tool loop gave no answer in either pass: a garbled tool call in pass 1, all 9 requests used in pass 2. The failures are recorded as they happened. The labels folder was blocked by macOS during both passes, and the prompt was committed before the first run. Full suite: '159 passed'. Ruff check and format pass. The free-text cause for case-003 awaits the user's grade."
     },
     {
       "id": "M0-08",
