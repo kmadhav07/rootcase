@@ -194,7 +194,7 @@ Published Groq limits are 100 requests, 200K tokens a day and 8K tokens a minute
 | 25K–60K | Shrink tool output first. If still high, one pass only: up to 16 days |
 | Over 60K | Stop and redesign the tools or evidence |
 
-The repeat set is 12 known plus all 12 unseen cases. Request counts must also fit: up to 9 calls per case gives 900 calls, or 9 days. Collect everything with one model in one period, since Groq retired several models in 2026 [12].
+The repeat set is 12 known plus all 12 unseen cases. Request counts must also fit: up to 10 calls per case-run (1 single call and 9 in the tool loop) gives at most 1,000 calls, or 10 daily quota windows. Collect everything with one model in one period, since Groq retired several models in 2026 [12].
 
 If rules win everywhere, publish that.
 

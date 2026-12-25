@@ -105,8 +105,8 @@
         "The user has approved the choice, written in docs/m0/quota.md. Over 60K means stop and redesign"
       ],
       "verify": "The user reviews docs/m0/quota.md",
-      "passes": false,
-      "evidence": null
+      "passes": true,
+      "evidence": "2026-12-26. The user reviewed docs/m0/quota.md and approved row 1 (up to 25K) on the cautious estimate. Highest case, both methods, recomputed from the raw records with jq: 13973 uncached tokens, 21397 if nothing were cached. At most 10 requests per case-run fit the account's 100 a day. Plan: 9 case-runs a day, 12 days. Groq's limits were rechecked the same day: 100 requests a day and 8000 tokens a minute are reported by the account; 200000 tokens a day comes only from the published table and is recorded as an assumption. Condition: measure again on real captures in M2. With the user's approval, PLAN.md section 6 was corrected from 900 calls to at most 1000."
     },
     {
       "id": "M0-09",

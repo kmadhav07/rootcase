@@ -1,13 +1,15 @@
 # M0-08: quota row
 
 26 December 2026. Model: `openai/gpt-oss-120b`, Groq free plan.
-**Status: proposed. Waiting for the user's approval.**
+**Status: approved by the user on 26 December 2026.**
 
-## Proposed choice
+## Choice
 
 **Row 1 of PLAN.md section 6, "up to 25K":** 52 cases once, then two more passes on the 24-case repeat set. That is 100 case-runs, where one case-run is one case with both LLM methods.
 
-**On one condition:** measure again on real captures before the M5 freeze. The choice holds for the small practice cases and may not hold for larger ones.
+The row is chosen with the cautious estimate, 21,397 tokens, not the lower measured one.
+
+**On one condition:** measure again on real captures in M2, before the M5 freeze. The choice holds for the small practice cases and may not hold for larger ones.
 
 ## Tokens per case
 
@@ -30,7 +32,9 @@ The highest case selects the row, not the average. Both figures are in row 1. Th
 | Tokens a day | 200,000 | Published table only; the replies do not report it |
 | Requests a minute | 10 | Published table only |
 
-No shutdown is announced for this model. The published table does not make clear which plan it describes, so the account's own limits page should confirm the 200,000.
+No shutdown is announced for this model.
+
+**Assumption, not confirmed:** 200,000 tokens a day. The published table does not make clear which plan it describes, and the account has not been checked. If the real figure is lower, the number of days grows in proportion: at 100,000 a day, 4 case-runs a day and 25 days.
 
 ## Does it fit?
 
@@ -42,7 +46,7 @@ No shutdown is announced for this model. The published table does not make clear
 
 Tokens are the tighter limit. **Plan for 9 case-runs a day and 12 days**, close to the plan's estimate of 13.
 
-A case-run needs up to 10 requests: 1 for the single call and 9 for the tool loop. PLAN.md section 6 says 900 calls and 9 days, which leaves out the single call. The right figures are 1,000 calls and 10 days. Requests refused by the rate limit did not reduce the daily allowance in the trial.
+A case-run needs up to 10 requests: 1 for the single call and 9 for the tool loop. PLAN.md section 6 said 900 calls and 9 days, which left out the single call. With the user's approval it now says at most 1,000 calls over 10 daily quota windows. Requests refused by the rate limit did not reduce the daily allowance in the trial.
 
 ## What could break this choice
 
@@ -60,7 +64,7 @@ So today's cap of 6,000 characters per tool is far too loose to protect the quot
 ## Conditions
 
 1. In M2, measure both figures again on the development cases, which are real captures.
-2. In M3, set the tool output cap from those measurements, and cap the single call's combined size.
+2. In M3, set token limits from those measurements, for each tool and for the single call's combined size. The limits must know what evidence is: shorten repeated and unchanged rows first, keep errors, changes and deployments, and always say what was left out. Test on the development cases that every reference evidence item is still reachable.
 3. If the cautious figure passes 25,000, follow row 2 and shrink tool output first. Over 60,000, stop and redesign.
 4. Development work shares the same daily allowance, so do not mix it with benchmark days.
 
