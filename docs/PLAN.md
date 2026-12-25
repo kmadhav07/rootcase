@@ -230,6 +230,8 @@ The reading taken during the v4 review showed 12.5 GB of swap in use with Docker
 | **M7 Second user** | 20–22 | Read-only pilot. If none, your RAG app | One documented change from feedback |
 | Buffer | 23–26 | Delays | |
 
+**M3 also publishes a live demo:** the replayed incidents as static, read-only pages on GitHub Pages, made by RootCase from sealed cases. It is free, with no server, no key, no uploads and no live LLM calls. Saved LLM answers are shown with their mistakes.
+
 Start pilot conversations in week 6. Weeks are estimates. **If late, cut M6, then reduce M4 to approval and rejection. Never cut M5.**
 
 ## 9. AWS
