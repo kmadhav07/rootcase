@@ -22,5 +22,24 @@ jobs:
         run: uv run ruff check .
       - name: Formatting
         run: uv run ruff format --check .
-      - name: Tests, including the import boundary
+      - name: Start PostgreSQL and the collector
+        run: docker compose up -d --wait
+      - name: Tests, including the import boundary and the real database
         run: uv run pytest -v
+
+  replay-alone:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.9.26"
+      - name: Install without the shop
+        run: uv sync --locked --no-default-groups
+      - name: The shop's libraries are really absent
+        run: "! uv run --no-sync python -c 'import fastapi' && ! uv run --no-sync python -c 'import psycopg'"
+      - name: Replay still works
+        run: uv run --no-sync rootcase replay cases/case-001

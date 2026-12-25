@@ -1,0 +1,22 @@
+# Start:        docker compose up -d --wait
+#               uv run python -m shop.database
+# Pause:        docker compose stop
+# Start again:  docker compose down -v, then the two start commands. Deletes the shop's data.
+#               Needed after a change to a table in schema.sql.
+# Everything listens on this Mac only. Images are pinned by digest.
+name: rootcase
+services:
+  postgres:
+    image: postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    environment:
+      POSTGRES_DB: shop
+      POSTGRES_HOST_AUTH_METHOD: trust # No passwords: test data, this Mac only.
+    ports: ["127.0.0.1:55432:5432"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-h", "127.0.0.1"]
+      interval: 2s
+      retries: 30
+  collector:
+    image: otel/opentelemetry-collector-contrib:0.167.0@sha256:f563e1c93442c64c14b6922c9ec92ef611b74af509987e17014e685d64f2b8d0
+    ports: ["127.0.0.1:4318:4318"]
+    volumes: ["./collector.yaml:/etc/otelcol-contrib/config.yaml:ro"]

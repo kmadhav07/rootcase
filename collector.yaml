@@ -1,0 +1,13 @@
+# Receives telemetry and only counts it. Saving it to a file comes with M1-05.
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318 # Inside the container. compose.yaml limits it to this Mac.
+exporters:
+  debug:
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      exporters: [debug]

@@ -488,6 +488,11 @@ memory-test = [
     { name = "psycopg", extra = ["binary", "pool"] },
     { name = "uvicorn" },
 ]
+shop = [
+    { name = "fastapi" },
+    { name = "psycopg", extra = ["binary", "pool"] },
+    { name = "uvicorn" },
+]
 
 [package.metadata]
 requires-dist = [{ name = "pydantic", specifier = ">=2.14.4" }]
@@ -502,6 +507,11 @@ memory-test = [
     { name = "httpx", specifier = ">=0.29.0" },
     { name = "opentelemetry-exporter-otlp-proto-http", specifier = ">=1.46.2" },
     { name = "opentelemetry-sdk", specifier = ">=1.46.2" },
+    { name = "psycopg", extras = ["binary", "pool"], specifier = ">=3.3.11" },
+    { name = "uvicorn", specifier = ">=0.58.0" },
+]
+shop = [
+    { name = "fastapi", specifier = ">=0.168.5" },
     { name = "psycopg", extras = ["binary", "pool"], specifier = ">=3.3.11" },
     { name = "uvicorn", specifier = ">=0.58.0" },
 ]

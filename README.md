@@ -1,0 +1,58 @@
+# RootCase
+
+RootCase will turn an alert into a cited diagnosis and an honest count of affected customers.
+
+**It is still being built.** Today it can replay a recorded incident. It does not diagnose anything yet. [docs/PLAN.md](docs/PLAN.md) is the full plan, and [acceptance.json](acceptance.json) shows what is done in the current milestone.
+
+## Replay an incident
+
+You need [uv](https://docs.astral.sh/uv/). You do not need Docker, an API key or an account.
+
+```
+git clone https://github.com/kmadhav07/rootcase.git
+cd rootcase
+uv run --no-default-groups rootcase replay cases/case-001
+```
+
+It prints the time window, the evidence in the order it was captured, the affected orders and the known gaps. Try to find the cause yourself before you open `labels/`: the answers are there.
+
+## Start the shop
+
+The shop is the small system that RootCase will investigate. So far it has two services with a health check each, and no checkout. You need Docker.
+
+```
+docker compose up -d --wait
+uv run python -m shop.database
+uv run uvicorn shop.orders:app --port 8001
+uv run uvicorn shop.payments:app --port 8002
+```
+
+Run the last two in separate terminals, then open <http://127.0.0.1:8001/health>. Everything listens on your own computer only. The database has no passwords, so use it for test data only.
+
+`docker compose down -v` stops the containers and deletes the shop's data.
+
+## Run the checks
+
+Start Docker first, because some tests use the real database.
+
+```
+docker compose up -d --wait
+uv run ruff check . && uv run ruff format --check . && uv run pytest
+```
+
+## Where things are
+
+| Folder | What it holds |
+|---|---|
+| `src/shop` | The shop: Orders, Payments and the database schema |
+| `src/rootcase` | The investigator. It never imports the other two packages |
+| `src/evals` | The benchmark that will score diagnoses |
+| `cases` | Recorded incidents |
+| `labels` | Answers to the practice incidents, kept away from the investigator |
+| `tests` | Automated tests |
+| `docs` | The plan and the results of each milestone |
+| `spikes` | Throwaway experiments from the first milestone, kept as evidence |
+
+## License
+
+[MIT](LICENSE)
