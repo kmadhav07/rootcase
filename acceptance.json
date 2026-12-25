@@ -67,7 +67,7 @@
       ],
       "verify": "uv run pytest tests/test_handwritten_cases.py, then the user reads all three cases",
       "passes": true,
-      "evidence": "2026-12-26. pytest tests/test_handwritten_cases.py: '15 passed'. Full suite: '95 passed'. Ruff check and format pass. A made-up evidence ID in a copy of a label made the test fail. AI assisted the user in investigating all three cases and selecting the evidence IDs; Claude named the two mechanisms. The user approved changing this item's criterion on 2026-12-26 to allow that for practice labels only. The expired TLS certificate is recorded as used in labels/README.md."
+      "evidence": "2026-12-26. pytest tests/test_handwritten_cases.py: '15 passed'. Full suite: '95 passed'. Ruff check and format pass. A made-up evidence ID in a copy of a label made the test fail. AI assisted the user in investigating all three cases and selecting the evidence IDs; Claude named the two mechanisms. The user approved changing this item's criterion on 2026-12-26 to allow that for practice labels only. The expired TLS certificate is recorded as used in labels/README.md. The user confirmed on 2026-12-26 that they read all three cases."
     },
     {
       "id": "M0-06",
@@ -79,8 +79,8 @@
         "It gives no diagnosis: rules start in M1"
       ],
       "verify": "uv run pytest tests/test_replay.py && uv run rootcase replay cases/case-001",
-      "passes": false,
-      "evidence": null
+      "passes": true,
+      "evidence": "2026-12-26, working tree that became the commit 'M0-06: offline replay'. pytest tests/test_replay.py: '26 passed'. Full suite: '121 passed'. Ruff check and format pass. uv run rootcase replay cases/case-001 printed the window, 42 evidence items, impact counts and 3 known gaps. All three cases also replayed with an empty environment while macOS sandbox-exec blocked the network and the labels folder; two runs of each gave identical output. Nine deliberate faults in throwaway copies each made at least one test fail. An independent AI review found two crashes (non-UTF-8 terminal, date at the calendar limit); a new test failed for each, then passed after the fix. Known limit: checksums and item counts are not verified on load; refusing a damaged case is an M1 exit test."
     },
     {
       "id": "M0-07",

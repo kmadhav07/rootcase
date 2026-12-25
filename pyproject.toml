@@ -7,6 +7,9 @@ dependencies = [
     "pydantic>=2.14.4",
 ]
 
+[project.scripts]
+rootcase = "rootcase.replay:main"
+
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
