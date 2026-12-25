@@ -3,7 +3,9 @@ name = "rootcase"
 version = "0.1.0"
 description = "Turns an alert into a cited diagnosis and an honest count of affected customers."
 requires-python = "==3.12.*"
-dependencies = []
+dependencies = [
+    "pydantic>=2.14.4",
+]
 
 [dependency-groups]
 dev = [

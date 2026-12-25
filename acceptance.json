@@ -52,8 +52,8 @@
         "Tests show a valid case is accepted, and that a missing field, wrong type, unknown schema version or duplicate evidence ID is rejected with a clear message"
       ],
       "verify": "uv run pytest tests/test_case_schema.py",
-      "passes": false,
-      "evidence": null
+      "passes": true,
+      "evidence": "2026-12-25, working tree that became the commit 'M0-04: case schema'. pytest tests/test_case_schema.py: '60 passed'. Full suite: '80 passed'. Ruff check and format pass. Removing each of six rules in throwaway copies (strict types, no extra fields, version, time window, duplicate IDs, complete diagnosis) made at least one test fail. Review found that whitespace-only text was accepted: 11 new tests failed, then passed after the fix."
     },
     {
       "id": "M0-05",
