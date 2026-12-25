@@ -1,0 +1,46 @@
+{
+ "date": "2026-12-25",
+ "result": "pass",
+ "reasons": [],
+ "swap_first_mb": 0.0,
+ "swap_last_mb": 0.0,
+ "swap_highest_mb": 0.0,
+ "mac": {
+  "docker_memory": 2068586496,
+  "docker_cpus": 4,
+  "chrome_running": false,
+  "hours_since_restart": 0.1,
+  "k6_installed": true,
+  "busy_ports": []
+ },
+ "seconds": 900,
+ "containers": {
+  "postgres": {
+   "running": true,
+   "oom_killed": false,
+   "restarts": 0
+  },
+  "collector": {
+   "running": true,
+   "oom_killed": false,
+   "restarts": 0
+  }
+ },
+ "killed_in_logs": false,
+ "load": {
+  "finished": 9001,
+  "dropped": 0,
+  "failed": 0,
+  "duration_ms": {
+   "avg": 141.53723975113903,
+   "min": 126.61,
+   "med": 141.965,
+   "max": 307.338,
+   "p(90)": 144.357,
+   "p(95)": 145.185
+  }
+ },
+ "expected_requests": 9000,
+ "spans": 36004,
+ "swap_before": 0.0
+}

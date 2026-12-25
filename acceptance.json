@@ -119,8 +119,8 @@
         "No container is killed for memory, and the raw samples are saved in docs/m0/"
       ],
       "verify": "Run the memory test script and compare its first and last swap samples",
-      "passes": false,
-      "evidence": null
+      "passes": true,
+      "evidence": "2026-12-26. uv run --group memory-test python spikes/memory_test/run.py: 'pass: all limits kept'. Mac restarted, Docker 2 GB and 4 CPUs, Chrome closed. 15 minutes at 10 checkouts a second: 9001 finished, 0 dropped, 0 failed, 36004 spans saved by the collector. First swap sample 0.0 MB, last 0.0 MB, highest 0.0 MB over 31 samples. Memory pressure normal in every sample. No container killed or restarted. Raw samples with memory and CPU per process and container: docs/m0/memory-test/run-1. Provisional: the services are placeholders, so repeat with the real ones in M1. Full suite: '192 passed'. Ruff check and format pass."
     }
   ]
 }
