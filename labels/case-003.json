@@ -1,0 +1,15 @@
+{
+  "case_id": "case-003",
+  "mechanism": "expired_tls_certificate",
+  "trigger": "The Payments TLS certificate expired at 09:12:00 UTC",
+  "expected_verdict": "diagnosed",
+  "reference_evidence": [
+    "ev-001",
+    "ev-020",
+    "ev-027",
+    "ev-028",
+    "ev-033",
+    "ev-036",
+    "ev-026"
+  ]
+}

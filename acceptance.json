@@ -61,13 +61,13 @@
       "done_when": [
         "One known fault (provider timeout), one healthy traffic spike, and one unusual fault (expired TLS certificate between Orders and Payments)",
         "All three match the schema, and their checksums and item counts are correct",
-        "The user has personally written each label's reference evidence (agents may guide and validate, not write it), and every evidence ID in it exists in the case",
+        "Each practice label's reference evidence is submitted by the user, AI assistance is allowed and disclosed in labels/README.md, and every evidence ID in it exists in the case. M5 reference evidence must still be human-written (PLAN.md section 6)",
         "Labels are stored outside the case folders, and case IDs and contents do not give away the answer",
         "The unusual fault is recorded as used, so it cannot be a held-out unseen family in M5"
       ],
       "verify": "uv run pytest tests/test_handwritten_cases.py, then the user reads all three cases",
-      "passes": false,
-      "evidence": null
+      "passes": true,
+      "evidence": "2026-12-26. pytest tests/test_handwritten_cases.py: '15 passed'. Full suite: '95 passed'. Ruff check and format pass. A made-up evidence ID in a copy of a label made the test fail. AI assisted the user in investigating all three cases and selecting the evidence IDs; Claude named the two mechanisms. The user approved changing this item's criterion on 2026-12-26 to allow that for practice labels only. The expired TLS certificate is recorded as used in labels/README.md."
     },
     {
       "id": "M0-06",

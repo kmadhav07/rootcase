@@ -1,0 +1,18 @@
+{
+  "cohort_rule": "orders with a technical failure or missed deadline between start and cutoff",
+  "as_of": "2026-01-14T10:03:30.000Z",
+  "counts": {
+    "charged_but_unconfirmed": {
+      "INR": 72,
+      "USD": 12
+    },
+    "completed": {
+      "INR": 16,
+      "USD": 4
+    },
+    "in_progress": {
+      "INR": 21,
+      "USD": 3
+    }
+  }
+}

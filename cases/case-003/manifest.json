@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "case_id": "case-003",
+  "environment": "shop-sim-a",
+  "start": "2026-02-03T09:10:00.000Z",
+  "cutoff": "2026-02-03T09:14:00.000Z",
+  "checksums": {
+    "evidence.jsonl": "f20764fa4394d325277d3e19f0a91751a1fd31ff8f1b0f55351577b4ac61b872",
+    "impact.json": "37791cf0f2ae24a023b8b9b4ce2179137535eae34a5f07f300f59bb5a4574d3c"
+  },
+  "item_counts": {
+    "evidence.jsonl": 53
+  },
+  "known_gaps": [
+    "Logs and traces are samples. Metrics cover every request.",
+    "Distinct affected customers and money totals are not recorded in this schema version."
+  ]
+}
