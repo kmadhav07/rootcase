@@ -1,0 +1,18 @@
+{
+  "case_id": "case-001",
+  "mechanism": "provider_timeout",
+  "trigger": "Payments deployment r7 to r8",
+  "expected_verdict": "diagnosed",
+  "reference_evidence": [
+    "ev-014",
+    "ev-008",
+    "ev-016",
+    "ev-026",
+    "ev-019",
+    "ev-027",
+    "ev-020",
+    "ev-021",
+    "ev-028",
+    "ev-029"
+  ]
+}

@@ -1,0 +1,2 @@
+# Sealed files must stay byte-for-byte identical, or their checksums break.
+cases/** -text

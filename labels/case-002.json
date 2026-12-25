@@ -1,0 +1,14 @@
+{
+  "case_id": "case-002",
+  "mechanism": null,
+  "trigger": null,
+  "expected_verdict": "healthy",
+  "reference_evidence": [
+    "ev-008",
+    "ev-035",
+    "ev-037",
+    "ev-038",
+    "ev-039",
+    "ev-046"
+  ]
+}

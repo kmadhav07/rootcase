@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "case_id": "case-001",
+  "environment": "shop-sim-a",
+  "start": "2026-01-14T10:00:00.000Z",
+  "cutoff": "2026-01-14T10:03:30.000Z",
+  "checksums": {
+    "evidence.jsonl": "eae30f5a1d8dd4732b6073d347ec1b91b2cc28473d7fe85ffaeca1ec9f86262c",
+    "impact.json": "bc447b2d913882550066f8a423ec0aedc2445c1b6c54fe1ef895b2296f9c0a49"
+  },
+  "item_counts": {
+    "evidence.jsonl": 42
+  },
+  "known_gaps": [
+    "3 checkout requests were still open at cutoff and have no trace.",
+    "Logs and traces are samples. Metrics cover every request.",
+    "Distinct affected customers and money totals are not recorded in this schema version."
+  ]
+}
