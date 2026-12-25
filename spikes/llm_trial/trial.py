@@ -34,6 +34,7 @@ SETTINGS = {
 }
 MAX_REQUESTS = 9
 MAX_RETRIES = 3
+GARBLED = "the model wrote an invalid tool call"
 MAX_UNCACHED = 60_000  # PLAN.md section 6: above this, stop and redesign.
 
 SYSTEM = """\
@@ -177,6 +178,8 @@ class Client:
             if status == 200:
                 self.check_rules(headers, reply)
                 return choice, None
+            if (reply.get("error") or {}).get("code") == "tool_use_failed":
+                return None, GARBLED
             if status != 429 and status < 500:
                 break
             if attempt < MAX_RETRIES:
@@ -233,15 +236,17 @@ def investigate(case, method, client):
         "first_message_chars": len(messages[1]["content"]),
     }
     outputs, text, problem = [], "", "no answer within the request limit"
-    for number in range(1, MAX_REQUESTS + 1):
+    while (used := sum(r["status"] != 429 for r in client.requests)) < MAX_REQUESTS:
         body = SETTINGS | {"messages": messages}
         if method == "tools":
-            last = number == MAX_REQUESTS
+            last = used == MAX_REQUESTS - 1
             body |= {
                 "tools": tools.definitions(),
                 "tool_choice": "none" if last else "auto",
             }
         choice, failure = client.ask(body)
+        if failure == GARBLED:
+            continue  # Ask again. The failed request still counts towards the limit.
         if failure:
             problem = failure
             break

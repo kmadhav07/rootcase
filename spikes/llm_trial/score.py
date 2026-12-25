@@ -27,45 +27,66 @@ def totals(requests):
     return spent
 
 
+def judge(record, label):
+    """Return (verdict, cause) as short words for the table."""
+    answer = record["answer"]
+    if not answer:
+        return "no answer", "no answer"
+    verdict = "right" if answer["verdict"] == label["expected_verdict"] else "WRONG"
+    named = [cause["id"] for cause in answer["causes"]]
+    if label["mechanism"] is None:
+        return verdict, "WRONG" if named else "none"
+    if label["mechanism"] in named[:1]:
+        return verdict, "right"
+    # An unlisted fault has no known ID, so a person reads the text.
+    return verdict, "read it" if named[:1] == ["other"] else "WRONG"
+
+
 def main():
-    folder = Path(sys.argv[1])
+    columns = [
+        "req",
+        "garbled",
+        "429",
+        "input",
+        "cached",
+        "output",
+        "uncached",
+        "api_s",
+        "wait_s",
+    ]
     print(
-        "case      method  verdict     cause       bad-ids refs  req 429  input cached"
+        f"{'case':<9} {'method':<7} {'verdict':<10} {'cause':<10} {'bad ids':<8}",
+        end="",
     )
-    print("          output uncached  api_s wait_s")
-    per_case = {}
-    for path in sorted(folder.glob("*.json")):
+    print("refs ", *(f"{name:>8}" for name in columns))
+    both = {}
+    for path in sorted(Path(sys.argv[1]).glob("*.json")):
         record = json.loads(path.read_text(encoding="utf-8"))
-        spent = totals(record["requests"])
+        case_id, spent = record["case_id"], totals(record["requests"])
         assert spent == record["totals"], f"{path.name}: totals do not match"
-        label = json.loads(Path(f"labels/{record['case_id']}.json").read_text("utf-8"))
-        answer = record["answer"] or {}
-        verdict = answer.get("verdict") == label["expected_verdict"]
-        named = [cause["id"] for cause in answer.get("causes", [])]
-        if label["mechanism"] is None:
-            cause = "right" if answer and not named else "WRONG"
-        elif label["mechanism"] in named[:1]:
-            cause = "right"
-        else:  # An unlisted fault has no known ID, so a person reads the text.
-            cause = "read it" if named[:1] == ["other"] else "WRONG"
-        cited = {item["id"] for item in answer.get("evidence_for", [])}
+        label = json.loads(Path(f"labels/{case_id}.json").read_text(encoding="utf-8"))
+        verdict, cause = judge(record, label)
+        cited = {
+            item["id"] for item in (record["answer"] or {}).get("evidence_for", [])
+        }
         wanted = set(label["reference_evidence"])
+        numbers = [
+            spent["requests"],
+            sum(request["status"] == 400 for request in record["requests"]),
+            spent["rate_limited"],
+            *(spent[name] for name in ("input", "cached", "output", "uncached")),
+            spent["api_seconds"],
+            spent["waited_seconds"],
+        ]
         print(
-            f"{record['case_id']}  {record['method']:<6}  "
-            f"{'right' if verdict else 'WRONG':<10}  {cause:<10}  "
-            f"{len(record['unknown_evidence_ids']):<7} "
-            f"{len(cited & wanted)}/{len(wanted):<3} {spent['requests']:>3} "
-            f"{spent['rate_limited']:>3} {spent['input']:>6} {spent['cached']:>6} "
-            f"{spent['output']:>6} {spent['uncached']:>8} {spent['api_seconds']:>6} "
-            f"{spent['waited_seconds']:>6}"
+            f"{case_id:<9} {record['method']:<7} {verdict:<10} {cause:<10} "
+            f"{len(record['unknown_evidence_ids']):<8}{len(cited & wanted)}/{len(wanted):<3}",
+            *(f"{number:>8}" for number in numbers),
         )
-        both = per_case.setdefault(record["case_id"], [0, 0])
-        both[0] += spent["uncached"]
-        both[1] += spent["requests"]
-    for case_id, (uncached, requests) in per_case.items():
-        print(
-            f"{case_id} both methods: {uncached} uncached tokens, {requests} requests"
-        )
+        tokens, requests = both.get(case_id, (0, 0))
+        both[case_id] = tokens + spent["uncached"], requests + spent["requests"]
+    for case_id, (tokens, requests) in both.items():
+        print(f"{case_id} both methods: {tokens} uncached tokens, {requests} requests")
 
 
 if __name__ == "__main__":

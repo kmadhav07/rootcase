@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 from llm_trial import tools, trial
-from llm_trial.score import totals
+from llm_trial.score import judge, totals
 from test_case_schema import VALID_CASE, changed
 
 from rootcase.case import Case
@@ -137,6 +137,29 @@ def test_endless_rate_limit_gives_up():
     assert "429" in record["problem"]
 
 
+def test_garbled_tool_call_is_tried_again_and_counts_towards_the_nine():
+    # Seen in pass 1: the model asked for "deployments<|channel|>commentary".
+    error = {"message": "bad call", "code": "tool_use_failed"}
+    garbled = (400, dict(LIMITS), {"error": error})
+
+    record, sent, _ = run("tools", garbled, FINAL)
+    assert record["answer"]["verdict"] == "healthy"
+    assert sent[0]["messages"] == sent[1]["messages"]
+    assert record["totals"]["requests"] == 2
+
+    record, sent, _ = run("tools", garbled)
+    assert len(sent) == 9
+    assert record["problem"]
+
+
+def test_other_refused_requests_are_not_repeated():
+    refused = (400, dict(LIMITS), {"error": {"message": "no", "code": "other"}})
+    record, sent, _ = run("tools", refused)
+
+    assert len(sent) == 1
+    assert "400" in record["problem"]
+
+
 def test_another_model_or_other_limits_stop_the_trial():
     with pytest.raises(trial.StopTrial, match="model"):
         run("single", reply({"content": "x"}, model="another/model"))
@@ -254,3 +277,21 @@ def test_nothing_sent_to_the_model_comes_from_the_label(case_id):
         source = (ROOT / "spikes" / "llm_trial" / name).read_text(encoding="utf-8")
         assert "labels" not in source
         assert "evals" not in source
+
+
+@pytest.mark.parametrize(
+    ("mechanism", "expected", "verdict", "causes", "result"),
+    [
+        ("slow_query", "diagnosed", "diagnosed", ["slow_query"], ("right", "right")),
+        ("slow_query", "diagnosed", "diagnosed", ["other"], ("right", "read it")),
+        ("new_fault", "diagnosed", "diagnosed", ["slow_query"], ("right", "WRONG")),
+        (None, "healthy", "healthy", [], ("right", "none")),
+        (None, "healthy", "diagnosed", ["other"], ("WRONG", "WRONG")),
+    ],
+)
+def test_judging_an_answer(mechanism, expected, verdict, causes, result):
+    label = {"mechanism": mechanism, "expected_verdict": expected}
+    answer = {"verdict": verdict, "causes": [{"id": name} for name in causes]}
+
+    assert judge({"answer": answer}, label) == result
+    assert judge({"answer": None}, label) == ("no answer", "no answer")
