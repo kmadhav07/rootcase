@@ -1,0 +1,106 @@
+{
+ "case_id": "case-002",
+ "method": "single",
+ "date": "2026-12-25",
+ "settings": {
+  "model": "openai/gpt-oss-120b",
+  "temperature": 0,
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 3000
+ },
+ "instructions_sha256": "9606b8e6799658cb3c635f58cd05407cdbef007e68e1e3bfbf17ed19a988f446",
+ "evidence_size": {
+  "items": 47,
+  "first_message_chars": 4263,
+  "file_bytes": 11900
+ },
+ "totals": {
+  "requests": 1,
+  "rate_limited": 0,
+  "input": 2083,
+  "cached": 0,
+  "output": 852,
+  "uncached": 2935,
+  "api_seconds": 1.72,
+  "waited_seconds": 0.0
+ },
+ "answer": {
+  "verdict": "insufficient_evidence",
+  "causes": [],
+  "evidence_for": [
+   {
+    "id": "ev-023",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-037",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-032",
+    "kind": "direct"
+   }
+  ],
+  "evidence_against": [
+   {
+    "id": "ev-010",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-011",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-014",
+    "kind": "direct"
+   }
+  ],
+  "missing_checks": [
+   "request timeout thresholds for orders service",
+   "detailed database query latency breakdown",
+   "payment provider SLA latency monitoring"
+  ],
+  "next_step": "Gather fine\u2011grained DB query traces and payment provider latency metrics to determine whether the observed latency growth is due to a slow query, provider timeout, or another factor."
+ },
+ "problem": null,
+ "unknown_evidence_ids": [],
+ "raw_answer": "{\n  \"verdict\": \"insufficient_evidence\",\n  \"causes\": [],\n  \"evidence_for\": [\n    { \"id\": \"ev-023\", \"kind\": \"direct\" },\n    { \"id\": \"ev-037\", \"kind\": \"direct\" },\n    { \"id\": \"ev-032\", \"kind\": \"direct\" }\n  ],\n  \"evidence_against\": [\n    { \"id\": \"ev-010\", \"kind\": \"direct\" },\n    { \"id\": \"ev-011\", \"kind\": \"direct\" },\n    { \"id\": \"ev-014\", \"kind\": \"direct\" }\n  ],\n  \"missing_checks\": [\n    \"request timeout thresholds for orders service\",\n    \"detailed database query latency breakdown\",\n    \"payment provider SLA latency monitoring\"\n  ],\n  \"next_step\": \"Gather fine\u2011grained DB query traces and payment provider latency metrics to determine whether the observed latency growth is due to a slow query, provider timeout, or another factor.\"\n}",
+ "tool_outputs": [],
+ "requests": [
+  {
+   "sent_at": "2026-12-25T21:20:06.662+00:00",
+   "waited_s": 0.0,
+   "latency_s": 1.716,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "stop",
+   "message": {
+    "role": "assistant",
+    "content": "{\n  \"verdict\": \"insufficient_evidence\",\n  \"causes\": [],\n  \"evidence_for\": [\n    { \"id\": \"ev-023\", \"kind\": \"direct\" },\n    { \"id\": \"ev-037\", \"kind\": \"direct\" },\n    { \"id\": \"ev-032\", \"kind\": \"direct\" }\n  ],\n  \"evidence_against\": [\n    { \"id\": \"ev-010\", \"kind\": \"direct\" },\n    { \"id\": \"ev-011\", \"kind\": \"direct\" },\n    { \"id\": \"ev-014\", \"kind\": \"direct\" }\n  ],\n  \"missing_checks\": [\n    \"request timeout thresholds for orders service\",\n    \"detailed database query latency breakdown\",\n    \"payment provider SLA latency monitoring\"\n  ],\n  \"next_step\": \"Gather fine\u2011grained DB query traces and payment provider latency metrics to determine whether the observed latency growth is due to a slow query, provider timeout, or another factor.\"\n}",
+    "reasoning": "We need to decide verdict. Look at evidence: metrics show checkout_requests increasing failures? status_504 is gateway timeout. In ord-r16 early window: status_504 0. In ord-r17 later windows: status_504 appears: ev-014 has 0, ev-018 has 0, ev-028 0, ev-035 0, ev-040 0, ev-046 0. Actually status_504 column shows 0 for all. Wait earlier ord-r16 had status_504 0. So no timeouts. However payments charge_requests show increasing finished counts: from 60 to 181, but errors column is 0 always. So no errors.\n\nBut logs show WARN \"connection pool use doubled in 90 s\" at 14:22:11, pool_in_use_max increased from 2 to 4 (see db_health ev-010 pool_in_use_max 2, ev-020 3, ev-037 4). Still low relative to pool size 20. No waiting.\n\nCPU percent for orders increased from 21% to 49% to 55% then back to 31% after deployment. Payments CPU also increased.\n\nTraces show increasing latency: first checkout 174ms total, second 354ms, third 942ms. Payments call durations also increased: 104ms, 299ms, 872ms. So latency rising dramatically.\n\nMetrics p95_ms for orders checkout_requests increased: from 242 to 428 ms. Payments p95_ms increased from 188 to 338 ms.\n\nPotential cause: slow_query (database query became slow) leading to longer processing times. The db_health query_p95_ms increased from 7 to 12 ms, still low. Not huge.\n\nMaybe provider_timeout? Payments latency increased but still under 1s, orders may have timeout threshold? No 504 observed.\n\nMaybe validation_regression? Not indicated.\n\nPool starvation? pool usage low.\n\nThus likely slow_query causing increased latency but not failures yet. However no direct evidence of query slowdown causing issue, but correlation with increased db query time and CPU.\n\nVerdict maybe insufficient_evidence because we see latency increase but not clear cause.\n\nWe need to output JSON with verdict and possibly causes only if diagnosed. Since we are not confident, choose insufficient_evidence.\n\nProvide evidence_for and against maybe none? We need to list evidence IDs we have seen that support or contradict. For insufficient_evidence, we can still list evidence_for and against? Probably include some.\n\nWe'll list evidence_for: ev-023 (pool warning) suggests possible pool issue, ev-037 (db query p95 12ms) suggests slow query, ev-032 (trace latency) suggests slowdown. evidence_against: ev-010 (pool waiting 0), ev-011 (cpu low), ev-014 (no 504). missing_checks: maybe \"request timeout thresholds\", \"detailed DB query logs\", \"payment provider latency metrics\". next_step: \"Collect detailed DB query traces and monitor payment provider latency to pinpoint cause.\"\n\nReturn JSON."
+   },
+   "usage": {
+    "queue_time": 0.305602837,
+    "prompt_tokens": 2083,
+    "prompt_time": 0.051421622,
+    "completion_tokens": 852,
+    "completion_time": 1.246786028,
+    "total_tokens": 2935,
+    "total_time": 1.29820765,
+    "completion_tokens_details": {
+     "reasoning_tokens": 629
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "87",
+    "x-ratelimit-remaining-tokens": "5234",
+    "x-ratelimit-reset-requests": "3h7m12s",
+    "x-ratelimit-reset-tokens": "20.745s"
+   },
+   "error": null
+  }
+ ]
+}

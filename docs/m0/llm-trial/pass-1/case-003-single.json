@@ -1,0 +1,123 @@
+{
+ "case_id": "case-003",
+ "method": "single",
+ "date": "2026-12-25",
+ "settings": {
+  "model": "openai/gpt-oss-120b",
+  "temperature": 0,
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 3000
+ },
+ "instructions_sha256": "9606b8e6799658cb3c635f58cd05407cdbef007e68e1e3bfbf17ed19a988f446",
+ "evidence_size": {
+  "items": 53,
+  "first_message_chars": 4904,
+  "file_bytes": 14017
+ },
+ "totals": {
+  "requests": 1,
+  "rate_limited": 0,
+  "input": 2369,
+  "cached": 0,
+  "output": 931,
+  "uncached": 3300,
+  "api_seconds": 1.7,
+  "waited_seconds": 0.0
+ },
+ "answer": {
+  "verdict": "diagnosed",
+  "causes": [
+   {
+    "id": "other",
+    "description": "Payments service TLS certificate expired at 2026-02-03T09:12:00Z (ev-001). After expiry, TLS handshakes fail (ev-027, ev-043), causing orders to log connection errors (ev-028, ev-044) and report 502/504 responses. The connection pool then shows many failed opens (ev-033, ev-036, ev-047, ev-052)."
+   }
+  ],
+  "evidence_for": [
+   {
+    "id": "ev-001",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-027",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-028",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-033",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-036",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-047",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-051",
+    "kind": "direct"
+   }
+  ],
+  "evidence_against": [
+   {
+    "id": "ev-012",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-013",
+    "kind": "direct"
+   }
+  ],
+  "missing_checks": [
+   "certificate expiry monitoring",
+   "TLS handshake error alerts",
+   "connection pool health metrics"
+  ],
+  "next_step": "Renew and deploy a valid TLS certificate for the payments service, restart it, and verify that orders can successfully open connections and complete checkout without 502/504 errors."
+ },
+ "problem": null,
+ "unknown_evidence_ids": [],
+ "raw_answer": "{\n  \"verdict\": \"diagnosed\",\n  \"causes\": [\n    {\n      \"id\": \"other\",\n      \"description\": \"Payments service TLS certificate expired at 2026-02-03T09:12:00Z (ev-001). After expiry, TLS handshakes fail (ev-027, ev-043), causing orders to log connection errors (ev-028, ev-044) and report 502/504 responses. The connection pool then shows many failed opens (ev-033, ev-036, ev-047, ev-052).\"\n    }\n  ],\n  \"evidence_for\": [\n    { \"id\": \"ev-001\", \"kind\": \"direct\" },\n    { \"id\": \"ev-027\", \"kind\": \"direct\" },\n    { \"id\": \"ev-028\", \"kind\": \"direct\" },\n    { \"id\": \"ev-033\", \"kind\": \"direct\" },\n    { \"id\": \"ev-036\", \"kind\": \"direct\" },\n    { \"id\": \"ev-047\", \"kind\": \"direct\" },\n    { \"id\": \"ev-051\", \"kind\": \"direct\" }\n  ],\n  \"evidence_against\": [\n    { \"id\": \"ev-012\", \"kind\": \"direct\" },\n    { \"id\": \"ev-013\", \"kind\": \"direct\" }\n  ],\n  \"missing_checks\": [\n    \"certificate expiry monitoring\",\n    \"TLS handshake error alerts\",\n    \"connection pool health metrics\"\n  ],\n  \"next_step\": \"Renew and deploy a valid TLS certificate for the payments service, restart it, and verify that orders can successfully open connections and complete checkout without 502/504 errors.\"\n}",
+ "tool_outputs": [],
+ "requests": [
+  {
+   "sent_at": "2026-12-25T21:21:01.090+00:00",
+   "waited_s": 0.0,
+   "latency_s": 1.696,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "stop",
+   "message": {
+    "role": "assistant",
+    "content": "{\n  \"verdict\": \"diagnosed\",\n  \"causes\": [\n    {\n      \"id\": \"other\",\n      \"description\": \"Payments service TLS certificate expired at 2026-02-03T09:12:00Z (ev-001). After expiry, TLS handshakes fail (ev-027, ev-043), causing orders to log connection errors (ev-028, ev-044) and report 502/504 responses. The connection pool then shows many failed opens (ev-033, ev-036, ev-047, ev-052).\"\n    }\n  ],\n  \"evidence_for\": [\n    { \"id\": \"ev-001\", \"kind\": \"direct\" },\n    { \"id\": \"ev-027\", \"kind\": \"direct\" },\n    { \"id\": \"ev-028\", \"kind\": \"direct\" },\n    { \"id\": \"ev-033\", \"kind\": \"direct\" },\n    { \"id\": \"ev-036\", \"kind\": \"direct\" },\n    { \"id\": \"ev-047\", \"kind\": \"direct\" },\n    { \"id\": \"ev-051\", \"kind\": \"direct\" }\n  ],\n  \"evidence_against\": [\n    { \"id\": \"ev-012\", \"kind\": \"direct\" },\n    { \"id\": \"ev-013\", \"kind\": \"direct\" }\n  ],\n  \"missing_checks\": [\n    \"certificate expiry monitoring\",\n    \"TLS handshake error alerts\",\n    \"connection pool health metrics\"\n  ],\n  \"next_step\": \"Renew and deploy a valid TLS certificate for the payments service, restart it, and verify that orders can successfully open connections and complete checkout without 502/504 errors.\"\n}",
+    "reasoning": "We need to decide verdict. Evidence shows failures: status_502 (bad gateway) and status_504 (gateway timeout) appear in orders checkout_requests after revision ord-r19. Also logs show TLS handshake failures causing payments call failed. payments_client_connections drop to 0 opened, many open_failed counts (16,48,60). This suggests provider_timeout? Actually TLS handshake failure indicates connection error, maybe due to payments service certificate expiration? The listener status shows certificate not_before 2025-11-05, not_after 2026-02-03T09:12:00Z. At 09:12:00 the cert expires. After that, TLS handshake fails. So cause: validation_regression? No, it's certificate expiration causing TLS handshake failures, leading to connection errors and 502 responses. This is a technical fault: provider (payments) TLS cert expired, causing orders to fail to call payments. Known cause list does not include cert expiration. So we use id \"other\" and describe mechanism.\n\nVerdict: diagnosed (evidence shows technical fault). Causes: other (TLS cert expiration causing payments connection errors). Could also include provider_timeout? But the error is connection_error, not timeout. So other.\n\nEvidence_for: ev-001 (certificate info), ev-027/ev-043 (TLS handshake ended by client), ev-028/ev-044 (orders error), ev-033/ev-036/ev-047/ev-052 (open_failed counts), ev-019-ev-051 (502/504 spikes). Also ev-017 deployment changed currency label but not relevant.\n\nEvidence_against: maybe ev-012 etc show DB healthy, so not pool_starvation or slow_query.\n\nMissing_checks: need logs of TLS cert renewal, monitoring of cert expiry.\n\nNext_step: roll out new cert to payments service, restart, monitor connections.\n\nNow construct JSON.\n\nWe need at most three causes, but only one cause (other). Provide description.\n\nEvidence_for list IDs: include ev-001, ev-027, ev-028, ev-033, ev-036, ev-047, ev-052, ev-019, ev-032, ev-035, ev-046, ev-051 (maybe pick a few). Provide at least one.\n\nEvidence_against: ev-012 (db health), ev-013 (cpu low), ev-014? Actually ev-014 is metric but not needed. Provide ev-012, ev-013.\n\nMissing_checks: [\"certificate expiry monitoring\", \"TLS handshake error alerts\", \"connection pool health metrics\"].\n\nNext_step: \"Deploy a renewed TLS certificate for payments service and restart it; verify connections; monitor checkout error rates.\"\n\nNow produce JSON."
+   },
+   "usage": {
+    "queue_time": 0.273284128,
+    "prompt_tokens": 2369,
+    "prompt_time": 0.058514882,
+    "completion_tokens": 931,
+    "completion_time": 1.253228582,
+    "total_tokens": 3300,
+    "total_time": 1.311743464,
+    "completion_tokens_details": {
+     "reasoning_tokens": 557
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "78",
+    "x-ratelimit-remaining-tokens": "1602",
+    "x-ratelimit-reset-requests": "5h16m48s",
+    "x-ratelimit-reset-tokens": "47.985s"
+   },
+   "error": null
+  }
+ ]
+}

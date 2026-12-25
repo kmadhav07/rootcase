@@ -1,0 +1,135 @@
+{
+ "case_id": "case-001",
+ "method": "single",
+ "date": "2026-12-25",
+ "settings": {
+  "model": "openai/gpt-oss-120b",
+  "temperature": 0,
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 3000
+ },
+ "instructions_sha256": "9606b8e6799658cb3c635f58cd05407cdbef007e68e1e3bfbf17ed19a988f446",
+ "evidence_size": {
+  "items": 42,
+  "first_message_chars": 4688,
+  "file_bytes": 11348
+ },
+ "totals": {
+  "requests": 1,
+  "rate_limited": 0,
+  "input": 2164,
+  "cached": 0,
+  "output": 831,
+  "uncached": 2995,
+  "api_seconds": 1.61,
+  "waited_seconds": 0.0
+ },
+ "answer": {
+  "verdict": "diagnosed",
+  "causes": [
+   {
+    "id": "provider_timeout",
+    "description": "orders service aborts the payments call after its 2\u202fs deadline, while payments needs several seconds to complete the charge and settlement acknowledgement"
+   }
+  ],
+  "evidence_for": [
+   {
+    "id": "ev-019",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-027",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-026",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-023",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-031",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-036",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-038",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-042",
+    "kind": "direct"
+   }
+  ],
+  "evidence_against": [
+   {
+    "id": "ev-005",
+    "kind": "circumstantial"
+   },
+   {
+    "id": "ev-010",
+    "kind": "circumstantial"
+   },
+   {
+    "id": "ev-012",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-013",
+    "kind": "direct"
+   }
+  ],
+  "missing_checks": [
+   "orders request timeout configuration",
+   "payments processing timeout settings",
+   "alerting on payments latency > 2\u202fs"
+  ],
+  "next_step": "Increase the orders service payments\u2011call timeout (or make it async) and/or optimise payments latency; add monitoring/alerts for provider response times exceeding the orders deadline."
+ },
+ "problem": null,
+ "unknown_evidence_ids": [],
+ "raw_answer": "{\n  \"verdict\": \"diagnosed\",\n  \"causes\": [\n    {\n      \"id\": \"provider_timeout\",\n      \"description\": \"orders service aborts the payments call after its 2\u202fs deadline, while payments needs several seconds to complete the charge and settlement acknowledgement\"\n    }\n  ],\n  \"evidence_for\": [\n    { \"id\": \"ev-019\", \"kind\": \"direct\" },\n    { \"id\": \"ev-027\", \"kind\": \"direct\" },\n    { \"id\": \"ev-026\", \"kind\": \"direct\" },\n    { \"id\": \"ev-023\", \"kind\": \"direct\" },\n    { \"id\": \"ev-031\", \"kind\": \"direct\" },\n    { \"id\": \"ev-036\", \"kind\": \"direct\" },\n    { \"id\": \"ev-038\", \"kind\": \"direct\" },\n    { \"id\": \"ev-042\", \"kind\": \"direct\" }\n  ],\n  \"evidence_against\": [\n    { \"id\": \"ev-005\", \"kind\": \"circumstantial\" },\n    { \"id\": \"ev-010\", \"kind\": \"circumstantial\" },\n    { \"id\": \"ev-012\", \"kind\": \"direct\" },\n    { \"id\": \"ev-013\", \"kind\": \"direct\" }\n  ],\n  \"missing_checks\": [\n    \"orders request timeout configuration\",\n    \"payments processing timeout settings\",\n    \"alerting on payments latency > 2\u202fs\"\n  ],\n  \"next_step\": \"Increase the orders service payments\u2011call timeout (or make it async) and/or optimise payments latency; add monitoring/alerts for provider response times exceeding the orders deadline.\"\n}",
+ "tool_outputs": [],
+ "requests": [
+  {
+   "sent_at": "2026-12-25T21:18:10.806+00:00",
+   "waited_s": 0.0,
+   "latency_s": 1.607,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "stop",
+   "message": {
+    "role": "assistant",
+    "content": "{\n  \"verdict\": \"diagnosed\",\n  \"causes\": [\n    {\n      \"id\": \"provider_timeout\",\n      \"description\": \"orders service aborts the payments call after its 2\u202fs deadline, while payments needs several seconds to complete the charge and settlement acknowledgement\"\n    }\n  ],\n  \"evidence_for\": [\n    { \"id\": \"ev-019\", \"kind\": \"direct\" },\n    { \"id\": \"ev-027\", \"kind\": \"direct\" },\n    { \"id\": \"ev-026\", \"kind\": \"direct\" },\n    { \"id\": \"ev-023\", \"kind\": \"direct\" },\n    { \"id\": \"ev-031\", \"kind\": \"direct\" },\n    { \"id\": \"ev-036\", \"kind\": \"direct\" },\n    { \"id\": \"ev-038\", \"kind\": \"direct\" },\n    { \"id\": \"ev-042\", \"kind\": \"direct\" }\n  ],\n  \"evidence_against\": [\n    { \"id\": \"ev-005\", \"kind\": \"circumstantial\" },\n    { \"id\": \"ev-010\", \"kind\": \"circumstantial\" },\n    { \"id\": \"ev-012\", \"kind\": \"direct\" },\n    { \"id\": \"ev-013\", \"kind\": \"direct\" }\n  ],\n  \"missing_checks\": [\n    \"orders request timeout configuration\",\n    \"payments processing timeout settings\",\n    \"alerting on payments latency > 2\u202fs\"\n  ],\n  \"next_step\": \"Increase the orders service payments\u2011call timeout (or make it async) and/or optimise payments latency; add monitoring/alerts for provider response times exceeding the orders deadline.\"\n}",
+    "reasoning": "We need to decide verdict. Look at evidence: metrics show checkout_requests: many 504 (gateway timeout) increasing. payments charge_requests errors 0, but latency high (p95 up to 6s). Orders errors: \"payments call: no response within 2000 ms\" for two checkouts. Traces show one checkout where call payments timed out after 2000ms deadline, but payments actually took long (POST /charges 4486ms, wait ack 4358ms). So provider_timeout: payments answers later than orders will wait. This matches provider_timeout cause.\n\nAlso note pool usage low, no starvation. No slow query indicated (db query p95 7-8ms). No validation regression. So cause is provider_timeout.\n\nVerdict: diagnosed (technical fault). Causes list: provider_timeout with description.\n\nEvidence for: ev-019, ev-027 (orders errors), ev-026 trace showing deadline_exceeded, ev-023-042 showing high p95 latency, ev-034 warning metrics scrape delay maybe not needed. Also ev-008 shows normal fast case.\n\nEvidence against: ev-005 etc showing many 201 and 402, showing most fine. Also db health good.\n\nMissing checks: maybe \"payments timeout configuration\", \"orders request timeout setting\", \"circuit breaker metrics\". Provide list.\n\nNext step: increase orders timeout or adjust payments to respond earlier, add async ack, monitor latency.\n\nNow construct JSON. Ensure at most three causes (only one). Provide evidence IDs used.\n\nLet's list evidence_for IDs: ev-019, ev-027, ev-026, ev-023, ev-031, ev-036, ev-038, ev-042 (these show high latency). Also ev-034 maybe but not needed. Provide at least some.\n\nEvidence_against IDs: ev-005 (normal 201/402), ev-010, ev-012 (db healthy), ev-013 (cpu normal). Provide.\n\nMissing_checks: [\"orders request timeout configuration\", \"payments processing timeout settings\", \"monitoring of payments latency distribution\"].\n\nNext_step: \"Investigate and increase orders' payments call timeout, or optimize payments latency; add alerts for provider latency >2s.\"\n\nReturn JSON."
+   },
+   "usage": {
+    "queue_time": 0.277415177,
+    "prompt_tokens": 2164,
+    "prompt_time": 0.052300252,
+    "completion_tokens": 831,
+    "completion_time": 1.1442622550000001,
+    "total_tokens": 2995,
+    "total_time": 1.1965625069999999,
+    "completion_tokens_details": {
+     "reasoning_tokens": 457
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "97",
+    "x-ratelimit-remaining-tokens": "5831",
+    "x-ratelimit-reset-requests": "43m12s",
+    "x-ratelimit-reset-tokens": "16.267s"
+   },
+   "error": null
+  }
+ ]
+}

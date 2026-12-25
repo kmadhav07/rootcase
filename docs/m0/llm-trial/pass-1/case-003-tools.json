@@ -1,0 +1,306 @@
+{
+ "case_id": "case-003",
+ "method": "tools",
+ "date": "2026-12-25",
+ "settings": {
+  "model": "openai/gpt-oss-120b",
+  "temperature": 0,
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 3000
+ },
+ "instructions_sha256": "9606b8e6799658cb3c635f58cd05407cdbef007e68e1e3bfbf17ed19a988f446",
+ "evidence_size": {
+  "items": 53,
+  "first_message_chars": 368,
+  "file_bytes": 14017
+ },
+ "totals": {
+  "requests": 5,
+  "rate_limited": 0,
+  "input": 7531,
+  "cached": 512,
+  "output": 963,
+  "uncached": 7982,
+  "api_seconds": 3.18,
+  "waited_seconds": 65.8
+ },
+ "answer": {
+  "verdict": "diagnosed",
+  "causes": [
+   {
+    "id": "pool_starvation",
+    "description": "After the orders service deployed ord\u2011r19 (ev-017), the payments client connection pool exhausted: open_at_end dropped to 0 and open_failed spiked (ev-033, ev-036, ev-047). Orders could not obtain a DB connection to call payments, causing many 502/504 responses (ev-032, ev-035, ev-046, ev-051)."
+   }
+  ],
+  "evidence_for": [
+   {
+    "id": "ev-032",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-033",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-036",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-047",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-017",
+    "kind": "direct"
+   }
+  ],
+  "evidence_against": [],
+  "missing_checks": [
+   "Detailed connection\u2011pool metrics (max size, usage over time)",
+   "Health\u2011check latency between orders and payments",
+   "Logs of payments service availability"
+  ],
+  "next_step": "Rollback orders deployment ord\u2011r19 or increase the payments client pool size, then monitor connection\u2011open metrics to confirm the 502/504 errors subside."
+ },
+ "problem": null,
+ "unknown_evidence_ids": [],
+ "raw_answer": "{\n  \"verdict\": \"diagnosed\",\n  \"causes\": [\n    {\n      \"id\": \"pool_starvation\",\n      \"description\": \"After the orders service deployed ord\u2011r19 (ev-017), the payments client connection pool exhausted: open_at_end dropped to 0 and open_failed spiked (ev-033, ev-036, ev-047). Orders could not obtain a DB connection to call payments, causing many 502/504 responses (ev-032, ev-035, ev-046, ev-051).\"\n    }\n  ],\n  \"evidence_for\": [\n    { \"id\": \"ev-032\", \"kind\": \"direct\" },\n    { \"id\": \"ev-033\", \"kind\": \"direct\" },\n    { \"id\": \"ev-036\", \"kind\": \"direct\" },\n    { \"id\": \"ev-047\", \"kind\": \"direct\" },\n    { \"id\": \"ev-017\", \"kind\": \"direct\" }\n  ],\n  \"evidence_against\": [],\n  \"missing_checks\": [\n    \"Detailed connection\u2011pool metrics (max size, usage over time)\",\n    \"Health\u2011check latency between orders and payments\",\n    \"Logs of payments service availability\"\n  ],\n  \"next_step\": \"Rollback orders deployment ord\u2011r19 or increase the payments client pool size, then monitor connection\u2011open metrics to confirm the 502/504 errors subside.\"\n}",
+ "tool_outputs": [
+  {
+   "name": "metrics",
+   "arguments": "{\"service\":\"orders\"}",
+   "output": "orders \"checkout_requests\" revision ord-r18\n  id time window_s started status_201 status_402 status_502 status_504 p50_ms p95_ms\n  ev-003 09:10:30.000 30 60 56 4 0 0 187 247\n  ev-009 09:11:00.000 30 60 59 1 0 0 176 235\n  ev-014 09:11:30.000 30 60 59 1 0 0 195 246\norders \"payments_client_connections\" revision ord-r18\n  id time window_s open_at_end opened open_failed\n  ev-004 09:10:30.100 30 4 2 0\n  ev-010 09:11:00.100 30 4 1 0\n  ev-015 09:11:30.100 30 4 2 0\norders \"checkout_requests\" revision ord-r19\n  id time window_s started status_201 status_402 status_502 status_504 p50_ms p95_ms\n  ev-019 09:12:00.000 30 60 60 0 0 0 201 243\n  ev-032 09:12:30.000 30 60 39 5 16 0 171 233\n  ev-035 09:13:00.000 30 60 12 0 48 0 55 232\n  ev-046 09:13:30.000 30 60 0 0 60 0 52 66\n  ev-051 09:14:00.000 30 60 0 0 60 0 52 67\norders \"payments_client_connections\" revision ord-r19\n  id time window_s open_at_end opened open_failed\n  ev-020 09:12:00.100 30 4 4 0\n  ev-033 09:12:30.100 30 2 0 16\n  ev-036 09:13:00.100 30 0 0 48\n  ev-047 09:13:30.100 30 0 0 60\n  ev-052 09:14:00.100 30 0 0 60"
+  },
+  {
+   "name": "metrics",
+   "arguments": "{\"service\":\"payments\"}",
+   "output": "payments \"charge_requests\" revision pay-r11\n  id time window_s finished errors p50_ms p95_ms\n  ev-005 09:10:30.200 30 60 0 134 187\n  ev-011 09:11:00.200 30 60 0 128 184\n  ev-016 09:11:30.200 30 60 0 136 184\n  ev-021 09:12:00.200 30 60 0 148 187\n  ev-034 09:12:30.200 30 44 0 137 175\n  ev-037 09:13:00.200 30 12 0 152 185\n  ev-048 09:13:30.200 30 0 0 null null\n  ev-053 09:14:00.200 30 0 0 null null\npayments \"process_cpu_percent\" revision pay-r11\n  id time avg\n  ev-013 09:11:00.600 24\n  ev-023 09:12:00.600 25\n  ev-039 09:13:00.600 13\n  ev-050 09:13:59.600 6"
+  },
+  {
+   "name": "deployments",
+   "arguments": "{\"service\":\"orders\"}",
+   "output": "ev-017 09:11:31.000 orders ord-r19 {\"previous\":\"ord-r18\",\"status\":\"finished\",\"diff\":[\"payments client: log when a connection opens\",\"currency label: 'Rs' -> 'INR'\"]}"
+  },
+  {
+   "name": "deployments",
+   "arguments": "{\"service\":\"payments\"}",
+   "output": "nothing recorded"
+  }
+ ],
+ "requests": [
+  {
+   "sent_at": "2026-12-25T21:21:02.792+00:00",
+   "waited_s": 0.0,
+   "latency_s": 0.51,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "We need to investigate incident. Use tools to get metrics, logs, traces, deployments, impact. Let's start by fetching metrics for orders and payments.",
+    "tool_calls": [
+     {
+      "id": "fc_074170be-4bf5-4769-b1ab-0ac81129c194",
+      "type": "function",
+      "function": {
+       "name": "metrics",
+       "arguments": "{\"service\":\"orders\"}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.315854932,
+    "prompt_tokens": 704,
+    "prompt_time": 0.016112297,
+    "completion_tokens": 57,
+    "completion_time": 0.08411833,
+    "total_tokens": 761,
+    "total_time": 0.100230627,
+    "completion_tokens_details": {
+     "reasoning_tokens": 31
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "77",
+    "x-ratelimit-remaining-tokens": "269",
+    "x-ratelimit-reset-requests": "5h31m12s",
+    "x-ratelimit-reset-tokens": "57.982s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-25T21:21:34.260+00:00",
+   "waited_s": 30.95,
+   "latency_s": 0.508,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "We see two revisions: ord-r18 and ord-r19. At 09:12:30 and later, many failures: status_502, status_504, also payments client connections drop to 0 opened, many open_failed. This suggests provider_timeout (payments not responding) or pool_starvation? The payments client connections metric shows open_failed spikes: at 09:12:30, opened 0, open_failed 16. At 09:13:00, opened 0, open_failed 48. So orders cannot open connections to payments, leading to 502/504 errors. Likely provider_timeout (payments not responding) or maybe payments service down. Let's get payments metrics.",
+    "tool_calls": [
+     {
+      "id": "fc_fb332e5b-f177-4153-8354-2bded4f35b8a",
+      "type": "function",
+      "function": {
+       "name": "metrics",
+       "arguments": "{\"service\":\"payments\"}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.156273966,
+    "prompt_tokens": 1278,
+    "prompt_time": 0.029491293,
+    "completion_tokens": 161,
+    "completion_time": 0.234761831,
+    "total_tokens": 1439,
+    "total_time": 0.264253124,
+    "completion_tokens_details": {
+     "reasoning_tokens": 143
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "76",
+    "x-ratelimit-remaining-tokens": "3129",
+    "x-ratelimit-reset-requests": "5h45m36s",
+    "x-ratelimit-reset-tokens": "36.532s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-25T21:21:47.383+00:00",
+   "waited_s": 12.61,
+   "latency_s": 0.552,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "Payments charge_requests drop to 44 finished at 09:12:30, then 12 at 09:13:00, then 0 after. So payments service stopped processing. CPU low later. Could be a deployment causing failure. Let's fetch deployments.",
+    "tool_calls": [
+     {
+      "id": "fc_f4457de1-4044-46eb-b027-dbafc77a9dfa",
+      "type": "function",
+      "function": {
+       "name": "deployments",
+       "arguments": "{\"service\":\"orders\"}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.15887826,
+    "prompt_tokens": 1728,
+    "prompt_time": 0.104975929,
+    "completion_tokens": 73,
+    "completion_time": 0.101798281,
+    "total_tokens": 1801,
+    "total_time": 0.20677421,
+    "prompt_tokens_details": {
+     "cached_tokens": 512
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 54
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "75",
+    "x-ratelimit-remaining-tokens": "2989",
+    "x-ratelimit-reset-requests": "6h0m0s",
+    "x-ratelimit-reset-tokens": "37.582s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-25T21:22:03.071+00:00",
+   "waited_s": 15.13,
+   "latency_s": 0.531,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "Orders deployment at 09:11:31 to ord-r19 introduced changes: payments client log when connection opens, and currency label change. That could affect payments client connections? The payments client connections metric after deployment shows failures. Maybe the new logging caused slowdown or connection leak leading to provider_timeout. Also check payments deployment.",
+    "tool_calls": [
+     {
+      "id": "fc_48ad1c35-ffd1-48f8-af49-4c180d33e49a",
+      "type": "function",
+      "function": {
+       "name": "deployments",
+       "arguments": "{\"service\":\"payments\"}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.159226276,
+    "prompt_tokens": 1862,
+    "prompt_time": 0.046000003,
+    "completion_tokens": 84,
+    "completion_time": 0.136677652,
+    "total_tokens": 1946,
+    "total_time": 0.182677655,
+    "completion_tokens_details": {
+     "reasoning_tokens": 71
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "74",
+    "x-ratelimit-remaining-tokens": "4254",
+    "x-ratelimit-reset-requests": "6h14m24s",
+    "x-ratelimit-reset-tokens": "28.095s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-25T21:22:10.709+00:00",
+   "waited_s": 7.11,
+   "latency_s": 1.083,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "stop",
+   "message": {
+    "role": "assistant",
+    "content": "{\n  \"verdict\": \"diagnosed\",\n  \"causes\": [\n    {\n      \"id\": \"pool_starvation\",\n      \"description\": \"After the orders service deployed ord\u2011r19 (ev-017), the payments client connection pool exhausted: open_at_end dropped to 0 and open_failed spiked (ev-033, ev-036, ev-047). Orders could not obtain a DB connection to call payments, causing many 502/504 responses (ev-032, ev-035, ev-046, ev-051).\"\n    }\n  ],\n  \"evidence_for\": [\n    { \"id\": \"ev-032\", \"kind\": \"direct\" },\n    { \"id\": \"ev-033\", \"kind\": \"direct\" },\n    { \"id\": \"ev-036\", \"kind\": \"direct\" },\n    { \"id\": \"ev-047\", \"kind\": \"direct\" },\n    { \"id\": \"ev-017\", \"kind\": \"direct\" }\n  ],\n  \"evidence_against\": [],\n  \"missing_checks\": [\n    \"Detailed connection\u2011pool metrics (max size, usage over time)\",\n    \"Health\u2011check latency between orders and payments\",\n    \"Logs of payments service availability\"\n  ],\n  \"next_step\": \"Rollback orders deployment ord\u2011r19 or increase the payments client pool size, then monitor connection\u2011open metrics to confirm the 502/504 errors subside.\"\n}",
+    "reasoning": "No deployment for payments. So orders change likely caused issue. Could be validation_regression? But errors are 502/504 (gateway errors) not validation. Provider_timeout fits: orders waiting for payments response, but payments not reachable (connections failing). The open_failed spikes indicate orders cannot open connections to payments, maybe due to connection pool exhaustion (pool_starvation) on orders side? The metric \"payments_client_connections\" shows open_at_end 4 before, then 0 after, with many open_failed. That suggests orders' client pool exhausted (no connections available) leading to failures. That's pool_starvation. The cause: orders' client connection pool to payments got exhausted after deployment change (maybe added logging causing connections not closed). So cause: pool_starvation.\n\nWe need evidence IDs: For pool_starvation, evidence: ev-032 (high 502/504), ev-033 (open_failed 16), ev-036 (open_failed 48), ev-047 (open_failed 60). Also deployment ev-017 as trigger.\n\nNow verdict: diagnosed (technical fault). Provide cause pool_starvation. Possibly also provider_timeout? But primary is pool_starvation. Provide one cause.\n\nMissing checks: maybe connection pool size metrics, health checks of payments service.\n\nNext step: roll back ord-r19 or increase pool size, investigate connection leak.\n\nNow construct JSON."
+   },
+   "usage": {
+    "queue_time": 0.156452536,
+    "prompt_tokens": 1959,
+    "prompt_time": 0.044599123,
+    "completion_tokens": 588,
+    "completion_time": 0.789148964,
+    "total_tokens": 2547,
+    "total_time": 0.833748087,
+    "completion_tokens_details": {
+     "reasoning_tokens": 278
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "73",
+    "x-ratelimit-remaining-tokens": "2630",
+    "x-ratelimit-reset-requests": "6h28m48s",
+    "x-ratelimit-reset-tokens": "40.275s"
+   },
+   "error": null
+  }
+ ]
+}

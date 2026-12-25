@@ -1,0 +1,421 @@
+{
+ "case_id": "case-002",
+ "method": "tools",
+ "date": "2026-12-25",
+ "settings": {
+  "model": "openai/gpt-oss-120b",
+  "temperature": 0,
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 3000
+ },
+ "instructions_sha256": "9606b8e6799658cb3c635f58cd05407cdbef007e68e1e3bfbf17ed19a988f446",
+ "evidence_size": {
+  "items": 47,
+  "first_message_chars": 368,
+  "file_bytes": 11900
+ },
+ "totals": {
+  "requests": 8,
+  "rate_limited": 0,
+  "input": 11085,
+  "cached": 8192,
+  "output": 205,
+  "uncached": 3098,
+  "api_seconds": 1.59,
+  "waited_seconds": 50.58
+ },
+ "answer": null,
+ "problem": "request failed with status 400",
+ "unknown_evidence_ids": [],
+ "raw_answer": "",
+ "tool_outputs": [
+  {
+   "name": "metrics",
+   "arguments": "{\"service\":\"orders\"}",
+   "output": "orders \"checkout_requests\" revision ord-r16\n  id time window_s started status_201 status_402 status_504 p50_ms p95_ms\n  ev-002 14:20:30.000 30 60 58 2 0 194 242\n  ev-008 14:21:00.000 30 60 57 3 0 184 242\norders \"process_cpu_percent\" revision ord-r16\n  id time avg\n  ev-011 14:21:00.600 21\norders \"checkout_requests\" revision ord-r17\n  id time window_s started status_201 status_402 status_504 p50_ms p95_ms\n  ev-014 14:21:30.000 30 80 75 4 0 224 318\n  ev-018 14:22:00.000 30 160 157 2 0 304 406\n  ev-028 14:22:30.000 30 180 178 2 0 312 407\n  ev-035 14:23:00.000 30 180 176 4 0 318 428\n  ev-040 14:23:30.000 30 115 115 2 0 253 324\n  ev-046 14:24:00.000 30 90 88 2 0 224 267\norders \"process_cpu_percent\" revision ord-r17\n  id time avg\n  ev-021 14:22:00.600 49\n  ev-038 14:23:00.600 55\n  ev-044 14:23:59.600 31"
+  },
+  {
+   "name": "metrics",
+   "arguments": "{\"service\":\"payments\"}",
+   "output": "payments \"charge_requests\" revision pay-r10\n  id time window_s finished errors p50_ms p95_ms\n  ev-003 14:20:30.200 30 60 0 135 188\n  ev-009 14:21:00.200 30 60 0 136 184\n  ev-015 14:21:30.200 30 79 0 164 251\n  ev-019 14:22:00.200 30 159 0 228 325\n  ev-029 14:22:30.200 30 180 0 241 335\n  ev-036 14:23:00.200 30 181 0 242 338\n  ev-041 14:23:30.200 30 116 0 193 248\n  ev-047 14:24:00.200 30 90 0 167 212\npayments \"process_cpu_percent\" revision pay-r10\n  id time avg\n  ev-012 14:21:00.700 24\n  ev-022 14:22:00.700 53\n  ev-039 14:23:00.700 58\n  ev-045 14:23:59.700 34"
+  },
+  {
+   "name": "metrics",
+   "arguments": "{\"service\":\"shop-db\"}",
+   "output": "shop-db \"db_health\" revision None\n  id time pool_size pool_in_use_max pool_waiting query_p95_ms\n  ev-010 14:21:00.500 20 2 0 7\n  ev-020 14:22:00.500 20 3 0 11\n  ev-037 14:23:00.500 20 4 0 12\n  ev-043 14:23:59.500 20 2 0 8"
+  },
+  {
+   "name": "logs",
+   "arguments": "{\"service\":\"orders\"}",
+   "output": "4x orders \"INFO\" \"checkout started\"\n  ev-004 14:20:44.128 ord-r16 {\"checkout\":\"chk-7389\"}\n  ev-016 14:21:57.004 ord-r17 {\"checkout\":\"chk-7643\"}\n  ev-024 14:22:20.201 ord-r17 {\"checkout\":\"chk-7782\"}\n  ev-031 14:22:41.844 ord-r17 {\"checkout\":\"chk-7912\"}\n3x orders \"INFO\" \"order confirmed\"\n  ev-007 14:20:44.302 ord-r16 {\"checkout\":\"chk-7389\",\"operation\":\"op-7389\"}\n  ev-027 14:22:20.555 ord-r17 {\"checkout\":\"chk-7782\",\"operation\":\"op-7782\"}\n  ev-034 14:22:42.786 ord-r17 {\"checkout\":\"chk-7912\",\"operation\":\"op-7912\"}\n1x orders \"WARN\" \"connection pool use doubled in 90 s\"\n  ev-023 14:22:11.700 ord-r17 {\"in_use\":4,\"size\":20}\n1x orders \"INFO\" \"currency table refreshed\"\n  ev-042 14:23:32.900 ord-r17 {\"entries\":2}"
+  },
+  {
+   "name": "logs",
+   "arguments": "{\"service\":\"payments\"}",
+   "output": "1x payments \"WARN\" \"retry_budget not set, using default 3\"\n  ev-001 14:20:19.400 pay-r10 {}\n3x payments \"INFO\" \"charge completed\"\n  ev-006 14:20:44.282 pay-r10 {\"operation\":\"op-7389\",\"duration_ms\":106}\n  ev-026 14:22:20.535 pay-r10 {\"operation\":\"op-7782\",\"duration_ms\":301}\n  ev-033 14:22:42.766 pay-r10 {\"operation\":\"op-7912\",\"duration_ms\":874}\n1x payments \"INFO\" \"charge declined\"\n  ev-017 14:21:57.189 pay-r10 {\"operation\":\"op-7643\",\"duration_ms\":138}\n1x payments \"WARN\" \"metrics scrape took 710 ms\"\n  ev-030 14:22:30.200 pay-r10 {}"
+  },
+  {
+   "name": "logs",
+   "arguments": "{\"service\":\"shop-db\"}",
+   "output": "nothing recorded"
+  },
+  {
+   "name": "traces",
+   "arguments": "{\"service\":\"orders\"}",
+   "output": "3 traces; spans are service name start_ms+ms status\n  ev-005 14:20:44.128 ord-r16\n    \"orders\" \"POST /checkout\" 0+174 201\n    \"orders\" \"db: save order and operation\" 4+6 \"ok\"\n    \"orders\" \"call payments\" 48+106 \"ok\"\n    \"payments\" \"POST /charges\" 49+104 \"ok\"\n  ev-025 14:22:20.201 ord-r17\n    \"orders\" \"POST /checkout\" 0+354 201\n    \"orders\" \"db: save order and operation\" 4+10 \"ok\"\n    \"orders\" \"call payments\" 33+301 \"ok\"\n    \"payments\" \"POST /charges\" 34+299 \"ok\"\n  ev-032 14:22:41.844 ord-r17\n    \"orders\" \"POST /checkout\" 0+942 201\n    \"orders\" \"db: save order and operation\" 4+9 \"ok\"\n    \"orders\" \"call payments\" 48+874 \"ok\"\n    \"payments\" \"POST /charges\" 49+872 \"ok\""
+  }
+ ],
+ "requests": [
+  {
+   "sent_at": "2026-12-25T21:20:08.383+00:00",
+   "waited_s": 0.0,
+   "latency_s": 0.256,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "We need to investigate incident. Use tools to get metrics, logs, traces, deployments, impact. Let's start by fetching metrics for orders and payments.",
+    "tool_calls": [
+     {
+      "id": "fc_e1272cb8-2862-4a1a-9473-f4f40c6aa70d",
+      "type": "function",
+      "function": {
+       "name": "metrics",
+       "arguments": "{\"service\":\"orders\"}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.052007192,
+    "prompt_tokens": 704,
+    "prompt_time": 0.045611639,
+    "completion_tokens": 57,
+    "completion_time": 0.082190253,
+    "total_tokens": 761,
+    "total_time": 0.127801892,
+    "completion_tokens_details": {
+     "reasoning_tokens": 31
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "86",
+    "x-ratelimit-remaining-tokens": "3128",
+    "x-ratelimit-reset-requests": "3h21m36s",
+    "x-ratelimit-reset-tokens": "36.54s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-25T21:20:17.573+00:00",
+   "waited_s": 8.93,
+   "latency_s": 0.184,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "Now payments metrics.",
+    "tool_calls": [
+     {
+      "id": "fc_6ea3fee9-cc51-4395-96a3-a257ef8b6a13",
+      "type": "function",
+      "function": {
+       "name": "metrics",
+       "arguments": "{\"service\":\"payments\"}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.049661566,
+    "prompt_tokens": 1134,
+    "prompt_time": 0.015191493,
+    "completion_tokens": 23,
+    "completion_time": 0.037934918,
+    "total_tokens": 1157,
+    "total_time": 0.053126411,
+    "prompt_tokens_details": {
+     "cached_tokens": 512
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 5
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "85",
+    "x-ratelimit-remaining-tokens": "3241",
+    "x-ratelimit-reset-requests": "3h36m0s",
+    "x-ratelimit-reset-tokens": "35.692s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-25T21:20:27.763+00:00",
+   "waited_s": 10.0,
+   "latency_s": 0.222,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "We also need shop-db metrics maybe.",
+    "tool_calls": [
+     {
+      "id": "fc_9c2746a1-bd6a-44a2-80b3-702857bb198a",
+      "type": "function",
+      "function": {
+       "name": "metrics",
+       "arguments": "{\"service\":\"shop-db\"}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.049229433,
+    "prompt_tokens": 1450,
+    "prompt_time": 0.011680827,
+    "completion_tokens": 28,
+    "completion_time": 0.046182068,
+    "total_tokens": 1478,
+    "total_time": 0.057862895,
+    "prompt_tokens_details": {
+     "cached_tokens": 1024
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 16
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "84",
+    "x-ratelimit-remaining-tokens": "4240",
+    "x-ratelimit-reset-requests": "3h50m24s",
+    "x-ratelimit-reset-tokens": "28.2s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-25T21:20:31.692+00:00",
+   "waited_s": 3.7,
+   "latency_s": 0.184,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "Now logs.",
+    "tool_calls": [
+     {
+      "id": "fc_491f1dce-ad81-4b1d-9cb3-50f869032ea3",
+      "type": "function",
+      "function": {
+       "name": "logs",
+       "arguments": "{\"service\":\"orders\"}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.049207545,
+    "prompt_tokens": 1597,
+    "prompt_time": 0.008826679,
+    "completion_tokens": 22,
+    "completion_time": 0.035686829,
+    "total_tokens": 1619,
+    "total_time": 0.044513508,
+    "prompt_tokens_details": {
+     "cached_tokens": 1280
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 10
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "83",
+    "x-ratelimit-remaining-tokens": "3482",
+    "x-ratelimit-reset-requests": "4h4m48s",
+    "x-ratelimit-reset-tokens": "33.884s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-25T21:20:43.592+00:00",
+   "waited_s": 11.71,
+   "latency_s": 0.18,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "Payments logs.",
+    "tool_calls": [
+     {
+      "id": "fc_8ec27563-a25d-42f2-950d-1b6b21b6b5bb",
+      "type": "function",
+      "function": {
+       "name": "logs",
+       "arguments": "{\"service\":\"payments\"}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.04947758,
+    "prompt_tokens": 1903,
+    "prompt_time": 0.01042187,
+    "completion_tokens": 22,
+    "completion_time": 0.033615557,
+    "total_tokens": 1925,
+    "total_time": 0.044037427,
+    "prompt_tokens_details": {
+     "cached_tokens": 1536
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 4
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "82",
+    "x-ratelimit-remaining-tokens": "5098",
+    "x-ratelimit-reset-requests": "4h19m12s",
+    "x-ratelimit-reset-tokens": "21.765s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-25T21:20:45.273+00:00",
+   "waited_s": 1.5,
+   "latency_s": 0.195,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "shop-db logs maybe.",
+    "tool_calls": [
+     {
+      "id": "fc_7c15fa76-e4a4-4069-a17e-867aec44f751",
+      "type": "function",
+      "function": {
+       "name": "logs",
+       "arguments": "{\"service\":\"shop-db\"}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.049718298,
+    "prompt_tokens": 2130,
+    "prompt_time": 0.009199162,
+    "completion_tokens": 31,
+    "completion_time": 0.051139848,
+    "total_tokens": 2161,
+    "total_time": 0.06033901,
+    "prompt_tokens_details": {
+     "cached_tokens": 1792
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 7
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "81",
+    "x-ratelimit-remaining-tokens": "4705",
+    "x-ratelimit-reset-requests": "4h33m36s",
+    "x-ratelimit-reset-tokens": "24.712s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-25T21:20:50.619+00:00",
+   "waited_s": 5.14,
+   "latency_s": 0.178,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "Now traces.",
+    "tool_calls": [
+     {
+      "id": "fc_0d89672e-4839-4772-affa-3d669b12e166",
+      "type": "function",
+      "function": {
+       "name": "traces",
+       "arguments": "{\"service\":\"orders\"}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.049693234,
+    "prompt_tokens": 2167,
+    "prompt_time": 0.004554866,
+    "completion_tokens": 22,
+    "completion_time": 0.043483257,
+    "total_tokens": 2189,
+    "total_time": 0.048038123,
+    "prompt_tokens_details": {
+     "cached_tokens": 2048
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 10
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "80",
+    "x-ratelimit-remaining-tokens": "4412",
+    "x-ratelimit-reset-requests": "4h48m0s",
+    "x-ratelimit-reset-tokens": "26.91s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-25T21:21:00.409+00:00",
+   "waited_s": 9.6,
+   "latency_s": 0.187,
+   "status": 400,
+   "model": null,
+   "service_tier": null,
+   "finish_reason": null,
+   "message": null,
+   "usage": null,
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "79",
+    "x-ratelimit-remaining-tokens": "4709",
+    "x-ratelimit-reset-requests": "5h2m24s",
+    "x-ratelimit-reset-tokens": "24.682s"
+   },
+   "error": {
+    "message": "Tool call validation failed: tool call validation failed: attempted to call tool 'deployments<|channel|>commentary' which was not in request.tools",
+    "type": "invalid_request_error",
+    "code": "tool_use_failed",
+    "failed_generation": "{\"name\": \"deployments<|channel|>commentary\", \"arguments\": {\"service\":\"orders\"}}"
+   }
+  }
+ ]
+}
