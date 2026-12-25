@@ -137,3 +137,7 @@ def test_each_run_gets_its_own_folder(tmp_path):
     second = run.new_folder(tmp_path)
 
     assert (first.name, second.name) == ("run-1", "run-2")
+
+
+def test_swap_used_while_the_stack_starts_counts_too():
+    assert run.judge(**facts(), swap_before=300.0)[0] == "fail"
