@@ -19,8 +19,8 @@
         "CI runs the database tests against a real PostgreSQL. All M0 tests still pass, and replay still works without the shop's dependencies installed"
       ],
       "verify": "uv run pytest tests/test_shop_foundation.py, and CI is green",
-      "passes": false,
-      "evidence": null
+      "passes": true,
+      "evidence": "2026-12-26, commit d4d7d99. uv run pytest tests/test_shop_foundation.py: '46 passed'. Full suite: '238 passed', on the Mac and in CI against a real PostgreSQL. CI runs 51865149708 (push) and 51865156534 (pull request 9): success. The job replay-alone installs without the shop's libraries: importing fastapi and psycopg fails there, and replay of case-001 works. Reading, adding, changing or deleting ledger rows as orders_app is refused. A full database backup is the same before and after applying the schema again. Deliberate faults in throwaway copies each made at least one test fail. An AI review with two fresh reviewers found gaps in the import test, the applied-twice test and the health check; new tests failed first, then passed after the fixes. Known limits: the database has no passwords, so roles prevent mistakes, not attacks from the same computer. An existing table is not changed by editing schema.sql; the database must be recreated. Dynamic imports are not caught."
     },
     {
       "id": "M1-02",
