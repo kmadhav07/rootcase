@@ -3,7 +3,7 @@
 Turns an alert into a cited diagnosis and an honest count of affected customers.
 `docs/PLAN.md` is the approved plan. `acceptance.json` says what "done" means for the current milestone.
 
-**Now: M0 only.** Do not build anything from later milestones.
+**Now: M1 only.** Do not build anything from later milestones. M0 is finished: see `docs/m0/`.
 
 ## How we work
 - One `acceptance.json` item at a time, in order. Stop after each one for the user's review.
@@ -16,7 +16,7 @@ Turns an alert into a cited diagnosis and an honest count of affected customers.
 ## Git: do this yourself before each new item
 1. Confirm the folder is right, the working tree is clean and the previous pull request is merged. If not, stop and tell the user.
 2. Fetch, switch to `main`, run `git pull --ff-only --prune`, and check that `main` equals `origin/main` and contains the previous item's files.
-3. Create a branch such as `m0-05-handwritten-cases` and confirm it is active.
+3. Create a branch such as `m1-02-payments` and confirm it is active.
 4. After an approved push, watch GitHub Actions and report the real result.
 
 Never discard uncommitted work, force push or do a destructive reset without permission.
