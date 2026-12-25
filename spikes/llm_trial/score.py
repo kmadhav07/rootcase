@@ -83,10 +83,14 @@ def main():
             f"{len(record['unknown_evidence_ids']):<8}{len(cited & wanted)}/{len(wanted):<3}",
             *(f"{number:>8}" for number in numbers),
         )
-        tokens, requests = both.get(case_id, (0, 0))
-        both[case_id] = tokens + spent["uncached"], requests + spent["requests"]
-    for case_id, (tokens, requests) in both.items():
-        print(f"{case_id} both methods: {tokens} uncached tokens, {requests} requests")
+        so_far = both.get(case_id, (0, 0, 0))
+        extra = spent["uncached"], spent["input"] + spent["output"], spent["requests"]
+        both[case_id] = tuple(a + b for a, b in zip(so_far, extra, strict=True))
+    for case_id, (uncached, cautious, requests) in both.items():
+        print(
+            f"{case_id} both methods: {uncached} uncached tokens, "
+            f"{cautious} if nothing were cached, {requests} requests"
+        )
 
 
 if __name__ == "__main__":
