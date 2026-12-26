@@ -69,8 +69,8 @@ jobs:
           uv run --no-sync rootcase replay cases/case-001
           uv run --no-sync rootcase report cases/case-001
           uv run --no-sync rootcase detect cases/case-001
-      - name: The evidence tools and the guardrails work without the MCP library
-        run: uv run --no-sync python -c "import rootcase.guardrails"
+      - name: Tools, guardrails and the investigator work without the MCP library
+        run: uv run --no-sync python -c "import rootcase.investigator, rootcase.groq"
       - name: Score the saved answers
         run: |
           uv run --no-sync python -m evals.score answers/practice/rules-m1 | tee scores.txt

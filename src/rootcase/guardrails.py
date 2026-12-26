@@ -20,7 +20,7 @@ from pydantic import (
 from rootcase.case import Case, StrictModel, Text
 from rootcase.detector import detect
 from rootcase.rules import CauseName
-from rootcase.tools import TOOLS, EvidenceTools, word
+from rootcase.tools import TOOLS, EvidenceTools, Output, word
 
 # Every other field is refused: some of them let a provider use tools of its own.
 REQUEST_FIELDS = {
@@ -203,7 +203,7 @@ class Run:
     def _use(self, **amounts: float) -> None:
         """Count them all, or end the run before any of them is used."""
         for name, amount in amounts.items():
-            if self.used[name] + amount > getattr(self.limits, name):
+            if amount > self.left(name):
                 self._limit(name)
         for name, amount in amounts.items():
             self.used[name] += amount
@@ -248,12 +248,23 @@ class Run:
         if message.get("executed_tools"):
             self._end("the provider ran a tool of its own")
 
+    def left(self, name: str) -> float:
+        return getattr(self.limits, name) - self.used[name]
+
+    @fails_closed
+    def about(self) -> str:
+        """Which case this is, and what it does not know."""
+        self._go_on()
+        return self._as_data(self._tools.about())
+
     @fails_closed
     def call(self, name: object, arguments: object) -> str:
         """Run one evidence tool. A wrong request counts, and is refused in words."""
         self._go_on()
         self._use(tool_calls=1)
-        output = self._tools.call(name, arguments)
+        return self._as_data(self._tools.call(name, arguments))
+
+    def _as_data(self, output: Output) -> str:
         # Recorded text has no "<" left, so it cannot end this mark.
         text = f"<evidence>\n{output.text}\n</evidence>"
         self._use(tool_bytes=len(text.encode()))
