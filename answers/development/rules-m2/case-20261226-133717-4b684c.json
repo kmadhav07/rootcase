@@ -1,0 +1,75 @@
+{
+  "case_id": "case-20261226-133717-4b684c",
+  "answer": {
+    "verdict": "diagnosed",
+    "causes": [
+      {
+        "name": "validation_regression",
+        "description": "Orders refuses checkouts that it accepted before.",
+        "trigger": "ev-04029",
+        "evidence_for": [
+          {
+            "evidence_id": "ev-04069",
+            "fact": "Orders refused a checkout: currency USD.",
+            "kind": "direct"
+          },
+          {
+            "evidence_id": "ev-04029",
+            "fact": "Orders went from ord-r19 to ord-r20 before the first refusal.",
+            "kind": "circumstantial"
+          },
+          {
+            "evidence_id": "ev-10657",
+            "fact": "Just before that change, 0 of 300 checkouts failed, p95 29 ms.",
+            "kind": "circumstantial"
+          },
+          {
+            "evidence_id": "ev-10659",
+            "fact": "Just after that change, 0 of 300 checkouts failed, 32 were refused, p95 44 ms.",
+            "kind": "circumstantial"
+          }
+        ],
+        "evidence_against": [
+          {
+            "evidence_id": "ev-03730",
+            "fact": "payments changed to pay-r18 at about the same time. The timing does not rule it out.",
+            "kind": "circumstantial"
+          }
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "evidence_id": "ev-10659",
+        "fact": "0 of 300 checkouts failed, 32 were refused, p95 44 ms.",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-10661",
+        "fact": "0 of 300 checkouts failed, 43 were refused, p95 32 ms.",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-10663",
+        "fact": "0 of 300 checkouts failed, 43 were refused, p95 37 ms.",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-10665",
+        "fact": "0 of 300 checkouts failed, 43 were refused, p95 35 ms.",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-10667",
+        "fact": "Only 26 of 29 checkouts were answered.",
+        "kind": "direct"
+      }
+    ],
+    "missing_checks": [
+      "Which of the changed settings does this.",
+      "Whether it ends when the change is taken back."
+    ],
+    "next_step": "Look at the changes in ev-04029 and decide whether to take them back. This case describes the past: check the shop as it is now first."
+  },
+  "harmed": []
+}

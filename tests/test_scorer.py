@@ -283,7 +283,9 @@ def test_text_of_an_answer_cannot_draw_on_the_terminal(world):
 
 # --- The saved answers in the repository
 
+# What the rules said at the end of M1. These answers are history and never change.
 SAVED = "answers/practice/rules-m1"
+DEVELOPMENT = ("--labels", "labels/development", "--cases", "cases/development")
 
 
 def command(*arguments):
@@ -306,12 +308,35 @@ def test_the_saved_answers_still_give_the_saved_scores():
     assert first == (ROOT / SAVED / "scores.txt").read_text()
 
 
-def test_the_saved_answers_are_what_the_rules_say(tmp_path):
-    command("evals.answer", "cases", "--to", str(tmp_path / "again"))
+@pytest.mark.parametrize(
+    ("saved", "options"),
+    [
+        ("answers/practice/rules-m2", ()),
+        ("answers/development/rules-m1", DEVELOPMENT),
+        ("answers/development/rules-m2-try1", DEVELOPMENT),
+        ("answers/development/rules-m2", DEVELOPMENT),
+    ],
+)
+def test_every_saved_try_still_gives_its_saved_score(saved, options):
+    scores = command("evals.score", saved, *options)
 
-    for file in (tmp_path / "again").iterdir():
-        assert file.read_text() == (ROOT / SAVED / file.name).read_text()
-    assert len(list((tmp_path / "again").iterdir())) == 3
+    assert scores == (ROOT / saved / "scores.txt").read_text()
+
+
+@pytest.mark.parametrize(
+    ("cases", "saved", "count"),
+    [
+        ("cases", "answers/practice/rules-m2", 3),
+        ("cases/development", "answers/development/rules-m2", 20),
+    ],
+)
+def test_the_newest_answers_are_what_the_rules_say(tmp_path, cases, saved, count):
+    command("evals.answer", cases, "--to", str(tmp_path / "again"))
+
+    files = list((tmp_path / "again").iterdir())
+    assert len(files) == count
+    for file in files:
+        assert file.read_text() == (ROOT / saved / file.name).read_text()
 
 
 def test_saved_answers_are_never_replaced(tmp_path):

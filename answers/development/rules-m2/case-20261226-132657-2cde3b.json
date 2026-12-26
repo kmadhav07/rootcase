@@ -1,0 +1,47 @@
+{
+  "case_id": "case-20261226-132657-2cde3b",
+  "answer": {
+    "verdict": "insufficient_evidence",
+    "causes": [],
+    "evidence": [
+      {
+        "evidence_id": "ev-14052",
+        "fact": "0 of 301 checkouts failed, p95 2276 ms.",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-14054",
+        "fact": "0 of 291 checkouts failed, p95 2438 ms.",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-14056",
+        "fact": "0 of 309 checkouts failed, p95 2444 ms.",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-14058",
+        "fact": "0 of 293 checkouts failed, p95 2430 ms.",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-14060",
+        "fact": "0 of 281 checkouts failed, p95 2450 ms.",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-14062",
+        "fact": "0 of 153 checkouts failed, p95 2468 ms.",
+        "kind": "direct"
+      }
+    ],
+    "missing_checks": [
+      "The request metrics do not show failed checkouts.",
+      "No trace shows a connection that is kept during other work.",
+      "No trace shows a statement that is slow itself.",
+      "No log shows a rule that refuses checkouts."
+    ],
+    "next_step": "Ask a person to investigate. The rules know only provider_timeout, pool_starvation, slow_query, validation_regression."
+  },
+  "harmed": []
+}

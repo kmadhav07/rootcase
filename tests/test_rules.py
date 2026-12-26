@@ -1,6 +1,7 @@
 """M1-10: rules read a case and say what happened, or that they cannot tell."""
 
 import json
+import re
 from datetime import timedelta
 
 import pytest
@@ -9,7 +10,7 @@ from test_sealing import Capture
 
 from rootcase.case import Evidence
 from rootcase.replay import load_case
-from rootcase.rules import investigate
+from rootcase.rules import investigate, read_database_steps
 from rootcase.seal import seal
 
 
@@ -222,6 +223,326 @@ def test_a_timeout_that_payments_did_not_cause_counts_against_it():
     [against] = cause.evidence_against
     assert against.evidence_id == "copy-0"
     assert "150 ms" in against.fact
+
+
+# --- The three other faults, on development cases
+#
+# These cases were used to build the rules, so they show that the rules do what they say.
+# They do not show how good the rules are.
+
+SLOW, POOL, REFUSED = (
+    f"case-20261226-{name}"
+    for name in ("132107-4b9db0", "131329-be53fc", "131608-2ef032")
+)
+TRIGGERS = {SLOW: "ev-03308", POOL: "ev-03837", REFUSED: "ev-03061"}
+ALL_DEVELOPMENT = sorted((ROOT / "cases" / "development").glob("case-*"))
+
+
+def development(name, edit=lambda item: item, extra=()):
+    original = load_case(ROOT / "cases" / "development" / name)
+    items = [edit(item.model_copy(deep=True)) for item in original.evidence]
+    kept = [item for item in items if item is not None]
+    return original.model_copy(update={"evidence": [*kept, *extra]})
+
+
+def spans_of(item):
+    return item.payload["spans"] if item.source == "trace" else []
+
+
+@pytest.mark.parametrize(
+    ("name", "fault", "facts"),
+    [
+        (
+            SLOW,
+            "slow_query",
+            ["the statement itself took", "at most", "ord-r27 to ord-r28"],
+        ),
+        (
+            POOL,
+            "pool_starvation",
+            [
+                "All 10 database connections were taken, and 20 requests were waiting.",
+                "which is not database work",
+                "ord-r27 to ord-r28",
+            ],
+        ),
+        (
+            REFUSED,
+            "validation_regression",
+            ["Orders refused a checkout: currency USD.", "ord-r21 to ord-r24"],
+        ),
+    ],
+)
+def test_each_fault_is_diagnosed_from_records_that_show_it(name, fault, facts):
+    diagnosis = investigate(development(name))
+
+    assert diagnosis.verdict == "diagnosed"
+    [cause] = diagnosis.causes
+    assert (cause.name, cause.trigger) == (fault, TRIGGERS[name])
+    text = "\n".join(citation.fact for citation in cause.evidence_for)
+    assert all(fact in text for fact in facts), text
+    assert cause.evidence_for[0].kind == "direct"
+    assert "Just before that change, 0 of" in text
+    assert "Just after that change, " in text
+
+
+def quick_statements(item):
+    for span in spans_of(item):
+        if span["name"].startswith("db: "):
+            span["duration_ms"] = span.get("waited_ms", 0) + 5
+    return item
+
+
+def nothing_held(item):
+    if item.source == "trace":
+        spans = [span for span in spans_of(item) if span["name"] != "send receipt"]
+        item.payload["spans"] = spans
+    return quick_statements(item)
+
+
+def without_log(message):
+    def edit(item):
+        return None if item.payload.get("message") == message else item
+
+    return edit
+
+
+def without_trigger(item):
+    return None if item.id in TRIGGERS.values() else item
+
+
+def trigger_of_payments(item):
+    if item.id in TRIGGERS.values():
+        item.service = "payments"
+    return item
+
+
+def no_earlier_deployment(edit):
+    """Leave out every other release too, so that no other one can be blamed."""
+
+    def both(item):
+        others = item.source == "deployment" and item.id not in TRIGGERS.values()
+        return None if others else edit(item)
+
+    return both
+
+
+def trouble_before(item):
+    if item.id in ("ev-09730", "ev-11959", "ev-07858"):
+        item.payload |= {"status_422": 30, "status_503": 30, "errors": 30}
+    return item
+
+
+def before_is_unknown(item):
+    first = ("ev-09730", "ev-11959", "ev-11961", "ev-07858")
+    return None if item.id in first else item
+
+
+def no_trace_before(item):
+    early = item.source == "trace" and item.revision != "ord-r28"
+    return None if early else item
+
+
+@pytest.mark.parametrize(
+    ("name", "edit", "missing"),
+    [
+        (SLOW, quick_statements, "No trace shows a statement that is slow itself."),
+        (SLOW, no_trace_before, "No trace from before ev-03308 shows the database."),
+        (POOL, nothing_held, "No trace shows a connection that is kept"),
+        (
+            POOL,
+            without_log("database unavailable"),
+            "No log shows that every database connection was taken.",
+        ),
+        (
+            REFUSED,
+            without_log("checkout refused"),
+            "No log shows a rule that refuses checkouts.",
+        ),
+        *(
+            (
+                name,
+                no_earlier_deployment(edit),
+                "No Orders deployment is recorded before",
+            )
+            for name in (SLOW, POOL, REFUSED)
+            for edit in (without_trigger, trigger_of_payments)
+        ),
+        (SLOW, trouble_before, "before ev-03308, so it did not start this"),
+        (POOL, trouble_before, "before ev-03837, so it did not start this"),
+        (REFUSED, trouble_before, "before ev-03061, so it did not start this"),
+        (SLOW, before_is_unknown, "no request metrics from before ev-03308"),
+        (POOL, before_is_unknown, "no request metrics from before ev-03837"),
+        (REFUSED, before_is_unknown, "no request metrics from before ev-03061"),
+    ],
+)
+def test_a_new_rule_needs_each_of_its_facts(name, edit, missing):
+    diagnosis = investigate(development(name, edit))
+
+    assert (diagnosis.verdict, diagnosis.causes) == ("insufficient_evidence", [])
+    assert any(missing in check for check in diagnosis.missing_checks), (
+        diagnosis.missing_checks
+    )
+
+
+def test_a_revision_that_was_quick_at_first_is_not_blamed_for_a_slow_statement():
+    """Something else blocks the database then. The release only came shortly before."""
+    case_ = development(SLOW)
+    slow = next(
+        item
+        for item in case_.evidence
+        if any(span["name"] == "db: count earlier orders" for span in spans_of(item))
+    )
+    quick = quick_statements(slow.model_copy(deep=True, update={"id": "quick-1"}))
+
+    diagnosis = investigate(development(SLOW, extra=[quick]))
+
+    assert diagnosis.causes == []
+    assert any("quick-1" in check for check in diagnosis.missing_checks)
+
+
+def test_the_two_ways_to_fill_the_pool_are_told_apart():
+    """Both end in the same error. Only the traces say who keeps the connection."""
+    for name in (SLOW, POOL):
+        messages = [i.payload.get("message") for i in development(name).evidence]
+        assert "database unavailable" in messages
+
+    names = [investigate(development(name)).causes[0].name for name in (SLOW, POOL)]
+    assert names == ["slow_query", "pool_starvation"]
+
+
+def test_a_request_is_not_work_inside_its_own_first_step():
+    """It happened: both began in the same millisecond, so the request itself was taken
+    for work that kept a connection, and a slow statement was called an empty pool."""
+    [cause] = investigate(development("case-20261226-132824-f9f1ad")).causes
+
+    assert (cause.name, cause.trigger) == ("slow_query", "ev-04020")
+
+
+def test_a_step_as_long_as_its_request_has_no_other_work_inside():
+    request = {"service": "orders", "name": "POST /checkout", "start_ms": 0}
+    step = {"service": "orders", "name": "db: save order", "start_ms": 0}
+    inside = {"service": "orders", "name": "send receipt", "start_ms": 5}
+    item = Evidence(
+        id="t-1",
+        source="trace",
+        event_time=case(1).manifest.start,
+        service="orders",
+        revision="r1",
+        payload={
+            "spans": [
+                request | {"duration_ms": 2006},
+                step | {"duration_ms": 2005},
+                inside | {"duration_ms": 700},
+            ]
+        },
+    )
+
+    [found] = read_database_steps(case(1).model_copy(update={"evidence": [item]}))
+
+    assert found.other.name == "send receipt"
+    assert found.work_ms == 1305
+
+
+def connections_were_free(item):
+    if item.payload.get("message") == "database unavailable":
+        item.payload["pool_available"] = 1
+    return item
+
+
+def test_a_pool_with_free_connections_is_not_empty():
+    diagnosis = investigate(development(POOL, connections_were_free))
+
+    assert diagnosis.causes == []
+    assert any("connection was taken" in check for check in diagnosis.missing_checks)
+
+
+def test_one_refused_customer_before_the_release_does_not_hide_the_fault():
+    """A shop may refuse now and then for a good reason. The metrics show the jump."""
+
+    def edit(item):
+        if is_request_metric(item) and not item.payload.get("status_422"):
+            item.payload["status_201"] -= 1
+            item.payload["status_422"] = 1
+        return item
+
+    [cause] = investigate(development(REFUSED, edit)).causes
+
+    assert (cause.name, cause.trigger) == ("validation_regression", "ev-03061")
+
+
+def test_who_never_got_a_connection_did_not_keep_one():
+    """The receipt is there, but the step ended without a connection."""
+
+    def edit(item):
+        for span in spans_of(item):
+            if span["name"].startswith("db: "):
+                span["error"] = "PoolTimeout"
+        return item
+
+    diagnosis = investigate(development(POOL, edit))
+
+    assert "pool_starvation" not in [cause.name for cause in diagnosis.causes]
+    assert any("a connection that is kept" in c for c in diagnosis.missing_checks)
+
+
+def test_a_release_after_the_first_failure_is_no_evidence_against():
+    """The cause of something cannot come later than the thing itself."""
+    [cause] = investigate(development("case-20261226-131329-786ab8")).causes
+
+    assert cause.trigger == "ev-04203"
+    # Orders was deployed three seconds later, when a request had already failed.
+    assert "ev-04385" not in {c.evidence_id for c in cause.evidence_against}
+
+
+@pytest.mark.parametrize(("refused", "healthy"), [(1, True), (2, False), (20, False)])
+def test_refused_customers_are_not_healthy(refused, healthy):
+    """No error of 500 or above is counted, but these customers could not pay."""
+
+    def edit(item):
+        if item.id == "ev-018":
+            fixed = {"name": "checkout_requests", "window_s": 30, "p95_ms": 200}
+            counts = {"status_201": 200 - refused, "status_422": refused}
+            item.payload = fixed | {"started": 200} | counts
+        return item
+
+    assert (investigate(edited(2, edit)).verdict == "healthy") == healthy
+
+
+def test_declined_cards_are_healthy():
+    def edit(item):
+        if item.id == "ev-018":
+            fixed = {"name": "checkout_requests", "window_s": 30, "p95_ms": 200}
+            counts = {"status_201": 150, "status_402": 50}
+            item.payload = fixed | {"started": 200} | counts
+        return item
+
+    assert investigate(edited(2, edit)).verdict == "healthy"
+
+
+@pytest.mark.parametrize("folder", ALL_DEVELOPMENT, ids=lambda folder: folder.name[-6:])
+def test_every_direct_fact_is_about_a_record_with_that_number(folder):
+    """Each number in a fact about a trace can be worked out from the cited record."""
+    case_ = load_case(folder)
+    items = {item.id: item for item in case_.evidence}
+    for cause in investigate(case_).causes:
+        for citation in cause.evidence_for:
+            item = items[citation.evidence_id]
+            if item.source != "trace":
+                continue
+            times = [
+                span["duration_ms"] - span.get(key, 0) - inside
+                for span in spans_of(item)
+                for key in ("waited_ms", "")
+                for inside in [
+                    0,
+                    *(other["duration_ms"] for other in spans_of(item)),
+                ]
+            ]
+            waits = [span.get("waited_ms", 0) for span in spans_of(item)]
+            numbers = [int(n) for n in re.findall(r"(\d+) ms", citation.fact)]
+            assert numbers
+            assert set(numbers) <= {*times, *waits}, citation.fact
 
 
 # --- Healthy needs evidence of health
