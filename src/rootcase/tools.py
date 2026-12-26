@@ -92,7 +92,7 @@ def limited(lines: list[Line]) -> Output:
         text = shorten(line.text, MAX_LINE)
         size += len(text) + 1
         if size > MAX_BYTES - 100:
-            kept.append(f"[cut: {len(lines) - n} more lines. Ask for one service.]")
+            kept.append(f"[cut: {len(lines) - n} more lines]")
             break
         kept.append(text)
         ids += line.ids

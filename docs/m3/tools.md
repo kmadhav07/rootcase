@@ -35,7 +35,7 @@ All summaries together, for the 20 development cases ([tools.txt](tools.txt)):
 |---|---:|---:|
 | Characters | 172,012 | 98,974 (42% less) |
 | Records cited by the rules that are shown | 131 of 142 | 141 of 142 |
-| Outputs that were cut | some logs | none |
+| Outputs that were cut | none | none |
 | List of tools, sent with every request | 1,323 | 1,850 |
 
 The one record that is not shown says that the database was fast before the trouble.
@@ -46,7 +46,7 @@ The one record that is not shown says that the database was fast before the trou
 - **Smaller does not mean better answers.** No model has used these tools yet.
 - The summaries were designed after looking at these 20 cases, so 141 of 142 is no measure for new ones.
 - A summary hides things: the traces show the steps of the slowest request of each kind, and the others only through `record`.
-- `record` shortens a single value of more than 900 characters, and says so.
+- `record` shortens a single value of more than 900 characters, and cuts a record of more than 4,000 bytes. Both say so.
 - The three handwritten cases have four metric rows dated 0.1 or 0.2 seconds after their cutoff. The tools leave them out, `rootcase replay` still shows them.
 
 ## Do it again
