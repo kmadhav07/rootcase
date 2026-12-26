@@ -34,8 +34,8 @@
         "The size of all outputs is compared with M2 for all 20 cases. The runbooks do not name the harmful settings of the shop"
       ],
       "verify": "uv run pytest tests/test_tools.py tests/test_known_at_cutoff.py",
-      "passes": false,
-      "evidence": ""
+      "passes": true,
+      "evidence": "27 December 2026: 'uv run pytest tests/test_tools.py tests/test_known_at_cutoff.py': 139 passed in 5.63s. Seven tools in src/rootcase/tools.py: metrics, logs, traces, deployments, runbooks, impact and record. EvidenceTools applies as_known_at_cutoff itself, so any case goes through it, and it leaves out records dated after the cutoff. Two different futures give the same output from every tool and for every record; a sealed case gives 'not_measured'. Unknown names and arguments are refused, one output has at most 4,000 bytes, and a cut one says so. docs/m3/tools.txt, all summaries of the 20 development cases: 98,974 characters against 172,012 in M2 (42% less), showing 141 of the 142 records that the rules cite (M2: 131). The runbooks name no setting of the shop or of the saved cases. All 11 planted mistakes were caught. Characters are not tokens, and no model has used the tools yet. Full suite at 827352f on the Mac: 1,245 of 1,246 tests passed. test_new_customers_arrive_at_a_constant_rate_however_many_try_again failed and passed when its file ran alone; see docs/m3/timing.md. GitHub Actions has not run on this branch yet."
     },
     {
       "id": "M3-03",

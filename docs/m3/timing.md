@@ -29,6 +29,20 @@ A probe without any shop code measured a sleep, a disk write, a read and two kin
 
 Earlier notes said that a busy processor was the likely cause. The second experiment speaks against that.
 
+## Seen by the probe, later the same day
+
+In the next full run, `test_new_customers_arrive_at_a_constant_rate_however_many_try_again` failed: new customers did not arrive evenly. It passed when its file ran alone. This time the probe ran beside the suite:
+
+| 144 seconds after the start | Time lost |
+|---|---:|
+| A plain `sleep`, without shop, database or Docker | 512 ms |
+| A write to the Mac's own disk | 330 ms |
+| A read from PostgreSQL | 433 ms |
+
+**So the Mac itself does stand still.** This happened while the group with the failed test was running. That it hit the very second that was uneven is likely and not proven, because the recording had been overwritten. From now on, the recordings, the log and the probe of a failed group are moved to `captures/failed-tests/` on the Mac. They are not committed, and GitHub does not keep them: a raw recording says which fault was used. Why the Mac stands still is still open; 4.9 GB of swap was in use after the run.
+
+At 14 seconds the database alone was slow, up to 909 ms, and no test failed.
+
 ## What follows
 
 - **No limit is changed.** They hold on GitHub and, in quiet, on the Mac.
