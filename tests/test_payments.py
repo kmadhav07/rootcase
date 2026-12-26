@@ -25,6 +25,7 @@ def charges(test_database):
 def payload(**changes):
     good = {
         "operation_id": str(uuid.uuid4()),
+        "order_id": str(uuid.uuid4()),
         "amount_minor": 49900,
         "currency": "INR",
         "card": "test_ok",
@@ -201,8 +202,9 @@ def test_a_second_ledger_row_for_one_operation_is_refused(charges, test_database
             test_database,
             "payments_app",
             f"""
-            INSERT INTO payments.ledger (operation_id, amount_minor, currency)
-            VALUES ('{body["operation_id"]}', 49900, 'INR')
+            INSERT INTO payments.ledger
+                (operation_id, order_id, amount_minor, currency)
+            VALUES ('{body["operation_id"]}', '{body["order_id"]}', 49900, 'INR')
             """,
         )
 
@@ -218,8 +220,9 @@ def test_a_second_request_or_outcome_is_refused(charges, test_database, kind):
             "payments_app",
             f"""
             INSERT INTO payments.events
-                (operation_id, kind, amount_minor, currency, card)
-            VALUES ('{body["operation_id"]}', '{kind}', 49900, 'INR', 'test_ok')
+                (operation_id, order_id, kind, amount_minor, currency, card)
+            VALUES ('{body["operation_id"]}', '{body["order_id"]}', '{kind}', 49900,
+                    'INR', 'test_ok')
             """,
         )
 
@@ -287,7 +290,8 @@ def test_the_database_refuses_wrong_money_too(test_database, values):
             test_database,
             "payments_app",
             f"""
-            INSERT INTO payments.ledger (operation_id, amount_minor, currency)
-            VALUES (gen_random_uuid(), {values})
+            INSERT INTO payments.ledger
+                (operation_id, order_id, amount_minor, currency)
+            VALUES (gen_random_uuid(), gen_random_uuid(), {values})
             """,
         )

@@ -20,8 +20,8 @@
         "All M1 payment tests still pass: nobody is charged twice"
       ],
       "verify": "uv run pytest tests/test_order_history.py tests/test_checkout.py tests/test_lost_responses.py",
-      "passes": false,
-      "evidence": null
+      "passes": true,
+      "evidence": "26 December 2026: 'uv run pytest tests/test_order_history.py tests/test_checkout.py tests/test_lost_responses.py' is part of the full run, in which all 512 tests passed; 20 of them are new. 15 of the new ones failed on the old code, and 5 are guards that already held. The order ID is in payments.events and payments.ledger, and one operation ID cannot be used for two orders (409). orders.history is written by a database trigger, so no code can change a state without it; Orders may read it but not write it, and UPDATE, DELETE and TRUNCATE are refused. Its time is clock_timestamp(), not the start of the transaction. 'failed' follows only from the outcome 'refused', which Payments saves under the same unique index as 'charged', so an operation has one or the other. Errors 400, 409, 422, 500 and 503 leave the order pending. Each request logs 'order saved' or 'order found' with the order ID, after 'request started' and before Payments is asked. Five deliberate faults in throwaway copies were each caught. Limits: no revision makes Payments refuse yet, that comes with M2-06; the saved time is a moment before the commit; an existing database must be made again with 'docker compose down -v'."
     },
     {
       "id": "M2-02",

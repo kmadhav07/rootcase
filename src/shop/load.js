@@ -8,7 +8,7 @@ const finished = new Counter('finished');
 const open = new Counter('open_at_cutoff');
 const notSent = new Counter('not_sent');
 const statuses = {};
-for (const status of [0, 201, 402, 409, 422, 500, 503, 504]) {
+for (const status of [0, 201, 402, 409, 422, 500, 502, 503, 504]) {
   statuses[status] = new Counter(`status_${status}`);
 }
 const other = new Counter('status_other');
