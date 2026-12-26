@@ -10,7 +10,14 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from rootcase.case import Case, Evidence, Impact, Manifest
+from rootcase.case import (
+    Case,
+    Evidence,
+    Impact,
+    Manifest,
+    NotMeasured,
+    UnmeasuredCase,
+)
 
 
 def check[T](where: str, validate: Callable[[Any], T], data: object) -> T:
@@ -24,21 +31,43 @@ def check[T](where: str, validate: Callable[[Any], T], data: object) -> T:
         raise ValueError(": ".join(part for part in parts if part)) from error
 
 
+def has_status(data: bytes) -> bool:
+    """Only an impact that was not measured has a status."""
+    try:
+        return "status" in dict(json.loads(data))
+    except (ValueError, TypeError, RecursionError):
+        return False  # Not an object at all. Checking it as an Impact says so.
+
+
 def load_case(folder: Path) -> Case:
     """Read the three files of a case. Nothing else in or near the folder is opened."""
     manifest = (folder / "manifest.json").read_bytes()
     # Split bytes, not text: text would also split on characters inside a log message.
     lines = (folder / "evidence.jsonl").read_bytes().splitlines()
     impact = (folder / "impact.json").read_bytes()
+    kinds = (NotMeasured, UnmeasuredCase) if has_status(impact) else (Impact, Case)
+    impact_kind, case_kind = kinds
     parts = {
         "manifest": check("manifest.json", Manifest.model_validate_json, manifest),
         "evidence": [
             check(f"evidence.jsonl line {number}", Evidence.model_validate_json, line)
             for number, line in enumerate(lines, start=1)
         ],
-        "impact": check("impact.json", Impact.model_validate_json, impact),
+        "impact": check("impact.json", impact_kind.model_validate_json, impact),
     }
-    return check("case", Case.model_validate, parts)
+    return check("case", case_kind.model_validate, parts)
+
+
+def render_impact(impact: Impact | NotMeasured) -> list[str]:
+    if isinstance(impact, NotMeasured):
+        return [f"Impact: not measured. {impact.reason}"]
+    lines = [f"Impact as of {utc(impact.as_of)}", f"  Counted: {impact.cohort_rule}"]
+    for state, currencies in impact.counts.items():
+        amounts = ", ".join(f"{count} {name}" for name, count in currencies.items())
+        lines.append(f"  {state:<24} {amounts}")
+    if not impact.counts:
+        lines.append("  no orders counted")
+    return lines
 
 
 def utc(moment: datetime) -> str:
@@ -52,7 +81,7 @@ def printable(line: str) -> str:
 
 
 def render(case: Case) -> str:
-    manifest, impact = case.manifest, case.impact
+    manifest = case.manifest
     seconds = (manifest.cutoff - manifest.start).total_seconds()
     lines = [
         f"Case {manifest.case_id}, environment {manifest.environment}",
@@ -68,17 +97,7 @@ def render(case: Case) -> str:
             f"{late}{json.dumps(item.payload, ensure_ascii=False)}"
         )
 
-    lines += [
-        "",
-        f"Impact as of {utc(impact.as_of)}",
-        f"  Counted: {impact.cohort_rule}",
-    ]
-    for state, currencies in impact.counts.items():
-        amounts = ", ".join(f"{count} {name}" for name, count in currencies.items())
-        lines.append(f"  {state:<24} {amounts}")
-    if not impact.counts:
-        lines.append("  no orders counted")
-
+    lines += ["", *render_impact(case.impact)]
     lines += ["", "Known gaps"]
     lines += [f"  - {gap}" for gap in manifest.known_gaps] or ["  none recorded"]
     return "\n".join(printable(line) for line in lines)

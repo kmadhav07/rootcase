@@ -123,8 +123,8 @@
         "Impact is written as an explicit 'not_measured', which cannot be confused with zero affected orders. The three M0 cases load unchanged, without editing their files"
       ],
       "verify": "uv run pytest tests/test_sealing.py",
-      "passes": false,
-      "evidence": null
+      "passes": true,
+      "evidence": "26 December 2026: 'uv run pytest tests/test_sealing.py' gives '18 passed', and the full suite has 396 passing tests. The steps are split between two programs: shop.capture records the length at the cutoff and lets the collector finish; rootcase.seal keeps the complete lines, checks the sequences and the k6 count, rejects or accepts, writes checksums and renames. A real 75-second capture was sealed twice with identical bytes: 3861 evidence items, 163 late records counted (10 of them about something from before the cutoff), a real half-written last line noted, 18 requests without an end. The kill test stops the sealer with SIGKILL before every file operation and then seals again. Six deliberate faults in throwaway copies: five were caught at once; a wrong rounding of p95 survived, the test was extended, and it is caught now. Limits: a kill is tested, a power cut is not; p95 is over 30-second windows; the metrics count only requests that had ended by the cutoff, so requests that were still open are missing from p95."
     },
     {
       "id": "M1-09",
