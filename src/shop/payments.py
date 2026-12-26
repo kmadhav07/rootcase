@@ -21,7 +21,9 @@ telemetry = Telemetry("payments", "pay-r1")
 
 
 class Charge(Payment):
-    operation_id: UUID = Field(strict=False)  # JSON can only send an ID as text.
+    # JSON can only send an ID as text.
+    operation_id: UUID = Field(strict=False)
+    order_id: UUID = Field(strict=False)
 
 
 @asynccontextmanager
@@ -59,12 +61,14 @@ def add_event(connection: Connection, charge: Charge, kind: str) -> bool:
     """
     added = connection.execute(
         """
-        INSERT INTO payments.events (operation_id, kind, amount_minor, currency, card)
-        VALUES (%s, %s, %s, %s, %s)
+        INSERT INTO payments.events
+            (operation_id, order_id, kind, amount_minor, currency, card)
+        VALUES (%s, %s, %s, %s, %s, %s)
         ON CONFLICT DO NOTHING
         """,
         (
             charge.operation_id,
+            charge.order_id,
             kind,
             charge.amount_minor,
             charge.currency,
@@ -78,16 +82,17 @@ def find(connection: Connection, operation_id: UUID) -> tuple[Charge, dict] | No
     """Return what was asked and the answer so far."""
     rows = connection.execute(
         """
-        SELECT kind, amount_minor, currency, card FROM payments.events
+        SELECT kind, order_id, amount_minor, currency, card FROM payments.events
         WHERE operation_id = %s ORDER BY id
         """,
         (operation_id,),
     ).fetchall()
     if not rows:
         return None
-    _, amount_minor, currency, card = rows[0]
+    _, order_id, amount_minor, currency, card = rows[0]
     asked = Charge(
         operation_id=operation_id,
+        order_id=order_id,
         amount_minor=amount_minor,
         currency=currency,
         card=card,
@@ -121,15 +126,22 @@ def create_charge(charge: Charge) -> dict:
             if add_event(connection, charge, outcome) and outcome == "charged":
                 connection.execute(
                     """
-                    INSERT INTO payments.ledger (operation_id, amount_minor, currency)
-                    VALUES (%s, %s, %s)
+                    INSERT INTO payments.ledger
+                        (operation_id, order_id, amount_minor, currency)
+                    VALUES (%s, %s, %s, %s)
                     """,
-                    (charge.operation_id, charge.amount_minor, charge.currency),
+                    (
+                        charge.operation_id,
+                        charge.order_id,
+                        charge.amount_minor,
+                        charge.currency,
+                    ),
                 )
         _, answer = find(connection, charge.operation_id)
     telemetry.log(
         f"charge {answer['status']}",
         operation=str(charge.operation_id),
+        order=str(charge.order_id),
         duration_ms=round((time.monotonic() - started) * 1000),
     )
     return answer

@@ -50,6 +50,7 @@ def test_a_switch_is_recorded_and_old_work_keeps_its_revision(tmp_path):
             assert deploy(payments, "pay-r3")[0] == 200
             charge = {
                 "operation_id": str(uuid.uuid4()),
+                "order_id": str(uuid.uuid4()),
                 "amount_minor": 100,
                 "currency": "INR",
                 "card": "test_ok",

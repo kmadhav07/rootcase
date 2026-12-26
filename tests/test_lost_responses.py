@@ -450,14 +450,14 @@ def test_an_unfinished_charge_is_finished_by_a_retry(
         if method == "GET":
             return forward()
         if lookup == "pending":  # What Payments leaves behind if it is killed.
-            operation = json.loads(sent)["operation_id"]
+            charge = json.loads(sent)
             run_as(
                 test_database,
                 "payments_app",
                 f"""
                 INSERT INTO payments.events
-                    (operation_id, kind, amount_minor, currency, card)
-                VALUES ('{operation}', 'requested', {body["amount_minor"]}, 'INR',
+                    (operation_id, order_id, kind, amount_minor, currency, card)
+                VALUES ('{charge["operation_id"]}', '{charge["order_id"]}', 'requested', {body["amount_minor"]}, 'INR',
                         'test_ok')
                 """,
             )

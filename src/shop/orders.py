@@ -22,7 +22,8 @@ from shop.revisions import allow_switching
 from shop.telemetry import Telemetry, observe, trace_header
 
 Name = Annotated[str, Field(pattern=r"^[A-Za-z0-9_-]{1,64}$")]
-STATES = {"charged": "confirmed", "declined": "declined"}
+STATES = {"charged": "confirmed", "declined": "declined", "refused": "failed"}
+ANSWERS = {"confirmed": 201, "declined": 402, "failed": 502, "pending": 504}
 PATIENCE = 2  # Seconds to wait for Payments.
 
 telemetry = Telemetry("orders", "ord-r1")
@@ -172,12 +173,14 @@ def pay(operation_id: UUID, payment: dict, is_new: bool) -> str:
 @app.post("/checkout", status_code=201)
 def create_checkout(checkout: Checkout, response: Response) -> dict:
     is_new, (order_id, fingerprint, operation_id, state) = save_order(checkout)
+    telemetry.log(f"order {'saved' if is_new else 'found'}", order=str(order_id))
     if fingerprint != checkout.fingerprint():
         raise HTTPException(409, "this checkout key has a different payload")
 
     if state == "pending":
         # No database connection is held here, because Payments may be slow.
-        state = pay(operation_id, checkout.payment(), is_new)
+        payment = {"order_id": str(order_id), **checkout.payment()}
+        state = pay(operation_id, payment, is_new)
         if state != "pending":
             with app.state.database.connection() as connection:
                 connection.execute(
@@ -188,10 +191,7 @@ def create_checkout(checkout: Checkout, response: Response) -> dict:
                     (state, order_id),
                 )
 
-    if state == "pending":
-        response.status_code = 504
-    if state == "declined":
-        response.status_code = 402
+    response.status_code = ANSWERS[state]
     return {
         "order_id": str(order_id),
         "status": state,

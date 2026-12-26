@@ -205,8 +205,8 @@ def test_each_service_can_use_its_own_table(test_database):
     assert run_as(test_database, "orders_app", "SELECT * FROM orders.orders")
 
     add_charge = """
-        INSERT INTO payments.ledger (operation_id, amount_minor, currency)
-        VALUES (gen_random_uuid(), 100, 'INR')
+        INSERT INTO payments.ledger (operation_id, order_id, amount_minor, currency)
+        VALUES (gen_random_uuid(), gen_random_uuid(), 100, 'INR')
     """
     assert run_as(test_database, "payments_app", add_charge) == 1
     assert run_as(test_database, "payments_app", "SELECT * FROM payments.ledger")

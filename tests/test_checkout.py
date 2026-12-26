@@ -250,6 +250,7 @@ def test_the_order_is_saved_and_no_transaction_is_open_during_the_call(test_data
     assert order[1] == "pending"
     assert charge == {
         "operation_id": order[4],
+        "order_id": order[0],
         "amount_minor": 49900,
         "currency": "INR",
         "card": "test_ok",
