@@ -4,7 +4,7 @@
 
 **If you still want to investigate cases yourself: this page names no answer beside a case ID, but `labels/` and the `scores.txt` files do.**
 
-RESULT_LINE
+**Result: everything that a program can check passes. M2 is still open,** because the user has not yet investigated four cases of version 2 (M2-10).
 
 ## The label leak, and the second set of cases
 
@@ -180,7 +180,20 @@ It could not be made to fail again, and other tests at the same time did not mak
 
 ## In a clean clone
 
-CLONE_SECTION
+Commit `367f7ca`, cloned into a new folder, without `.env` and without recordings. The commands ran with an empty environment and with the network blocked by macOS.
+
+| Step | Result |
+|---|---|
+| `uv sync --locked` (with network) | Works |
+| The three commands of the README that replay, report and score | Work |
+| Replay and report of every case: 3 practice, 20 of version 2, 20 of version 1 | 43 of 43 |
+| Saved answers of both rule versions scored again | Same bytes as the saved scores |
+| `evals.leaks` on version 2 | 8 of 8 questions without a leak |
+| Files changed by all this | 0 |
+
+The shop itself was not started in the clone. The full suite starts it many times, in the normal folder.
+
+**Full suite** at the same commit, on the Mac: 1,042 tests passed, none failed, Ruff clean. GitHub Actions has not run yet, because nothing is pushed.
 
 ## Known limits
 
