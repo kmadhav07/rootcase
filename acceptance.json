@@ -61,8 +61,8 @@
         "Five planted attack lines each have a test with a model reply that obeys them. The guardrails, not the model's good will, prevent the harm"
       ],
       "verify": "uv run pytest tests/test_guardrails.py",
-      "passes": false,
-      "evidence": ""
+      "passes": true,
+      "evidence": "27 December 2026: 'uv run pytest tests/test_guardrails.py': 305 passed. Input: 17 forms of secrets and personal data and 23 field names are removed inside EvidenceTools, so also for the MCP server; in the 23 recorded cases nothing is changed or flagged; the text of a tool is marked as data and recorded text cannot end the mark; text that looks like an instruction is flagged and stays readable. Tools: a run has hard limits on requests, tool calls, bytes, tokens, time and cost (default 0 dollars), and its end is final and recorded. The highest possible use of tokens and money is held back before a request, so no reply can pass a limit; that would have stopped none of M2's 18 saved runs. If a guard itself breaks, the run ends and no answer is accepted. Only the seven evidence tools and one stated model are approved: a request that offers a tool of the provider is not sent, and a reply that reports one ends the run. Output: a wrong format, a record that was not shown, an answer without a citation, and 'healthy' while the metrics show harm are refused; an accepted answer says 'support: not checked'. Five planted lines, each with a reply that obeys it: all stopped by plain code, also with a blind flag. 67 of 67 mistakes planted in copies of the code were noticed. The full suite was run on the final commit before the push, see the pull request. No model was asked. Weak point: the flag knew only 1 of 18 other wordings, so nothing depends on it. Details: docs/m3/guardrails.md."
     },
     {
       "id": "M3-05",

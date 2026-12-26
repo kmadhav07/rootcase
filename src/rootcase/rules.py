@@ -51,14 +51,17 @@ class Citation(StrictModel):
     kind: Literal["direct", "circumstantial"]
 
 
+CauseName = Literal[
+    "provider_timeout",
+    "pool_starvation",
+    "slow_query",
+    "validation_regression",
+    "other",
+]
+
+
 class Cause(StrictModel):
-    name: Literal[
-        "provider_timeout",
-        "pool_starvation",
-        "slow_query",
-        "validation_regression",
-        "other",
-    ]
+    name: CauseName
     description: Text
     trigger: Text  # The evidence ID of the change that started it.
     evidence_for: list[Citation]
