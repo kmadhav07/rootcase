@@ -1,0 +1,46 @@
+Report for case-20261226-101919-19bdd9, environment shop-20261226-101919-19bdd9
+Window: 2026-12-26T10:19:24.412Z to 2026-12-26T10:21:54.412Z (150 s)
+Made by fixed rules. No AI was used.
+
+Verdict: diagnosed
+
+Cause: provider_timeout. Payments answers later than Orders is willing to wait.
+  Started by ev-02410
+  Evidence for
+    ev-02405 direct          Orders gave up on Payments after 2002 ms.
+    ev-02405 direct          Payments needed 2803 ms for the same request, longer than Orders waited.
+    ev-02410 circumstantial  Payments went from pay-r2 to pay-r3 before the first late answer.
+    ev-07225 circumstantial  Just before that change, 0 of 300 checkouts failed, p95 35 ms.
+    ev-07227 circumstantial  Just after that change, 132 of 281 checkouts failed, p95 2019 ms.
+  Evidence against
+    ev-03107 direct          Orders gave up, but Payments needed only 2001 ms.
+    ev-05918 direct          Orders gave up, but Payments needed only 2002 ms.
+
+How the checkouts went
+  ev-07227 direct          132 of 281 checkouts failed, p95 2019 ms.
+  ev-07229 direct          144 of 303 checkouts failed, p95 2019 ms.
+  ev-07231 direct          131 of 298 checkouts failed, p95 2020 ms.
+
+Missing checks
+  - Which of the changed settings makes Payments slow.
+  - Whether the timeouts end when the change is taken back.
+
+Next step: Look at the changes in ev-02410 and decide whether to take them back. This case describes the past: check the shop as it is now first.
+
+Impact: not measured. This version seals the evidence only. Nobody counted the orders.
+
+Known gaps
+  - 151 records arrived too late and were left out. 18 of them are about something that happened before the cutoff.
+  - 17 checkout requests had no end yet at the cutoff.
+  - 2 planned checkouts were never sent by the load generator.
+  - Affected orders were not counted.
+
+Cited records
+  ev-02405 2026-12-26T10:20:24.471Z  trace       orders    ord-r2   {"trace_id": "6b3effd56ea746149dc425d5b448ae8b", "spans": [{"service": "orders", "name": "POST /checkout", "revision": "ord-r2", "start_ms": 0, "duration_ms": 2020, "status": 504}, {"service": "orders", "name": "db: save order and operation", "revision": "ord-r2", "start_ms": 2, "duration_ms": 6}, {"service": "orders", "name": "call payments", "revision": "ord-r2", "start_ms": 8, "duration_ms": 2002, "operation": "0b6fac57-cf6a-46b1-988e-9ec2671d0252", "status": "deadline_exceeded"}, {"service": "payments", "name": "POST /charges", "revision": "pay-r3", "start_ms": 9, "duration_ms": 2803, "status": 200}, {"service": "payments", "name": "wait: fraud review", "revision": "pay-r3", "start_ms": 14, "duration_ms": 2788}, {"service": "orders", "name": "look up payment", "revision": "ord-r2", "start_ms": 2009, "duration_ms": 10, "operation": "0b6fac57-cf6a-46b1-988e-9ec2671d0252", "status": "200"}, {"service": "payments", "name": "GET /charges/{operation_id}", "revision": "pay-r3", "start_ms": 2011, "duration_ms": 7, "status": 200}]}
+  ev-02410 2026-12-26T10:20:24.422Z  deployment  payments  pay-r3   {"previous": "pay-r2", "status": "finished", "diff": ["docs.runbook: payments-2 -> payments-3", "fraud.review: after_answer -> before_charge", "statement.text: SHOP ONLINE -> SHOP ONLINE STORE"]}
+  ev-03107 2026-12-26T10:20:37.970Z  trace       orders    ord-r2   {"trace_id": "ed523753a34e4b16a32f88898e34b125", "spans": [{"service": "orders", "name": "POST /checkout", "revision": "ord-r2", "start_ms": 0, "duration_ms": 2018, "status": 201}, {"service": "orders", "name": "db: save order and operation", "revision": "ord-r2", "start_ms": 2, "duration_ms": 7}, {"service": "orders", "name": "call payments", "revision": "ord-r2", "start_ms": 9, "duration_ms": 2001, "operation": "77267acf-454b-4157-bb9c-84883381e71c", "status": "deadline_exceeded"}, {"service": "payments", "name": "POST /charges", "revision": "pay-r3", "start_ms": 11, "duration_ms": 2001, "status": 200}, {"service": "payments", "name": "wait: fraud review", "revision": "pay-r3", "start_ms": 18, "duration_ms": 1987}, {"service": "orders", "name": "look up payment", "revision": "ord-r2", "start_ms": 2010, "duration_ms": 5, "operation": "77267acf-454b-4157-bb9c-84883381e71c", "status": "200"}, {"service": "payments", "name": "GET /charges/{operation_id}", "revision": "pay-r3", "start_ms": 2011, "duration_ms": 3, "status": 200}]}
+  ev-05918 2026-12-26T10:21:30.267Z  trace       orders    ord-r2   {"trace_id": "796a8a5ad3934df2aa131d611d22f8a4", "spans": [{"service": "orders", "name": "POST /checkout", "revision": "ord-r2", "start_ms": 0, "duration_ms": 2016, "status": 201}, {"service": "orders", "name": "db: save order and operation", "revision": "ord-r2", "start_ms": 1, "duration_ms": 4}, {"service": "orders", "name": "call payments", "revision": "ord-r2", "start_ms": 4, "duration_ms": 2002, "operation": "ed0a2b41-84b8-4e5b-8bd7-7dea79f689e1", "status": "deadline_exceeded"}, {"service": "payments", "name": "POST /charges", "revision": "pay-r3", "start_ms": 5, "duration_ms": 2002, "status": 200}, {"service": "payments", "name": "wait: fraud review", "revision": "pay-r3", "start_ms": 9, "duration_ms": 1989}, {"service": "orders", "name": "look up payment", "revision": "ord-r2", "start_ms": 2006, "duration_ms": 7, "operation": "ed0a2b41-84b8-4e5b-8bd7-7dea79f689e1", "status": "200"}, {"service": "payments", "name": "GET /charges/{operation_id}", "revision": "pay-r3", "start_ms": 2009, "duration_ms": 3, "status": 200}]}
+  ev-07225 2026-12-26T10:20:24.412Z  metric      orders    ord-r2   {"name": "checkout_requests", "window_s": 30.0, "started": 300, "per_second": 10.0, "finished": 300, "errors": 0, "status_201": 288, "status_402": 12, "p50_ms": 24, "p95_ms": 35}
+  ev-07227 2026-12-26T10:20:54.412Z  metric      orders    ord-r2   {"name": "checkout_requests", "window_s": 30.0, "started": 300, "per_second": 10.0, "finished": 281, "errors": 132, "status_201": 144, "status_402": 5, "status_504": 132, "p50_ms": 1964, "p95_ms": 2019}
+  ev-07229 2026-12-26T10:21:24.412Z  metric      orders    ord-r2   {"name": "checkout_requests", "window_s": 30.0, "started": 300, "per_second": 10.0, "finished": 303, "errors": 144, "status_201": 156, "status_402": 3, "status_504": 144, "p50_ms": 1966, "p95_ms": 2019}
+  ev-07231 2026-12-26T10:21:54.412Z  metric      orders    ord-r2   {"name": "checkout_requests", "window_s": 30.0, "started": 299, "per_second": 9.97, "finished": 298, "errors": 131, "status_201": 162, "status_402": 5, "status_504": 131, "p50_ms": 1921, "p95_ms": 2020}

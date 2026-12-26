@@ -35,7 +35,13 @@ uv run uvicorn shop.orders:app --port 8001
 uv run uvicorn shop.payments:app --port 8002
 ```
 
-Run the last two in separate terminals, then try a checkout at <http://127.0.0.1:8001/docs>. Use the card `test_ok` or `test_declined`. Everything listens on your own computer only. The database has no passwords, so use it for test data only.
+Run the last two in separate terminals, and send a checkout from a third:
+
+```
+curl http://127.0.0.1:8001/checkout -H 'Content-Type: application/json' -d '{"customer_id": "customer-1", "checkout_key": "key-1", "amount_minor": 49900, "currency": "INR", "card": "test_ok"}'
+```
+
+Send it twice: you get the same order, and the card is charged once. The card `test_declined` is refused. You can also use the form at <http://127.0.0.1:8001/docs>. Everything listens on your own computer only. The database has no passwords, so use it for test data only.
 
 `docker compose down -v` stops the containers and deletes the shop's data.
 
