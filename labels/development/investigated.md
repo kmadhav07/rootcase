@@ -22,7 +22,7 @@ Four of the twenty cases, one for each fault, picked and ordered by chance. Writ
 - The records that convinced me (evidence IDs): ev-03477: The previous revision completed in 22 ms. ev-03483: Saving the outcome took 1,573 ms, including 1,571 ms spent sending the receipt. ev-04268: Saving the order took 1,419 ms, of which 1,415 ms was spent waiting for a connection. ev-03958: All 10 connections were occupied, with 26 requests waiting. ev-12721: The request timed out before saving the order or calling Payments.
 - What speaks against it, or what I could not explain: A slow query could also cause pool exhaustion, but the traces show most of the delay came from waiting for connections and sending receipts. Payments remained fast with zero errors. The exact connection holding behavior should still be confirmed from the code.
 - Help I had: AI-assisted investigation using ChatGPT. Claude showed the evidence as tables and gave no hints.
-- After opening the label:
+- After opening the label, same. The label says pool_starvation, begun by ev-03475. The code of the shop, which is not in the case, confirms the open question: send_receipt() is called inside the block that has the connection (save_outcome in src/shop/orders.py), so the connection is kept until the receipt is sent.
 
 ## case-20261226-173042-49c682
 
