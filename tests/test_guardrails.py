@@ -509,6 +509,15 @@ def test_a_request_without_a_reply_stays_counted_as_if_it_was_paid():
     assert 0.02 < run.used["dollars"] <= 0.03
 
 
+@pytest.mark.parametrize("endless", [float("inf"), float("nan"), -1.0])
+def test_a_limit_and_a_price_are_real_numbers(endless):
+    """Infinite is no limit, and nothing is ever more than "not a number"."""
+    with pytest.raises(ValueError, match="dollars"):
+        Limits(dollars=endless)
+    with pytest.raises(ValueError, match="dollars_in"):
+        Model(name="a-model", dollars_in=endless, dollars_out=0)
+
+
 def test_a_price_must_be_stated():
     with pytest.raises(ValueError, match="dollars_in"):
         Model(name="a-model")

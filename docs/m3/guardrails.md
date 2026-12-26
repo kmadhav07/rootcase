@@ -33,7 +33,7 @@ An app such as Claude Desktop can have other tools, and `rootcase-evidence` cann
 | Cost | **0 dollars** | 0 |
 
 - They are looked at before each step. The end is final and recorded with its reason, and no answer is accepted after it.
-- **Cost is never passed.** The highest possible price is held back before a request and corrected after the reply. It counts one token for each byte; M2's requests had 0.22 to 0.39. If no reply comes, it stays counted. The price of a model must be stated, so an unknown one is not taken for free.
+- **Cost is never passed.** The highest possible price is held back before a request and corrected after the reply. It counts one token for each byte; M2's requests had 0.22 to 0.39. If no reply comes, it stays counted. The price of a model must be stated, so an unknown one is not taken for free. An infinite limit or price is refused.
 - **Tokens can be passed by one reply,** because they are known only afterwards.
 
 ## What an accepted answer means

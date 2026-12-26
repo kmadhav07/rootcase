@@ -11,7 +11,6 @@ from typing import Annotated, Any, Literal, NoReturn, Self
 
 from pydantic import (
     Field,
-    NonNegativeFloat,
     PositiveInt,
     ValidationError,
     model_validator,
@@ -36,6 +35,8 @@ REQUEST_FIELDS = {
 
 # --- What a run may use
 
+Dollars = Annotated[float, Field(ge=0, allow_inf_nan=False)]
+
 
 class Limits(StrictModel, frozen=True):
     """The largest run of M2 took 11 requests, 8 tool calls, 30,847 tokens and 208 s."""
@@ -45,15 +46,15 @@ class Limits(StrictModel, frozen=True):
     tool_bytes: PositiveInt = 40_000  # Of all outputs. One has at most 4,000.
     tokens: PositiveInt = 60_000
     seconds: PositiveInt = 600
-    dollars: NonNegativeFloat = 0.0
+    dollars: Dollars = 0.0
 
 
 class Model(StrictModel, frozen=True):
     """The only model a run may ask, and its price. Free must be stated as 0."""
 
     name: Text
-    dollars_in: NonNegativeFloat  # Per million tokens.
-    dollars_out: NonNegativeFloat
+    dollars_in: Dollars  # Per million tokens.
+    dollars_out: Dollars
 
     def dollars(self, tokens_in: int, tokens_out: int) -> float:
         return (tokens_in * self.dollars_in + tokens_out * self.dollars_out) / 1e6
