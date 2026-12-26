@@ -1,4 +1,6 @@
-# The shop's timing failures on the Mac
+# The shop's timing failures
+
+First seen on the Mac, and on 27 December 2026 once on GitHub too: see the section below.
 
 27 December 2026. Five tests have failed now and then in full runs on the Mac, always because something took too long: `test_receipts_hold_all_connections_while_the_database_is_fast`, `test_the_normal_revision_gives_no_504`, and three in `test_development_cases.py` that share one recording.
 
@@ -45,8 +47,21 @@ At 14 seconds the database alone was slow, up to 909 ms, and no test failed.
 
 The full run after that, at `6f78109`, passed completely: 1,285 of 1,285. The probe saw nothing above 224 ms. One such pair of runs fits the explanation and does not prove it.
 
+## Once on GitHub too
+
+At `2167457`, which changed only documents and `acceptance.json`, one of the 12 checks failed: `test_receipts_hold_all_connections_while_the_database_is_fast` and `test_one_statement_is_slow_itself`. PR 41 was not merged with it.
+
+| Fact | Meaning |
+|---|---|
+| The other GitHub run of the same commit passed the same tests in the same minute, on another machine | The commit does not decide it |
+| Of the last 100 GitHub runs, 98 passed. The other failure, in M2-03, was no question of time | It is rare there |
+| The two tests use two recordings made at the same time, each with its own shop and database. Both had steps that were too slow | They share only the machine and the PostgreSQL server, so the shop is an unlikely cause |
+| In the one span that the log shows, saving the outcome took 974 ms longer than the receipt inside it | The same kind of step as on the Mac: a write to the database |
+
+**Likely: the machine or its disk stood still for about a second. Not proven:** no probe runs on GitHub, and the log does not say when the second recording was slow. Both logs are kept in `captures/failed-tests/` on the Mac. If it happens again, the probe should run beside the tests there too.
+
 ## What follows
 
-- **No limit is changed.** They hold on GitHub and, in quiet, on the Mac.
-- GitHub decides whether a commit may be merged. A failure there is never explained with this page.
+- **No limit is changed.** They held in 98 of 100 runs on GitHub and, in quiet, on the Mac.
+- GitHub decides whether a commit may be merged: all 12 checks must pass on it. A failure there is looked into, written down here, and never explained away.
 - If such a test fails on the Mac, run its file alone and write down both results. The probe runs beside the full suite now. If it stalls at the same moment, it was the Mac. If it does not, look at the shop.
