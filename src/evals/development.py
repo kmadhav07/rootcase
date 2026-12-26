@@ -282,6 +282,7 @@ def leaks_of(planned: list[Recipe], **options) -> list[Finding]:
         [shape_of_recipe(recipe) for recipe in planned],
         ["diagnosed" if r.kind in KNOWN else r.kind for r in planned],
         [recipe.trigger for recipe in planned],
+        [recipe.kind if recipe.kind in KNOWN else None for recipe in planned],
         **options,
     )
 

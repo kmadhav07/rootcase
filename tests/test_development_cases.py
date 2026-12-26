@@ -167,16 +167,64 @@ def test_the_generator_gives_nothing_away():
     """Twenty cases are too few to show a small habit of the generator. 2,000 are not."""
     many = [recipe for seed in range(1000, 1100) for recipe in recipes(seed)]
 
-    for found in leaks_of(many, shuffles=30):
-        assert found.strength < 0.1, found
+    for found in leaks_of(many, shuffles=39):
+        # Only 300 of them have the same fault, so chance alone gets a little further.
+        one_fault = any(fault in found.question for fault in KNOWN)
+        assert found.strength < (0.15 if one_fault else 0.1), found
         assert not found.is_leak, found
 
 
 def test_the_twenty_cases_give_nothing_away():
     findings = check(LABELS, CASES)
 
-    assert len(findings) == 4
+    assert len(findings) == 8  # Three verdicts, four faults, the release to blame.
     assert [found for found in findings if found.is_leak] == []
+
+
+def rollout(recipe):
+    """The faulty release always brings the same new value of a dull setting."""
+    [step] = [step for step in recipe.steps if step.revision == recipe.trigger]
+    name = {"orders": "page.banner", "payments": "statement.text"}[step.service]
+    recipe.revisions[step.service][step.revision][name] = "ROLLOUT"
+
+
+def even_number(recipe):
+    """The faulty release has an even number, all others an odd one."""
+    for service, table in recipe.revisions.items():
+        prefix, new = {"orders": "ord-r", "payments": "pay-r"}[service], {}
+        for place, name in enumerate(table):
+            new[name] = f"{prefix}{11 + 4 * place + (name == recipe.trigger)}"
+        recipe.revisions[service] = {new[name]: own for name, own in table.items()}
+        for step in recipe.steps:
+            if step.service == service:
+                step.revision = new[step.revision]
+        recipe.trigger = new.get(recipe.trigger, recipe.trigger)
+
+
+def longer(recipe):
+    """One kind of fault gets a longer recording."""
+    if recipe.kind == "pool_starvation":
+        recipe.seconds += 1000
+
+
+@pytest.mark.parametrize(
+    ("plant", "question", "seeds"),
+    [
+        (rollout, "which release is to blame?", 1),
+        (even_number, "which release is to blame?", 1),
+        # Three cases are too few: chance finds a perfect sign for them in 9%.
+        (longer, "is it pool_starvation?", 5),
+    ],
+)
+def test_a_planted_leak_is_found(plant, question, seeds):
+    """The second reviewer planted these three, and the check missed them."""
+    copies = [recipe for seed in range(SEED, SEED + seeds) for recipe in recipes(seed)]
+    for recipe in copies:
+        if recipe.trigger:
+            plant(recipe)
+
+    [found] = [f for f in leaks_of(copies, shuffles=99) if f.question == question]
+    assert found.is_leak, found
 
 
 def test_the_check_finds_what_was_wrong_with_version_1():

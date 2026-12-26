@@ -52,7 +52,7 @@ A slow query and a kept connection both end in the same `PoolTimeout`. What tell
 
 ## The one new number
 
-`LONG_WORK_MS = 500` was chosen when the development cases were already known, so its result was not a surprise. In these cases healthy steps need at most 66 ms, and faulty ones at least 1,043 ms. With 100, 250 or 1,000 ms the scores are the same. With 1,100 ms three causes are lost.
+`LONG_WORK_MS = 500` was chosen when the development cases were already known, so its result was not a surprise. In these cases healthy steps need at most 66 ms, and faulty ones at least 1,043 ms. With 100, 250 or 1,000 ms the scores are the same. With 1,100 ms three causes are lost. In version 2, healthy steps need at most 90 ms and faulty ones at least 1,026 ms.
 
 ## Limits
 

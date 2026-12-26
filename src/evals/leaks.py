@@ -7,6 +7,11 @@ settings each one changes, when it came, and the numbers in names. It reads no l
 trace and no metric, because those are meant to show the answer. For every such feature it
 tries every range of values and keeps the one that separates the cases best. Then it
 shuffles the answers many times and asks how often chance does as well.
+
+What a release does to one of the four suspicious settings is evidence too, and not looked
+at. So is the service: a fault of Payments needs a release of Payments. It does not combine
+two features, and it does not look at sizes of files. With three cases for each fault, only
+many plans of the generator can show a sign for one fault.
 """
 
 import argparse
@@ -25,6 +30,17 @@ SHUFFLES = 1000
 # Below this, chance is no longer a good explanation.
 MIN_CHANCE = 0.05
 MOST_VALUES = 40  # Of one feature. More would only make it slow.
+SUSPICIOUS = {"fraud.review", "receipt.send", "receipt.greeting", "checkout.rules"}
+# They follow from which service was released, and a fault needs a release of its own.
+OF_THE_SERVICE = {
+    "deployments of Orders",
+    "deployments of Payments",
+    "settings changed",
+    "settings changed twice",
+    "highest revision",  # Of one service or of two.
+    "highest build",
+}
+ALWAYS_NEW = {"code.build"}  # Its value never comes back, so only its number can tell.
 
 
 @dataclass(frozen=True)
@@ -39,6 +55,25 @@ class Release:
     @property
     def settings(self) -> set[str]:
         return {change.split(":")[0] for change in self.changes}
+
+    @property
+    def dull(self) -> set[str]:
+        """The settings that cannot bring a fault, and the values they got."""
+        dull = [c for c in self.changes if c.split(":")[0] not in SUSPICIOUS]
+        names = {change.split(":")[0] for change in dull}
+        values = {
+            change.split(": ")[0] + ": " + change.split(" -> ")[1]
+            for change in dull
+            if change.split(":")[0] not in ALWAYS_NEW
+        }
+        return names | values
+
+    @property
+    def build(self) -> int:
+        for change in self.changes:
+            if change.startswith("code.build:"):
+                return int(change.rsplit("-", 1)[1])
+        return 0
 
     @property
     def build_step(self) -> int:
@@ -106,6 +141,10 @@ def features_of_case(shape: Shape) -> dict[str, float]:
         "longest gap": max(gaps),
         "settings changed": len(set(changed)),
         "settings changed twice": len(changed) - len(set(changed)),
+        "highest revision": max((release.number for release in releases), default=0),
+        "odd revisions": sum(release.number % 2 for release in releases),
+        "highest build": max((release.build for release in releases), default=0),
+        "odd builds": sum(release.build % 2 for release in releases),
     }
 
 
@@ -127,7 +166,19 @@ def features_of_release(shape: Shape, index: int) -> dict[str, float]:
         else -1,
         "step of the revision": own.number - own.previous,
         "step of the build": own.build_step,
+        "revision": own.number,
+        "odd revision": own.number % 2,
+        "build": own.build,
+        "odd build": own.build % 2,
     }
+
+
+def with_dull(table: list[dict[str, float]], dull: list[list[set[str]]]) -> None:
+    """Add how often each dull setting was changed, and each value that it got."""
+    names = sorted({name for row in dull for one in row for name in one})
+    for features, row in zip(table, dull, strict=True):
+        for name in names:
+            features[f"changes {name}"] = sum(name in one for one in row)
 
 
 # --- How well does one feature separate them, and would chance do as well?
@@ -205,34 +256,43 @@ def find_leaks(
     shapes: list[Shape],
     verdicts: list[str],
     triggers: list[str | None],
+    faults: list[str | None],
     shuffles: int = SHUFFLES,
 ) -> list[Finding]:
-    """The best sign for each verdict, and the best one for the release to blame."""
+    """The best sign for each verdict, for each fault, and for the release to blame."""
     findings, table = [], [features_of_case(shape) for shape in shapes]
-    for verdict in sorted(set(verdicts)):
-        own = [row for row, other in enumerate(verdicts) if other == verdict]
-
+    no_service = [
+        {name: value for name, value in row.items() if name not in OF_THE_SERVICE}
+        for row in table
+    ]
+    with_dull(table, [[r.dull for r in shape.releases] for shape in shapes])
+    questions = [(answer, verdicts, table) for answer in sorted(set(verdicts))]
+    questions += [
+        (answer, faults, no_service) for answer in sorted(set(faults) - {None})
+    ]
+    for answer, answers, features in questions:
+        own = [row for row, other in enumerate(answers) if other == answer]
         findings.append(
             strongest(
-                f"is it {verdict}?",
-                table,
+                f"is it {answer}?",
+                features,
                 bits(own),
                 lambda dice, own=own: bits(dice.sample(range(len(shapes)), len(own))),
                 shuffles,
             )
         )
 
-    table, blamed, groups = [], [], []
+    table, blamed, groups, dull = [], [], [], []
     for shape, trigger in zip(shapes, triggers, strict=True):
         if trigger is None:
             continue
-        group = range(len(table), len(table) + len(shape.releases))
+        groups.append(range(len(table), len(table) + len(shape.releases)))
         for index, release in enumerate(shape.releases):
             if release.id == trigger:
                 blamed.append(len(table))
             table.append(features_of_release(shape, index))
-        groups.append(group)
-
+            dull.append([release.dull])
+    with_dull(table, dull)
     findings.append(
         strongest(
             "which release is to blame?",
@@ -256,6 +316,7 @@ def check(labels: Path, cases: Path) -> list[Finding]:
         shapes,
         [label.expected_verdict for label in own],
         [label.trigger_evidence for label in own],
+        [label.mechanism for label in own],
     )
 
 

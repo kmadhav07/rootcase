@@ -14,13 +14,13 @@ An independent reviewer found that the first 20 development cases gave their ans
 |---|---|---|
 | "Four releases, or one with five changes" means a known fault | right in 20 of 20 | does not occur |
 | The release with five changes is the faulty one | 10 of 10 | does not occur |
-| Best sign found by `evals.leaks` for "is it a known fault?" | separates 1.00 of 1; chance does as well in 0.1% of shuffles | 0.62; chance does as well in 68% |
-| Best sign for "which release is to blame?" | 0.83; chance 0.1% | 0.42; chance 82% |
+| Best sign found by `evals.leaks` for "is it a known fault?" | separates 1.00 of 1; chance does as well in 0.3% of shuffles | 0.62; chance does as well in 75% |
+| Best sign for "which release is to blame?" | 0.83; chance 0.1% | 0.42; chance 88% |
 
 What was done:
 
 1. The new generator draws the number, the time and the size of the releases first, in the same way for every kind of case. Then one release gets the fault or a harmless value.
-2. `evals.leaks` tries every range of 15 features of a case and 12 of a release, and compares the best one with 1,000 shuffles of the answers. It has to find the leak of version 1, and that is a test.
+2. `evals.leaks` looks at numbers, sizes, times, revision and build numbers and the harmless settings. It tries every range of each and compares the best one with 1,000 shuffles of the answers. It asks for the three verdicts, the four faults and the release to blame. Tests make sure that it finds the leak of version 1 and three planted ones.
 3. It runs on the plan, on 2,000 plans from other seeds, and on the finished cases. Its first run on 2,000 plans found a mistake in the new generator: healthy cases always had two releases and unclear ones three. That was fixed before anything was recorded.
 4. Seed 2 was refused: by accident, the length of its cases told something (chance 1%). Seed 3 is the first that passes. The plan was committed (`a8b9264`) before the first recording.
 
@@ -40,21 +40,21 @@ Version 1 is kept with its cases, labels, investigations and answers in folders 
 
 M2-10 reported "4,152 orders in all" and did not mention the other 73. That was incomplete.
 
-**Orders near a limit.** k6, the services and the database each write down their own time, so the check leaves out orders where something happened within 0.5 s of the cutoff or the 30-second deadline. All 237 of version 2 are in [boundary-orders.csv](boundary-orders.csv). The clocks were at most 4 ms apart, so this can be looked at more closely:
+**Orders near a limit.** k6, the services and the database each write down their own time, so nobody can say for certain on which side of a limit something happened that is within 0.5 s of the cutoff or the 30-second deadline. The check does not count these orders as compared. It only makes sure that the list fits one of the two sides, with the right amount and currency. All 237 of version 2 are in [boundary-orders.csv](boundary-orders.csv). The clocks were at most 4 ms apart, so this can be looked at more closely:
 
-| Left out if closer than | Left out | Of these on a list | Differences among the rest |
+| Not counted as compared if closer than | Orders | Of these on a list | Differences |
 |---|---:|---:|---:|
 | 500 ms, the rule of the tests | 237 | 87 | 0 |
 | 100 ms | 78 | 21 | 0 |
 | 10 ms | 6 | 2 | 0 |
-| nothing left out | 0 | 0 | 0 |
+| every order is compared exactly | 0 | 0 | 0 |
 
 **What is verified and what is not, in version 2:**
 
 | Orders | Status |
 |---:|---|
 | 29,167 | **Verified** under the rule of the tests: compared one by one with the ledger and k6, no difference |
-| 207 | **Left out by the rule of the tests**, then compared with a limit of 10 ms: no difference. Supported by the clocks, but not part of the acceptance check |
+| 207 | **Only partly verified by the tests:** the list fits one side of the limit. Compared exactly with a limit of 10 ms, there is no difference. The clocks support this, but it is not part of the acceptance check |
 | 6 | **Not verified.** Two are on a harmed list and four are not |
 | 24 | Saved after the cutoff when nothing is left out, so at the cutoff they were no orders yet |
 
@@ -115,7 +115,29 @@ Planted one at a time in a throwaway copy of the counter, then two recordings we
 
 ## What the reviews found
 
-REVIEW_SECTION
+Two reviewers with fresh context and no edit tools, one for each version of the cases. Both were AI agents, not persons.
+
+**First reviewer, version 1.** The harmed lists held: its own count from the raw files matched all 20. Two claims broke.
+
+| Finding | What was done |
+|---|---|
+| The releases gave the labels away | New generator, new cases, a leak check |
+| The check accepted "completed" without a confirmation, a confirmation without a charge, a declined card that was charged, another amount in the ledger, and a charge for an unknown order | Fixed. 8 tests failed before |
+| 4,152 was reported where the lists have 4,225 | Explained above |
+
+**Second reviewer, version 2.** The cases held: in 105 features of a case, 59 of a release and 17,907 pairs, nothing was better than chance (lowest p: 0.149). Its own count matched all harmed lists. Three things broke, all in the tools and texts around the cases.
+
+| Finding | What was done |
+|---|---|
+| The check never looked at listed orders near a limit, so invented amounts and states were accepted | Fixed. Both sides of the limit are accepted, nothing else is. Now 87 of 87 invented entries and 150 of 150 added ones are noticed |
+| A declined order could be called something else in 84 of 256 tries | Fixed with the events of Payments: 0 of 320 now |
+| `evals.leaks` missed three planted leaks | Fixed, and all three are tests. The third needs more than 20 cases to be found |
+| README and other pages still described version 1 | Corrected |
+
+Still accepted by the check, because k6 and the ledger cannot decide it:
+
+- An order near a limit that is left out of the list, if the other side of the limit allows that (37 of 87).
+- Rejected requests called "not confirmed saved" (7 of 10 cases), and one request more or less near the cutoff.
 
 ## Rules on the new cases
 
@@ -163,8 +185,9 @@ CLONE_SECTION
 ## Known limits
 
 - **The harmful values are unique.** `before_charge`, `with_confirmation`, `by_earlier_orders` and `rules-5` appear only where they do harm. Who has learnt them from other cases can name the cause from the diff alone. This matters for M5.
-- `evals.leaks` looks at one feature at a time and knows only the features it was given. It reads no evidence, so it cannot say if the choice of the sampled logs tells something.
-- With 4 healthy and 4 unclear cases, only a strong sign can be told from chance. The 2,000 plans are the better test of the generator.
+- `evals.leaks` looks at one feature at a time and knows only the features it was given. It reads no evidence, so it cannot say if the choice of the sampled logs tells something. The second reviewer tried 17,907 pairs of features and found nothing.
+- With 3 to 4 cases of a kind, even a perfect sign can be chance. Only the 2,000 plans can show a small habit of the generator.
+- A fault of Payments needs a release of Payments. So the services in a case say a little about which fault is possible. That is evidence and cannot be avoided.
 - The check of the harmed lists cannot see from k6 alone whether an order "in progress" was completed when its confirmation was on the way at the cutoff (35 of 392).
 - It shares the definition of harm with the counter: 30 seconds, and which answers are errors.
 - All faults are simulated, on one Mac, with one steady load.
