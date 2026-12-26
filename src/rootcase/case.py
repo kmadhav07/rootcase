@@ -1,4 +1,7 @@
-"""The sealed case format, version 1. Every case file must match it exactly."""
+"""The sealed case format, versions 1 and 2. Every case file must match it exactly.
+
+Version 2 lists every harmed order. Version 1 has only their counts.
+"""
 
 from collections import Counter
 from typing import Annotated, Literal, Self
@@ -10,6 +13,7 @@ from pydantic import (
     Field,
     JsonValue,
     NonNegativeInt,
+    PositiveInt,
     model_validator,
 )
 
@@ -37,7 +41,7 @@ class StrictModel(BaseModel):
 
 
 class Manifest(StrictModel):
-    schema_version: Literal[1]
+    schema_version: Literal[1, 2]
     case_id: Text
     environment: Text
     start: AwareDatetime
@@ -68,6 +72,47 @@ class Impact(StrictModel):
     counts: dict[OrderState, dict[Currency, NonNegativeInt]]
 
 
+class HarmedOrder(StrictModel):
+    order_id: Text
+    state: OrderState  # At the cutoff.
+    amount_minor: PositiveInt
+    currency: Currency
+
+
+class WithoutOrder(StrictModel):
+    """Requests that were logged, but for which no order was found."""
+
+    not_confirmed_saved: NonNegativeInt
+    rejected: NonNegativeInt  # Only if an explicit failure proves it.
+
+
+class ImpactV2(StrictModel):
+    status: Literal["measured"]
+    cohort_rule: Text
+    as_of: AwareDatetime
+    counts: dict[OrderState, dict[Currency, NonNegativeInt]]
+    harmed: list[HarmedOrder]
+    requests_without_order: WithoutOrder
+
+    @model_validator(mode="after")
+    def check_list(self) -> Self:
+        ids = Counter(order.order_id for order in self.harmed)
+        if repeated := [id_ for id_, count in ids.items() if count > 1]:
+            raise ValueError(f"orders listed more than once: {', '.join(repeated)}")
+        if self.counts != count_orders(self.harmed):
+            raise ValueError("the counts do not match the list of harmed orders")
+        return self
+
+
+def count_orders(harmed: list[HarmedOrder]) -> dict[str, dict[str, int]]:
+    """Count by state and currency. Currencies are never added together."""
+    counts = {}
+    for order in harmed:
+        state = counts.setdefault(order.state, {})
+        state[order.currency] = state.get(order.currency, 0) + 1
+    return counts
+
+
 class NotMeasured(StrictModel):
     """Nobody counted the affected orders. That is not the same as zero of them."""
 
@@ -86,6 +131,16 @@ class Case(StrictModel):
         repeated = [id_ for id_, count in counts.items() if count > 1]
         if repeated:
             raise ValueError(f"duplicate evidence IDs: {', '.join(repeated)}")
+        return self
+
+
+class CaseV2(Case):
+    impact: ImpactV2
+
+    @model_validator(mode="after")
+    def check_moment(self) -> Self:
+        if self.impact.as_of != self.manifest.cutoff:
+            raise ValueError("impact must be as of the cutoff")
         return self
 
 

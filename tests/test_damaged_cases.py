@@ -8,7 +8,7 @@ import json
 import shutil
 
 import pytest
-from test_case_schema import VALID_CASE, changed
+from test_case_schema import VALID_CASE, VALID_V2, changed
 from test_replay import CASE_IDS, ROOT, update_manifest, write_case
 
 from rootcase.cli import main
@@ -21,11 +21,11 @@ OUTPUT_AT_M0 = {
 }
 
 
-@pytest.fixture
-def folder(tmp_path):
+@pytest.fixture(params=[VALID_CASE, VALID_V2], ids=["v1", "v2"])
+def folder(tmp_path, request):
     folder = tmp_path / "case-000"
     folder.mkdir()
-    write_case(folder, VALID_CASE)
+    write_case(folder, request.param)
     return folder
 
 

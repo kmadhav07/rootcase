@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from test_case_schema import MISSING, VALID_CASE, changed
+from test_case_schema import MISSING, VALID_CASE, VALID_V2, changed
 
 from rootcase.cli import main
 
@@ -258,3 +258,83 @@ def test_replay_shows_everything_and_adds_nothing(case_id, capsys):
     # 4 heading lines, then impact (blank, title, rule) and gaps (blank, title).
     expected = 4 + len(evidence) + 3 + max(1, len(impact["counts"]))
     assert len(lines) == expected + 2 + max(1, len(manifest["known_gaps"]))
+
+
+# --- Version 2
+
+
+def nobody_harmed():
+    data = changed(VALID_V2, ("impact", "harmed"), [])
+    return changed(data, ("impact", "counts"), {})
+
+
+NOT_MEASURED = {"status": "not_measured", "reason": "Nobody counted the orders."}
+
+
+def replayed(folder, data, capsys, command="replay"):
+    write_case(folder, data)
+    assert main([command, str(folder)]) == 0
+    return capsys.readouterr().out
+
+
+@pytest.mark.parametrize("command", ["replay", "report"])
+def test_every_harmed_order_is_shown(tmp_path, capsys, command):
+    out = replayed(tmp_path, VALID_V2, capsys, command)
+
+    assert (
+        """\
+Impact as of 2026-01-05T10:02:00.000Z
+  Counted: orders that met a technical failure or missed the deadline
+  completed                1 INR, 1 USD
+  stuck                    1 INR
+  Requests without an order: 2 not confirmed saved, 1 rejected
+  Harmed orders: 3. Amounts are in the smallest unit, so 49900 INR is 499 rupees
+    order-1  completed                49900 INR
+    order-2  completed                1999 USD
+    order-3  stuck                    100 INR
+"""
+        in out
+    )
+
+
+@pytest.mark.parametrize("command", ["replay", "report"])
+def test_nobody_harmed_and_nobody_counted_look_different(tmp_path, capsys, command):
+    nobody, unknown = tmp_path / "nobody", tmp_path / "unknown"
+    nobody.mkdir()
+    unknown.mkdir()
+
+    none = replayed(nobody, nobody_harmed(), capsys, command)
+    data = changed(VALID_V2, ("impact",), NOT_MEASURED)
+    not_measured = replayed(unknown, data, capsys, command)
+
+    assert "  Harmed orders: none\n" in none
+    assert "not measured" not in none
+    assert "Impact: not measured. Nobody counted the orders.\n" in not_measured
+    assert "Harmed orders" not in not_measured
+
+
+def test_currencies_are_not_added_and_nothing_is_called_lost_revenue(tmp_path, capsys):
+    out = replayed(tmp_path, VALID_V2, capsys, "report").lower()
+
+    assert "revenue" not in out
+    for wrong_sum in (49900 + 1999, 49900 + 1999 + 100):
+        assert str(wrong_sum) not in out
+
+
+@pytest.mark.parametrize(
+    ("version", "impact"), [(1, VALID_V2["impact"]), (2, VALID_CASE["impact"])]
+)
+def test_the_impact_of_another_version_is_refused(tmp_path, capsys, version, impact):
+    data = changed(VALID_V2, ("manifest", "schema_version"), version)
+    write_case(tmp_path, changed(data, ("impact",), impact))
+
+    assert main(["replay", str(tmp_path)]) == 1
+    assert capsys.readouterr().err.startswith("error: impact.json: ")
+
+
+def test_a_count_that_does_not_match_the_list_is_refused(tmp_path, capsys):
+    path = ("impact", "counts", "stuck", "INR")
+    write_case(tmp_path, changed(VALID_V2, path, 2))
+
+    assert main(["replay", str(tmp_path)]) == 1
+    assert "do not match the list" in capsys.readouterr().err

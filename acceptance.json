@@ -59,8 +59,8 @@
         "Replay and report show the harmed orders. Currencies are never added together, and no total is called lost revenue"
       ],
       "verify": "uv run pytest tests/test_case_schema.py tests/test_replay.py tests/test_report.py tests/test_damaged_cases.py",
-      "passes": false,
-      "evidence": null
+      "passes": true,
+      "evidence": "26 December 2026: 'uv run pytest tests/test_case_schema.py tests/test_replay.py tests/test_report.py tests/test_damaged_cases.py' is part of the full run, in which all 603 tests passed. A version 2 impact lists every harmed order with its ID, state, amount and currency. A case is refused if the counts by state and currency do not match that list exactly, if an order is listed twice, or if the impact is not as of the cutoff. A measured impact and one that was not measured each say so in a 'status' field, and look different in replay and report. Every check for damaged files now runs on both versions. The replay and report output of the three practice cases and the two sealed M1 cases is byte for byte what it was before, and no case file was edited. Currencies are never added together, and no total is shown. It also has a place for requests that never became an order, which M2-05 needs. Five deliberate faults were each caught. Limit: sealing still writes version 1 without an impact, until M2-05 can count."
     },
     {
       "id": "M2-05",

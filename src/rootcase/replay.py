@@ -13,8 +13,10 @@ from pydantic import BaseModel, ValidationError
 
 from rootcase.case import (
     Case,
+    CaseV2,
     Evidence,
     Impact,
+    ImpactV2,
     Manifest,
     NotMeasured,
     UnmeasuredCase,
@@ -72,6 +74,14 @@ def check_names(where: str, names: Iterable[str], expected: Iterable[str]) -> No
         raise ValueError(f"{where}: {', '.join(problems)}")
 
 
+def kinds_of(version: int, impact: Any) -> tuple[type[BaseModel], type[Case]]:
+    """Choose how to read an impact. In version 1, only one not measured has a status."""
+    status = impact.get("status") if isinstance(impact, dict) else None
+    if status == "not_measured" or (version == 1 and status is not None):
+        return NotMeasured, UnmeasuredCase
+    return (Impact, Case) if version == 1 else (ImpactV2, CaseV2)
+
+
 def load_case(folder: Path) -> Case:
     """Read a case, and refuse it if it is not exactly as it was sealed.
 
@@ -100,11 +110,7 @@ def load_case(folder: Path) -> Case:
         for number, line in enumerate(lines, start=1)
     ]
     impact = check("impact.json", strict_json, files["impact.json"])
-    # Only an impact that was not measured has a status.
-    unmeasured = isinstance(impact, dict) and "status" in impact
-    impact_kind, case_kind = (
-        (NotMeasured, UnmeasuredCase) if unmeasured else (Impact, Case)
-    )
+    impact_kind, case_kind = kinds_of(manifest.schema_version, impact)
     parts = {
         "manifest": manifest,
         "evidence": evidence,
@@ -113,13 +119,29 @@ def load_case(folder: Path) -> Case:
     return check("case", case_kind.model_validate, parts)
 
 
-def render_impact(impact: Impact | NotMeasured) -> list[str]:
+def render_harmed(impact: ImpactV2) -> list[str]:
+    without = impact.requests_without_order
+    missing = f"{without.not_confirmed_saved} not confirmed saved"
+    lines = [f"  Requests without an order: {missing}, {without.rejected} rejected"]
+    if not impact.harmed:
+        return [*lines, "  Harmed orders: none"]
+    unit = "Amounts are in the smallest unit, so 49900 INR is 499 rupees"
+    lines.append(f"  Harmed orders: {len(impact.harmed)}. {unit}")
+    for order in impact.harmed:
+        amount = f"{order.amount_minor} {order.currency}"
+        lines.append(f"    {order.order_id}  {order.state:<24} {amount}")
+    return lines
+
+
+def render_impact(impact: Impact | ImpactV2 | NotMeasured) -> list[str]:
     if isinstance(impact, NotMeasured):
         return [f"Impact: not measured. {impact.reason}"]
     lines = [f"Impact as of {utc(impact.as_of)}", f"  Counted: {impact.cohort_rule}"]
     for state, currencies in impact.counts.items():
         amounts = ", ".join(f"{count} {name}" for name, count in currencies.items())
         lines.append(f"  {state:<24} {amounts}")
+    if isinstance(impact, ImpactV2):
+        return lines + render_harmed(impact)
     if not impact.counts:
         lines.append("  no orders counted")
     return lines
