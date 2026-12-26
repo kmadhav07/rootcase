@@ -2,7 +2,7 @@
 
 26 December 2026. Model: `openai/gpt-oss-120b` on Groq's free plan, with the settings of M0: temperature 0, medium reasoning, at most 9 requests for the tool loop, no fallback model.
 
-**Status: the provider is not chosen yet. The user decides.** Nothing has been spent.
+**Status: the user chose Amazon Bedrock with `gpt-oss-120b` for the whole comparison on 26 December 2026,** with the prices and limits below in front of them. Nothing has been spent and nothing is set up on AWS. Paid calls still need the user's approval.
 
 **7 of 20 development cases ran with both methods** before the daily limit ended the run. That is enough to measure cost. It is far too little to rank the methods.
 
@@ -59,9 +59,9 @@ The daily limit is 200,000 tokens. M0 could only assume this; Groq's refusal now
 
 ## Failed runs, kept
 
-- `quota/loop-1/`: the tool loop of M0, on 3 cases. Two ended without an answer. The model garbled a tool name and the loop asked the same again, up to four times; and the model was not told that its calls had ended. Loop 2 understands such a name and says how many calls are left. Instructions and tools did not change.
+- `quota/loop-1/`: the tool loop of M0, on 3 cases. Two ended without an answer; the third was right. Scores: `answers/development/llm-tools-loop-1`. The model garbled a tool name and the loop asked the same again, up to four times; and the model was not told that its calls had ended. Loop 2 understands such a name and says how many calls are left. Instructions and tools did not change.
 - `quota/runs/*-stopped-1.json`: the request that the daily limit refused.
-- `quota/as-in-m0/`: the one call with the setup of M0.
+- `quota/as-in-m0/`: the one call with the setup of M0. It made the same mistake as the others on `181688`. The M0 answer does not name the change that began the fault, so `evals.score` cannot read it.
 
 After loop 2 began, nothing was changed, although `786ab8` showed another fault.
 
@@ -79,7 +79,7 @@ Dollars per million tokens. "100 case-runs" is the M5 plan for the single call a
 
 Sources: [Groq limits](https://console.groq.com/docs/rate-limits), [Groq prices](https://console.groq.com/docs/models), [Bedrock price list](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json) (published 23 December 2026), [Bedrock limits](https://docs.aws.amazon.com/general/latest/gr/bedrock.html), [Bedrock model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-oss-120b.html), [Cerebras limits](https://inference-docs.cerebras.ai/support/rate-limits), [Cerebras model](https://inference-docs.cerebras.ai/models/openai-oss), [Gemini prices](https://ai.google.dev/gemini-api/docs/pricing).
 
-## Recommendation: Bedrock for the benchmark, with the same model
+## Why Bedrock, with the same model
 
 1. **The free plan is too small for M5.** 100 case-runs need 10 to 20 full days, without the Reviewer or any development work.
 2. **It is the cheapest paid choice** for the same open model, and M3b needs Bedrock anyway.
