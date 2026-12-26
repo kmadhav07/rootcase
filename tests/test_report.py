@@ -119,6 +119,25 @@ def test_an_impact_that_was_not_measured_is_not_zero(tmp_path, capsys):
     assert "Impact as of" not in out
 
 
+def test_the_impact_says_that_it_knows_more_than_the_metrics(capsys):
+    """One refusal arrived after the cutoff: 143 in the impact, 142 in the metrics."""
+    folder = ROOT / "cases" / "development" / "case-20261226-173042-49c682"
+    refused = sum(
+        item.payload.get("status_422", 0)
+        for item in load_case(folder).evidence
+        if item.source == "metric"
+    )
+
+    assert main(["report", str(folder)]) == 0
+    text = capsys.readouterr().out
+    assert refused == 142
+    assert "143 rejected" in text
+    assert (
+        "Worked out from all records, also those that arrived after the cutoff" in text
+    )
+    assert "The metrics and the evidence have only what had arrived by then" in text
+
+
 @pytest.mark.parametrize("case_id", CASE_IDS)
 def test_it_works_offline_without_key_or_labels_and_repeats_exactly(case_id):
     code = "from rootcase.cli import main; sys.exit(main())"
