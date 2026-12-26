@@ -33,8 +33,8 @@
         "New customers still arrive at a constant rate, however many others try again"
       ],
       "verify": "uv run pytest tests/test_retries.py tests/test_capture.py",
-      "passes": false,
-      "evidence": null
+      "passes": true,
+      "evidence": "26 December 2026: 'uv run pytest tests/test_retries.py tests/test_capture.py' is part of the full run, in which all 521 tests passed; 9 of them are new, and 6 of those failed on the old load script. A customer who gets no answer or a 5xx sends the same checkout again, after 2 to 5 seconds, at most 3 times in all. The numbers and their reasons are at the top of load.js; they are assumptions about people, not measurements. Wrong input (4xx), paid and declined are answers, so nobody repeats them, and nobody presses after the cutoff. 'customers' is counted apart from the attempts: it equals the 'order saved' records, and both kinds together equal the requests in the telemetry. With pay-r3 for 28 seconds, no order was charged twice. With every press taking 8 seconds and failing, about 10 new customers arrived in each second of 40 and none was dropped. k6 used at most 120 MB in that run. Six deliberate faults were each caught. Limits: the pauses are random, so two captures are never identical; a customer who meets the cutoff while waiting does not come back, and the capture does not count them separately."
     },
     {
       "id": "M2-03",
