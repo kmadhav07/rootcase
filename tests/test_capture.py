@@ -192,6 +192,16 @@ def test_some_orders_changed_after_the_cutoff_and_are_seen_as_before(folder, fac
     assert {states[order] for order in late if order in states} == {"pending"}
 
 
+def test_what_each_customer_saw_is_written_down(folder, facts):
+    presses = rows_of(folder, "presses.jsonl")
+
+    load = facts["load"]
+    assert len(presses) == load["finished"] + load["open_at_cutoff"]
+    assert Counter(str(press["status"]) for press in presses) == load["statuses"]
+    assert len({press["amount_minor"] for press in presses}) == load["customers"]
+    assert all(press["began"] < press["ended"] for press in presses)
+
+
 def test_card_data_and_customers_are_not_saved_with_the_orders(folder):
     for name in ("orders", "history", "payments", "ledger"):
         text = (folder / f"{name}.jsonl").read_text()
@@ -221,6 +231,7 @@ def test_nothing_is_left_behind(folder, facts):
         "orders.log",
         "payments.jsonl",
         "payments.log",
+        "presses.jsonl",
         "telemetry.jsonl",
     ]
 

@@ -71,11 +71,16 @@ export default function () {
 }
 
 function pay(checkout) {
+  const began = Date.now() / 1000;
   const answer = http.post(`${__ENV.ORDERS}/checkout`, JSON.stringify(checkout), {
     headers: { 'Content-Type': 'application/json' },
   });
-  (Date.now() < cutoff ? finished : open).add(1);
+  const ended = Date.now() / 1000;
+  (ended * 1000 < cutoff ? finished : open).add(1);
   (statuses[answer.status] || other).add(1);
+  // What this customer saw, for the independent check. The amount says who it was.
+  const { amount_minor } = checkout;
+  console.log(JSON.stringify({ amount_minor, began, ended, status: answer.status }));
   return answer.status;
 }
 

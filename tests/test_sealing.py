@@ -12,8 +12,6 @@ from pathlib import Path
 import pytest
 from shop_tools import ROOT
 
-from rootcase.case import NotMeasured
-from rootcase.cli import main
 from rootcase.replay import load_case
 from rootcase.seal import Rejected, seal
 from shop.telemetry import attributes
@@ -35,6 +33,7 @@ class Capture:
         self.lines = []
         self.requests = 0
         self.cutoff_line = None
+        self.tables = {"orders": [], "history": [], "payments": []}
 
     def add(self, service, kind, record, second, fields):
         self.numbers[service] += 1
@@ -99,6 +98,9 @@ class Capture:
             self.log(SECONDS + 1, "service stopped", service)
         self.folder.mkdir(parents=True)
         (self.folder / "telemetry.jsonl").write_bytes(b"".join(self.lines))
+        for name, rows in self.tables.items():
+            lines = "".join(json.dumps(row) + "\n" for row in rows)
+            (self.folder / f"{name}.jsonl").write_text(lines)
         facts = {
             "environment": "shop-test",
             "start": "2026-01-01T00:00:00.000Z",
@@ -150,7 +152,7 @@ def test_only_what_had_arrived_at_the_cutoff_is_sealed(capture, cases):
     text = (folder / "evidence.jsonl").read_text()
     assert "a clock that is ahead" in text
     assert "too late" not in text
-    [gap] = [gap for gap in load_case(folder).manifest.known_gaps if "late" in gap]
+    [gap] = [gap for gap in load_case(folder).manifest.known_gaps if "too late" in gap]
     # Two late records, and the last one of each service.
     assert gap.startswith("4 records arrived too late")
     assert "2 of them are about something that happened before the cutoff" in gap
@@ -360,18 +362,44 @@ def test_a_broken_file_is_rejected(capture, cases):
 # --- The finished case
 
 
-def test_impact_says_that_it_was_not_measured(capture, cases, capsys):
+def test_the_harmed_orders_are_sealed_with_the_case(capture, cases):
+    capture.checkout(1, "a", status=504)
+    capture.log(1, "order saved", trace="a", order="order-1")
+    order = {"order_id": "order-1", "amount_minor": 1999, "currency": "USD"}
+    history = {"order_id": "order-1", "state": "pending"}
+    capture.tables["orders"].append(order)
+    capture.tables["history"].append(history | {"since": "2026-01-01T00:00:01Z"})
+
+    case = load_case(seal(capture.save(), cases))
+
+    assert case.manifest.schema_version == 2
+    [harmed] = case.impact.harmed
+    assert harmed.model_dump() == order | {"state": "stuck"}
+
+
+def test_a_record_that_arrived_late_still_counts_as_harm(capture, cases):
+    """Impact is what was true at the cutoff. Evidence is what was known by then."""
+    capture.log(44, "order saved", trace="a", order="order-1")
+    capture.cut()
+    capture.span(43, 1000, "POST /checkout", trace="a", status=504)
+    capture.start_checkout(43, "a")
+    order = {"order_id": "order-1", "amount_minor": 1999, "currency": "USD"}
+    history = {"order_id": "order-1", "state": "pending"}
+    capture.tables["orders"].append(order)
+    capture.tables["history"].append(history | {"since": "2026-01-01T00:00:43Z"})
+
+    case = load_case(seal(capture.save(), cases))
+
+    assert [item.state for item in case.impact.harmed] == ["in_progress"]
+
+
+@pytest.mark.parametrize("name", ["orders", "history", "payments"])
+def test_a_capture_without_its_orders_is_rejected(capture, cases, name):
     capture.checkout(1, "a")
+    folder = capture.save()
+    (folder / f"{name}.jsonl").unlink()
 
-    folder = seal(capture.save(), cases)
-
-    impact = load_case(folder).impact
-    assert isinstance(impact, NotMeasured)
-    assert "counts" not in json.loads((folder / "impact.json").read_text())
-    assert main(["replay", str(folder)]) == 0
-    shown = capsys.readouterr().out
-    assert "Impact: not measured" in shown
-    assert "no orders counted" not in shown
+    assert_rejected(folder, cases, "the orders cannot be read")
 
 
 def test_the_checksums_and_counts_are_right(capture, cases):

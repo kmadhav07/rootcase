@@ -63,7 +63,7 @@ uv run python -m rootcase.seal captures/capture-...
 uv run rootcase report cases/case-...
 ```
 
-A capture that lost a record is rejected, with the reason in `captures/rejected.jsonl`. The orders are not counted yet, so the report says "Impact: not measured".
+A capture that lost a record is rejected, with the reason in `captures/rejected.jsonl`. The report lists every harmed order. To check that list against the provider's ledger and against what each simulated customer saw: `uv run python -m evals.check_impact CAPTURE CASE`.
 
 ## Run the checks
 

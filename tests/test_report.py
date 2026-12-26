@@ -3,13 +3,19 @@
 import json
 
 import pytest
-from test_replay import CASE_IDS, ROOT, run_guarded, update_manifest, write_case
-from test_sealing import Capture
+from test_case_schema import VALID_CASE, changed
+from test_replay import (
+    CASE_IDS,
+    NOT_MEASURED,
+    ROOT,
+    run_guarded,
+    update_manifest,
+    write_case,
+)
 
 from rootcase.cli import main
 from rootcase.replay import load_case
 from rootcase.rules import investigate
-from rootcase.seal import seal
 
 EXPECTED_START = """\
 Report for case-001, environment shop-sim-a
@@ -104,10 +110,9 @@ def test_evidence_against_is_shown(tmp_path, capsys):
 
 
 def test_an_impact_that_was_not_measured_is_not_zero(tmp_path, capsys):
-    capture = Capture(tmp_path / "captures")
-    capture.checkout(1, "a")
+    write_case(tmp_path, changed(VALID_CASE, ("impact",), NOT_MEASURED))
 
-    out = report(seal(capture.save(), tmp_path / "cases"), capsys)
+    out = report(tmp_path, capsys)
 
     assert "Impact: not measured. " in out
     assert "no orders counted" not in out
