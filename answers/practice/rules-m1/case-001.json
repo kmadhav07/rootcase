@@ -1,0 +1,74 @@
+{
+  "case_id": "case-001",
+  "answer": {
+    "verdict": "diagnosed",
+    "causes": [
+      {
+        "name": "provider_timeout",
+        "description": "Payments answers later than Orders is willing to wait.",
+        "trigger": "ev-014",
+        "evidence_for": [
+          {
+            "evidence_id": "ev-026",
+            "fact": "Orders gave up on Payments after 2000 ms.",
+            "kind": "direct"
+          },
+          {
+            "evidence_id": "ev-026",
+            "fact": "Payments needed 4486 ms for the same request, longer than Orders waited.",
+            "kind": "direct"
+          },
+          {
+            "evidence_id": "ev-014",
+            "fact": "Payments went from pay-r7 to pay-r8 before the first late answer.",
+            "kind": "circumstantial"
+          },
+          {
+            "evidence_id": "ev-010",
+            "fact": "Just before that change, 0 of 60 checkouts failed, p95 246 ms.",
+            "kind": "circumstantial"
+          },
+          {
+            "evidence_id": "ev-022",
+            "fact": "Just after that change, 18 of 57 checkouts failed, p95 2044 ms.",
+            "kind": "circumstantial"
+          }
+        ],
+        "evidence_against": []
+      }
+    ],
+    "evidence": [
+      {
+        "evidence_id": "ev-022",
+        "fact": "18 of 57 checkouts failed, p95 2044 ms.",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-030",
+        "fact": "27 of 61 checkouts failed, p95 2040 ms.",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-035",
+        "fact": "26 of 58 checkouts failed, p95 2049 ms.",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-037",
+        "fact": "27 of 60 checkouts failed, p95 2048 ms.",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-041",
+        "fact": "30 of 61 checkouts failed, p95 2046 ms.",
+        "kind": "direct"
+      }
+    ],
+    "missing_checks": [
+      "Which of the changed settings makes Payments slow.",
+      "Whether the timeouts end when the change is taken back."
+    ],
+    "next_step": "Look at the changes in ev-014 and decide whether to take them back. This case describes the past: check the shop as it is now first."
+  },
+  "harmed": null
+}

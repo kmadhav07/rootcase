@@ -1,0 +1,12 @@
+no valid answer                               0 of 3
+verdict right                                 2 of 3
+false alarms on healthy cases                 0 of 1
+faults called healthy                         0 of 2
+cause right, known faults                     1 of 1
+said that it is no known fault                0 of 1
+real cause explained, graded by a person      0 of 1
+cited IDs that do not exist                   0 of 20
+reference evidence cited                      5 of 23
+
+What was wrong
+  case-003: expected diagnosed, but the answer is insufficient_evidence
