@@ -67,8 +67,8 @@
         "The ledger is checked by a separate query that does not use Orders' own records"
       ],
       "verify": "uv run pytest tests/test_lost_responses.py",
-      "passes": false,
-      "evidence": null
+      "passes": true,
+      "evidence": "2026-12-26, branch m1-04-lost-responses, before its commit. uv run pytest tests/test_lost_responses.py: '19 passed'. Before the code was written 16 failed; the 3 kill tests already passed, because M1-03 saves the operation ID first. Full suite: 335 passed (19, 124 and 192, run in three parts). Ruff check and format pass. 100 checkouts lost both the charge response and the lookup: all answered 504 pending; one retry each gave 100 charges and 100 confirmed orders, and sent only lookups. 20 simultaneous retries, repeated 5 times: 1 charge and 1 confirmed order each time. Orders was really killed at each of the three points; the saved state and ledger showed the right moment. The ledger is read as payments_app, which cannot read orders, and each checkout has its own amount. Six deliberate faults in throwaway copies (sending again without asking, a new operation ID for each attempt, no lookup after a timeout, unknown shown as paid, a 30-second pool wait, sending when the lookup fails) each made at least one test fail; one of them made a kill test fail. Known limits: a database that is frozen, so it accepts connections but never answers, is not covered: checkout gave no answer within 15 seconds in a separate probe. The 2 seconds apply to each request to Payments and to each wait for data, so a retry that needs a lookup, a charge and another lookup can take about 6 seconds. An order nobody retries stays pending. If a retry finds the operation pending or not found, the same operation ID is sent again."
     },
     {
       "id": "M1-05",

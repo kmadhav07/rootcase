@@ -43,6 +43,7 @@ def pool(service: str, role: str) -> ConnectionPool:
         kwargs=options,
         min_size=1,
         max_size=10,
+        timeout=2,  # Seconds to wait for a connection, then PoolTimeout.
         open=False,
         check=ConnectionPool.check_connection,
     )
@@ -52,7 +53,7 @@ def is_available(connections: ConnectionPool, table: str) -> bool:
     """True if the service can reach the database and its own table exists."""
     query = sql.SQL("SELECT FROM {} LIMIT 1").format(sql.Identifier(*table.split(".")))
     try:
-        with connections.connection(timeout=2) as connection:
+        with connections.connection() as connection:
             connection.execute(query)
     except (psycopg.OperationalError, psycopg.errors.UndefinedTable):
         return False
