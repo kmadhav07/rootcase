@@ -171,6 +171,26 @@ def test_no_code_can_change_a_state_without_the_history(test_database):
     assert (changed - saved).total_seconds() >= 0.3
 
 
+@pytest.mark.parametrize("table", ["events", "ledger"])
+def test_a_payment_has_the_time_it_happened_not_of_the_transaction(
+    test_database, table
+):
+    kind = "kind, card, " if table == "events" else ""
+    values = "'requested', 'test_ok', " if table == "events" else ""
+    with psycopg.connect(test_database, user="payments_app") as connection:
+        connection.execute("SELECT pg_sleep(0.3)")
+        [waited] = connection.execute(
+            f"""
+            INSERT INTO payments.{table}
+                (operation_id, order_id, {kind} amount_minor, currency)
+            VALUES (gen_random_uuid(), gen_random_uuid(), {values} 100, 'INR')
+            RETURNING extract(epoch FROM created_at - now())::float8
+            """
+        ).fetchone()
+
+    assert waited >= 0.3
+
+
 @pytest.mark.parametrize(
     "statement",
     [

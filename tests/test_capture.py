@@ -15,6 +15,7 @@ from threading import Thread
 import pytest
 from shop_tools import ROOT
 
+from rootcase.snapshot import orders_at
 from rootcase.telemetry import find_gaps, read_records
 from shop import capture
 
@@ -82,7 +83,8 @@ def test_everything_about_the_capture_is_recorded(facts):
     start, cutoff = (datetime.fromisoformat(facts[key]) for key in ("start", "cutoff"))
     assert (cutoff - start).total_seconds() == SECONDS
     assert facts["environment"].startswith("shop-")
-    assert facts["services"] == ["orders", "payments"]
+    # Docker's clock sets the times of the orders, and the Mac's clock sets the cutoff.
+    assert abs(facts["database_clock_ahead_s"]) <= 0.5
     assert [
         (item["service"], item["previous"], item["revision"])
         for item in facts["deployments"]
@@ -146,6 +148,57 @@ def test_the_cutoff_falls_inside_the_file(folder, facts, records):
     assert find_gaps(records, {"orders", "payments"}) == []
 
 
+def test_every_run_of_every_service_is_listed(facts, records):
+    listed = [(item["service"], item["run"]) for item in facts["runs"]]
+
+    assert sorted(service for service, _ in listed) == ["orders", "payments"]
+    assert set(listed) == {(record.service, record.run) for record in records}
+
+
+def rows_of(folder, name):
+    return [json.loads(line) for line in (folder / name).read_text().splitlines()]
+
+
+def test_the_orders_are_saved_with_the_times_of_the_database(folder, facts):
+    orders, history, payments, ledger = (
+        rows_of(folder, f"{name}.jsonl")
+        for name in ("orders", "history", "payments", "ledger")
+    )
+
+    ids = {order["order_id"] for order in orders}
+    assert len(ids) == len(orders) == facts["load"]["customers"]
+    assert {row["order_id"] for row in history} == ids
+    assert {row["order_id"] for row in payments + ledger} <= ids
+    charged = [row["operation_id"] for row in payments if row["kind"] == "charged"]
+    assert sorted(charged) == sorted(row["operation_id"] for row in ledger)
+    start, saved = datetime.fromisoformat(facts["start"]), datetime.now().astimezone()
+    times = [row["since"] for row in history]
+    times += [row["at"] for row in payments + ledger]
+    assert all(start < datetime.fromisoformat(time) < saved for time in times)
+    # The final state would tempt somebody to use it instead of the one at the cutoff.
+    assert all("state" not in order for order in orders)
+
+
+def test_some_orders_changed_after_the_cutoff_and_are_seen_as_before(folder, facts):
+    cutoff = datetime.fromisoformat(facts["cutoff"])
+    late = {
+        row["order_id"]
+        for row in rows_of(folder, "history.jsonl")
+        if row["state"] != "pending" and datetime.fromisoformat(row["since"]) > cutoff
+    }
+    states = {order.order_id: order.state for order in orders_at(folder, cutoff)}
+
+    assert late  # The late revision made some customers wait across the cutoff.
+    assert {states[order] for order in late if order in states} == {"pending"}
+
+
+def test_card_data_and_customers_are_not_saved_with_the_orders(folder):
+    for name in ("orders", "history", "payments", "ledger"):
+        text = (folder / f"{name}.jsonl").read_text()
+        for private in ("customer", "checkout-", "test_ok", "test_declined", "card"):
+            assert private not in text, name
+
+
 def test_the_ledger_is_kept_for_an_independent_check(folder, facts):
     lines = (folder / "ledger.jsonl").read_text().splitlines()
     amounts = [json.loads(line)["amount_minor"] for line in lines]
@@ -161,9 +214,12 @@ def test_nothing_is_left_behind(folder, facts):
     assert running(facts["environment"]) == []
     assert sorted(path.name for path in folder.iterdir()) == [
         "capture.json",
+        "history.jsonl",
         "k6.log",
         "ledger.jsonl",
+        "orders.jsonl",
         "orders.log",
+        "payments.jsonl",
         "payments.log",
         "telemetry.jsonl",
     ]
@@ -249,6 +305,14 @@ def test_a_length_that_was_read_too_late_is_refused(tmp_path):
     assert capture.length_at(time.time() + 0.1, file) == 5
     with pytest.raises(RuntimeError, match="after the cutoff"):
         capture.length_at(time.time() - 2, file)
+
+
+def test_a_database_with_another_time_is_refused():
+    # Its times would put a change on the wrong side of the cutoff.
+    assert capture.same_clock(100.4, 100.0) == pytest.approx(0.4)
+    for database_time in (100.6, 99.4):
+        with pytest.raises(RuntimeError, match="clock"):
+            capture.same_clock(database_time, 100.0)
 
 
 def test_a_service_that_crashes_says_why(tmp_path):

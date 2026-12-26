@@ -53,7 +53,8 @@ class Telemetry:
     def __init__(self, service: str, revision: str):
         self.service = service
         self.revision = revision
-        self.run = str(uuid4())
+        # Whoever starts the service may choose the ID, to notice a run that got lost.
+        self.run = os.environ.get("SHOP_RUN") or str(uuid4())
         self.sequence = 0
         self.lock = Lock()
         self.waiting = queue.Queue(WAITING)
