@@ -40,23 +40,24 @@ def connect(key: str) -> Connection:
     def send(
         request: dict[str, Any], seconds: float
     ) -> tuple[int, Mapping[str, str], JsonValue]:
-        headers = {
+        ours = {
             "Authorization": f"Bearer {key}",
             "Content-Type": "application/json",
             "User-Agent": "python-client/1.0",
         }
-        sent = urllib.request.Request(URL, json.dumps(request).encode(), headers)
+        sent = urllib.request.Request(URL, json.dumps(request).encode(), ours)
         try:
             with urllib.request.urlopen(sent, timeout=min(seconds, 60)) as reply:
-                return reply.status, dict(reply.headers), json.load(reply)
+                status, headers, data = reply.status, reply.headers, reply.read()
         except urllib.error.HTTPError as error:
-            text = error.read().decode(errors="replace")
-            try:
-                return error.code, dict(error.headers), json.loads(text)
-            except ValueError:
-                return error.code, dict(error.headers), text[:500]
-        except (OSError, ValueError) as error:  # No connection, no reply, or no JSON.
+            status, headers, data = error.code, error.headers, error.read()
+        except OSError as error:
             return 0, {}, str(error)
+        text = data.decode(errors="replace")
+        try:
+            return status, dict(headers), json.loads(text)
+        except ValueError:
+            return status, dict(headers), text  # Kept as it came, for the record.
 
     return send
 
@@ -109,7 +110,9 @@ class Groq:
 
     def _clean(self, data: object) -> Any:
         """Without the key and the account, because records are public."""
-        text = json.dumps(data, ensure_ascii=False).encode(errors="replace").decode()
+        text = json.dumps(data, ensure_ascii=False)
+        # Half a character cannot be saved, so its number is written out.
+        text = re.sub(r"[\ud800-\udfff]", lambda half: f"\\\\u{ord(half[0]):x}", text)
         text = text.replace(self._key, "[key]") if self._key else text
         text = re.sub(r"\borg_\w+", "[account]", text)
         return json.loads(text, parse_constant=str)

@@ -371,7 +371,7 @@ def test_r4_thoughts_are_never_an_answer():
 
 
 @pytest.mark.parametrize("file", RUNS)
-def test_every_saved_run_of_m2_can_be_played_back(file):
+def test_every_saved_run_of_m2_can_be_played_back(file, tmp_path):
     found, connection = play(file)
     saved = connection.saved
 
@@ -381,6 +381,14 @@ def test_every_saved_run_of_m2_can_be_played_back(file):
     if saved["answer"]:
         assert found.raw_answer == saved["raw_answer"]
     assert found.used["requests"] == len(connection.sent) <= Limits().requests
+    # What came back is saved as it was, because nothing in it is a secret.
+    path = tmp_path / "run.json"
+    save_to(path)(found)
+    steps = json.loads(path.read_text())["steps"]
+    kept = [step["received"]["body"] for step in steps if step["kind"] == "model"]
+    for was, body in zip(saved["requests"], kept, strict=False):
+        assert body["error"] == was["error"]
+        assert body.get("choices", [{"message": None}])[0]["message"] == was["message"]
     assert play(file)[0].model_dump(exclude={"began"}) == found.model_dump(
         exclude={"began"}
     )
@@ -783,7 +791,7 @@ def test_half_a_character_can_be_saved(tmp_path):
     investigate(load_case(HARM), provider, save=save_to(path))
 
     left = Investigation.model_validate_json(path.read_text())
-    assert left.raw_answer == "? sorry"
+    assert left.raw_answer == "\\ud83d sorry"  # Still readable, not lost.
 
 
 class Page(BaseHTTPRequestHandler):
@@ -822,7 +830,7 @@ def page(monkeypatch):
         (200, b'{"a": 1}', (200, {"a": 1})),
         (400, b'{"error": {"code": "x"}}', (400, {"error": {"code": "x"}})),
         (502, b"<html>bad gateway</html>", (502, "<html>bad gateway</html>")),
-        (200, b"not json", (0, None)),
+        (200, b"I am " + b"very " * 200, (200, "I am " + "very " * 200)),
     ],
 )
 def test_the_connection_of_groq(page, monkeypatch, status, text, expected):
@@ -831,7 +839,7 @@ def test_the_connection_of_groq(page, monkeypatch, status, text, expected):
     got, headers, body = connect(KEY)({"model": "é"}, 5)
 
     assert got == expected[0]
-    assert body == expected[1] or got == 0
+    assert body == expected[1]
     [(sent, request)] = page.got
     assert sent["Authorization"] == f"Bearer {KEY}"
     assert request == {"model": "é"}
