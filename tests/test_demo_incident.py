@@ -13,6 +13,7 @@ from shop_tools import ROOT
 from evals.check_impact import compare
 from evals.incident import BUGS, patched_shop
 from rootcase.replay import load_case
+from rootcase.sample import LIMIT
 
 BUG = "fresh_payment_id"
 RELEASE_AT, SLOW_AT, SECONDS = 5, 11, 40
@@ -178,6 +179,18 @@ def test_the_counter_lists_exactly_those_orders(incident):
     assert listed == {order for order, count in charged.items() if count > 1}
     assert len(listed) > 10
     assert compare(capture, impact).differences == []
+
+
+def test_the_small_case_still_shows_both_charges_of_one_order(incident):
+    _, folder = incident
+    operations = {}
+    for item in load_case(folder).evidence:
+        if item.payload.get("message") == "charge charged":
+            own = operations.setdefault(item.payload["order"], set())
+            own.add(item.payload["operation"])
+
+    assert (folder / "evidence.jsonl").stat().st_size <= LIMIT
+    assert any(len(own) > 1 for own in operations.values())
 
 
 def test_the_case_does_not_contain_the_answer(incident):

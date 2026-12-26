@@ -117,8 +117,8 @@
         "The reports of the two M1 captures keep their verdicts and causes"
       ],
       "verify": "uv run pytest tests/test_sampling.py tests/test_sealing.py tests/test_rules.py",
-      "passes": false,
-      "evidence": null
+      "passes": true,
+      "evidence": "26 December 2026: the tests of verify passed (18 in test_sampling.py), and all 698 tests passed in the full run; after it, only one test of the sampling was made stricter, and that file passed again. docs/m2/case-size.md has the limit, 60,000 bytes, and its reason, written before a development case was captured: whoever reads every line once stays within the 25,000 tokens of the chosen row. All metrics and deployments stay. Logs and traces are kept for a sample of customers, each with all their attempts, chosen by HTTP status, by whether an answer took a second, and spread over time, without chance. The metrics and the impact are worked out from all records first. Four real captures of this milestone, sealed again, went from 560 to 2,328 KB down to 59 to 60 KB; k6 and the ledger still agree with each harmed list. Each fault is still visible, and the case of the demo incident shows both charges of an order. The known gaps count what was left out. Both M1 cases keep their verdict, cause and trigger. Seven deliberate faults were each caught; one of them only after the test was made stricter, because the first version would have missed a sampler that looks at revisions. Limits: the M1 captures lack files that sealing now needs, so their sealed evidence was sampled instead; those two tests run only on the Mac, because the captures are not in the repository. The limit covers evidence.jsonl, not the list of harmed orders. Tokens are measured in M2-12."
     },
     {
       "id": "M2-09",

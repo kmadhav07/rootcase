@@ -23,6 +23,7 @@ from pathlib import Path
 
 from pydantic import AwareDatetime, BaseModel, NonNegativeInt
 
+from rootcase import sample
 from rootcase.impact import count_impact
 from rootcase.replay import load_case, printable
 from rootcase.snapshot import orders_at
@@ -252,6 +253,22 @@ def known_gaps(
     return gaps
 
 
+def left_out(everything: list[dict], kept: list[dict]) -> list[str]:
+    before, after = (
+        Counter(item["source"] for item in items) for items in (everything, kept)
+    )
+    if before == after:
+        return []
+    logs, traces = (
+        f"{before[source] - after[source]} of {before[source]} {source}s"
+        for source in ("log", "trace")
+    )
+    return [
+        f"{logs} and {traces} were left out to keep the case small. "
+        + "The metrics and the impact cover all of them."
+    ]
+
+
 def as_json(data: dict) -> str:
     return json.dumps(data, ensure_ascii=False, indent=2) + "\n"
 
@@ -299,20 +316,22 @@ def seal(folder: Path, cases: Path) -> Path:
     arrived = raw[: capture.bytes_at_cutoff]
     whole_lines = arrived[: arrived.rfind(b"\n") + 1]
     known = read_records(whole_lines)
-    evidence = to_evidence(
+    all_evidence = to_evidence(
         known,
         round(capture.start.timestamp() * 1e9),
         round(capture.cutoff.timestamp() * 1e9),
     )
+    evidence = sample.sample(all_evidence)
+    if sample.size(evidence) > sample.LIMIT:
+        too_long = Rejected("it is too long: its metrics alone are over the limit")
+        raise reject(folder, too_long)
     try:
         orders = orders_at(folder, capture.cutoff)
     except (OSError, ValueError) as error:
         raise reject(folder, Rejected(f"the orders cannot be read: {error}")) from error
     impact = count_impact(orders, everything, capture.cutoff)
     files = {
-        "evidence.jsonl": "".join(
-            json.dumps(item, ensure_ascii=False) + "\n" for item in evidence
-        ).encode(),
+        "evidence.jsonl": b"".join(sample.as_line(item) for item in evidence),
         "impact.json": as_json(impact.model_dump(mode="json")).encode(),
     }
     manifest = {
@@ -325,7 +344,10 @@ def seal(folder: Path, cases: Path) -> Path:
             name: hashlib.sha256(data).hexdigest() for name, data in files.items()
         },
         "item_counts": {"evidence.jsonl": len(evidence)},
-        "known_gaps": known_gaps(everything, known, arrived != whole_lines, capture),
+        "known_gaps": [
+            *known_gaps(everything, known, arrived != whole_lines, capture),
+            *left_out(all_evidence, evidence),
+        ],
     }
     files["manifest.json"] = as_json(manifest).encode()
 
