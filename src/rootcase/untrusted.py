@@ -6,6 +6,7 @@ limits in rootcase.guardrails hold also for what slips through.
 """
 
 import re
+from collections.abc import Callable
 
 from pydantic import JsonValue
 
@@ -26,7 +27,7 @@ REMOVED = {
         "password": r"(?<=://)[^\s/@]{1,100}:[^\s/@]{1,100}(?=@)",
         "secret": r"(?i)(?P<keep>(?:password|passwd|pwd|secret|token|api[_-]?key"
         r"|authorization|cookie)[\"']?\s*[:=]\s*)"
-        r"(?:\"[^\"]*\"|'[^']*'|(?:(?:basic|bearer)\s+)?[^\s,;&\"']+)(?:\s*->\s*\S+)?",
+        r"(?!\[secret removed\])(?:\"[^\"]*\"|'[^']*'|(?:(?:basic|bearer)\s+)?[^\s,;&\"']+)(?:\s*->\s*\S+)?",
         "access token": r"(?i)\bbearer\s+[\w.~+/=-]{8,}|(?-i:\beyJ[\w-]+\.[\w-]+\.[\w-]*)",
         "access key": r"\b(?:(?:gsk|sk|gh[pousr]|github_pat|xox[abprs]|hf)[-_]"
         r"(?=[\w-]{0,40}\d)[\w-]{12,}|A(?:KIA|SIA)[A-Z0-9]{12,}|AIza[\w-]{20,})",
@@ -59,7 +60,7 @@ def card_number(text: str) -> bool:
     return (sum(digits[::2]) + sum(doubled)) % 10 == 0
 
 
-def without_secrets(text: str) -> str:
+def clean(text: str) -> str:
     for kind, pattern in REMOVED.items():
 
         def replace(found: re.Match[str], kind: str = kind) -> str:
@@ -71,20 +72,31 @@ def without_secrets(text: str) -> str:
     return text
 
 
-def safe(value: JsonValue) -> JsonValue:
-    """The same value without secrets and personal data, and with instructions marked."""
+def clean_and_mark(text: str) -> str:
+    text = clean(text)
+    marked = INSTRUCTION.search(" ".join(text.split()))
+    return f"{FLAG} {text}" if marked else text
+
+
+def without_secrets(
+    value: JsonValue, change: Callable[[str], str] = clean
+) -> JsonValue:
+    """The same value without secrets and personal data."""
     if isinstance(value, dict):
         return {
-            safe(name): "[value removed]" if PRIVATE.fullmatch(name) else safe(item)
+            change(name): "[value removed]"
+            if PRIVATE.fullmatch(name)
+            else without_secrets(item, change)
             for name, item in value.items()
         }
     if isinstance(value, list):
-        return [safe(item) for item in value]
+        return [without_secrets(item, change) for item in value]
     if isinstance(value, int) and not isinstance(value, bool):
-        text = without_secrets(str(value))
+        text = clean(str(value))
         return value if text == str(value) else text
-    if not isinstance(value, str):
-        return value
-    text = without_secrets(value)
-    marked = INSTRUCTION.search(" ".join(text.split()))
-    return f"{FLAG} {text}" if marked else text
+    return change(value) if isinstance(value, str) else value
+
+
+def safe(value: JsonValue) -> JsonValue:
+    """For recorded text: without secrets, and with instructions marked."""
+    return without_secrets(value, clean_and_mark)

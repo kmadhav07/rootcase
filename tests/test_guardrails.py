@@ -513,6 +513,32 @@ def test_a_request_that_could_pass_the_token_limit_is_not_sent():
     assert run.used["requests"] == run.used["tokens"] == 0
 
 
+def test_only_the_full_size_of_a_request_is_a_safe_bound():
+    """A tighter one was measured: the tokens of the last reply and the bytes added since.
+
+    In this run of M2 it fails. After a refused reply Groq counted 2,721 tokens more,
+    for 785 more bytes, and nobody knows why. So every request is counted in full.
+    """
+    file = "loop-1/case-20261226-131601-5d405f-tools.json"
+    saved = json.loads((ROOT / "docs" / "m2" / "quota" / file).read_text())
+    known, refused, later = saved["requests"][6:9]
+    before, after = (r["usage"]["prompt_tokens"] for r in (known, later))
+    output = saved["tool_outputs"][5]["output"]
+    added = [known["message"], {"role": "tool", "content": output}]
+    assert refused["usage"] is None
+    assert after - before > 3 * len(json.dumps(added))
+
+    run = start()
+    first = [{"role": "user", "content": "x" * 10_000}]
+    run.before_request(request(messages=first))
+    run.after_reply({}, before, known["usage"]["completion_tokens"])
+    used = run.used["tokens"]
+    longer = request(messages=first + added)
+    run.before_request(longer)
+
+    assert run.used["tokens"] - used == len(json.dumps(longer)) + 1000
+
+
 @pytest.mark.parametrize("reply", [None, (None, None), (400, None)])
 def test_an_unknown_use_stays_counted_as_the_highest(reply):
     """No reply, or one that does not say what it used."""

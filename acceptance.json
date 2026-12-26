@@ -74,8 +74,8 @@
         "The harmed orders come from plain code after the investigation, and the model never sees them (R7). The single call and the loop both have the test with two different futures"
       ],
       "verify": "uv run pytest tests/test_investigator.py tests/test_llm_quota.py",
-      "passes": false,
-      "evidence": ""
+      "passes": true,
+      "evidence": "27 December 2026: 'uv run pytest tests/test_investigator.py tests/test_llm_quota.py': 156 passed, 104 of them new. One loop for the single call and the Investigator; only src/rootcase/groq.py knows the provider and a network. Every step is saved after it happens, with what came back, tool, arguments, time, tokens and cost, and every request can be rebuilt from the record. The raw answer and the guarded one are separate fields. All 18 saved runs of M2 play back without a network: 3 answered, 11 refused, 4 failed. This tests the loop and is no score of the model: 10 of the 11 refused answers cite records that M2's older tools had shown and today's do not, 1 cites nothing, and the 4 failed runs had no answer in M2 either. R1: a name with a leftover mark is understood only if the part before it is exactly one of the seven tools. R2: a refused request is sent again only with a sentence that says what was wrong; only 'busy, wait' (429) and server errors send the same again. R3: each tool answer says how many calls and replies are left, and the last request allows only an answer. R4: thoughts are kept in the record and never read as an answer. Without a valid answer the result of the rules is shown under the word FALLBACK with the reason. R7: the harmed orders are added by plain code when nothing is sent any more; two cases with different futures give the model exactly the same input in the single call and in the loop. 70 of 70 mistakes planted in copies of the code were noticed. Not tested: the real Groq, no model was asked. Weak point: Groq does not say what a refused reply used, so the highest possible use is counted (10,270 to 16,885 of 60,000 tokens), and two of them late in a run can end it. Details: docs/m3/investigator.md."
     },
     {
       "id": "M3-06",
@@ -98,6 +98,7 @@
         "The single call and the Investigator run once on each case of version 2, on Groq's free plan, with the input as known at the cutoff. Instructions, tools and limits are committed before the first run",
         "The demo incident of M2-07, the double charge, is recorded once and sealed as a case with a neutral name, in a folder of its own. It runs with the same methods. It is in no score, total or tuning step, and a test makes sure of it",
         "Every run is saved, also stopped and wrong ones. None is repeated to get a better result. If the quota ends, the rest runs on another day, and what did not run is named",
+        "For every run the unchanged model reply and the guarded result are saved and scored separately. Refusals, fallbacks and failures are counted each on their own, and a fallback is never counted as an answer of the model. Secrets are removed before saving, and nothing else in a reply is changed",
         "Published for rules, single call and Investigator: verdicts, causes, false alarms on the 4 healthy cases, abstentions, citations that do not exist, causes that the records do not support, 'not confirmed' answers, tokens and time. Counts, no percentages, and no claim about which is better",
         "The row of the quota table is chosen again from the highest case"
       ],

@@ -2,8 +2,10 @@
 
 from rootcase.case import Case
 from rootcase.detector import detect
+from rootcase.guardrails import Answer, Reference
+from rootcase.investigator import Investigation
 from rootcase.replay import printable, render_end, render_item, render_window, utc
-from rootcase.rules import Citation, investigate
+from rootcase.rules import Cause, Citation, Diagnosis, investigate
 
 
 def render_citations(citations: list[Citation], indent: str) -> list[str]:
@@ -36,12 +38,74 @@ def render_detection(case: Case) -> str:
     return "\n".join(printable(line) for line in lines)
 
 
+BY_RULES = "Made by fixed rules. No AI was used."
+
+
 def render_report(case: Case) -> str:
-    diagnosis = investigate(case)
+    return render_diagnosis(case, investigate(case), [BY_RULES])
+
+
+def render_investigation(case: Case, found: Investigation) -> str:
+    """The answer of the model, or the one of the rules, and always which it is."""
+    if answer := found.checked.answer:
+        diagnosis = with_facts(case, answer)
+        made_by = [
+            f"Made by the AI model {found.model.name}, not by fixed rules.",
+            "  Checked: the model was shown every record that it cites.",
+            "  NOT checked: whether these records support it.",
+        ]
+    else:
+        diagnosis = found.fallback or investigate(case)
+        made_by = [
+            f"FALLBACK: the AI model {found.model.name} gave no answer that can be used.",
+            f"  Reason: {found.checked.problem}",
+            BY_RULES,
+        ]
+    if found.flagged:
+        flagged = ["Recorded text that looks like an instruction to the model:"]
+        made_by = [*flagged, *(f"  {line}" for line in found.flagged), *made_by]
+    return render_diagnosis(case, diagnosis, made_by)
+
+
+def with_facts(case: Case, answer: Answer) -> Diagnosis:
+    """In the form of the rules. A model cites a record and does not say what it shows."""
+    items = {item.id: item for item in case.evidence}
+
+    def cite(references: list[Reference]) -> list[Citation]:
+        found = [(r, items[r.evidence_id]) for r in references]
+        return [
+            Citation(
+                evidence_id=r.evidence_id,
+                kind=r.kind,
+                fact=f"{item.source} of {item.service}, {utc(item.event_time)}",
+            )
+            for r, item in found
+        ]
+
+    causes = [
+        Cause(
+            name=cause.name,
+            description=cause.description,
+            trigger=cause.trigger,
+            evidence_for=cite(cause.evidence_for),
+            evidence_against=cite(cause.evidence_against),
+        )
+        for cause in answer.causes
+    ]
+    return Diagnosis(
+        verdict=answer.verdict,
+        causes=causes,
+        evidence=cite(answer.evidence),
+        missing_checks=answer.missing_checks,
+        next_step=answer.next_step,
+    )
+
+
+def render_diagnosis(case: Case, diagnosis: Diagnosis, made_by: list[str]) -> str:
     lines = [
         f"Report for {case.manifest.case_id}, environment {case.manifest.environment}",
         render_window(case.manifest),
-        "Made by fixed rules. No AI was used.",
+        *made_by,
         "",
         f"Verdict: {diagnosis.verdict}",
     ]
