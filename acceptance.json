@@ -140,7 +140,7 @@
       "done_when": [
         "12 known (3 of each of the four faults), 4 healthy (with a traffic spike and a harmless release) and 4 with insufficient evidence, each made from a recipe that anyone can run again",
         "The time from fault to cutoff is random, between 60 and 150 seconds, and saved in the recipe. The same revision name does not mean the same fault in two cases",
-        "The labels are made as the user decided when approving this list. No case, file name, commit message or log tells the answer, and a test searches for it",
+        "The program that creates a fault also writes the label. The user investigates 4 cases, one per fault, and writes down the cause before seeing the label; a difference is recorded. No case, file name, commit message or log tells the answer, and a test searches for it",
         "The harmed list equals the ledger's answer in every case",
         "Rejected captures are logged with their reason and published, not quietly replaced"
       ],
