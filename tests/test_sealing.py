@@ -13,7 +13,8 @@ import pytest
 from shop_tools import ROOT
 
 from rootcase.case import NotMeasured
-from rootcase.replay import load_case, main
+from rootcase.cli import main
+from rootcase.replay import load_case
 from rootcase.seal import Rejected, seal
 from shop.telemetry import attributes
 

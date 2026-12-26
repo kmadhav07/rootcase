@@ -56,4 +56,6 @@ jobs:
       - name: The shop's libraries are really absent
         run: "! uv run --no-sync python -c 'import fastapi' && ! uv run --no-sync python -c 'import psycopg'"
       - name: Replay still works
-        run: uv run --no-sync rootcase replay cases/case-001
+        run: |
+          uv run --no-sync rootcase replay cases/case-001
+          uv run --no-sync rootcase report cases/case-001

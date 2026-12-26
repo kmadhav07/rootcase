@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from test_case_schema import MISSING, VALID_CASE, changed
 
-from rootcase.replay import main
+from rootcase.cli import main
 
 ROOT = Path(__file__).parents[1]
 CASE_IDS = ["case-001", "case-002", "case-003"]
@@ -175,7 +175,7 @@ def test_time_too_close_to_the_calendar_limit_is_refused(tmp_path, capsys):
 def test_output_does_not_depend_on_the_terminal_encoding(tmp_path):
     payload = {"message": "café ₹"}
     write_case(tmp_path, changed(VALID_CASE, ("evidence", 0, "payload"), payload))
-    code = "from rootcase.replay import main; sys.exit(main())"
+    code = "from rootcase.cli import main; sys.exit(main())"
 
     result = run_guarded(
         code, "replay", str(tmp_path), env={"PYTHONIOENCODING": "ascii"}
@@ -202,7 +202,7 @@ def test_missing_case_is_refused(tmp_path, capsys):
 
 @pytest.mark.parametrize("case_id", CASE_IDS)
 def test_real_case_replays_offline_without_key_or_labels(case_id):
-    code = "from rootcase.replay import main; sys.exit(main())"
+    code = "from rootcase.cli import main; sys.exit(main())"
 
     first = run_guarded(code, "replay", f"cases/{case_id}")
     second = run_guarded(code, "replay", f"cases/{case_id}")

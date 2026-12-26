@@ -1,10 +1,8 @@
 """Replay a sealed case: show what was captured, without judging it."""
 
-import argparse
 import hashlib
 import json
 import math
-import sys
 from collections import Counter
 from collections.abc import Callable, Iterable
 from datetime import UTC, datetime
@@ -137,41 +135,34 @@ def printable(line: str) -> str:
     return "".join(c if c.isprintable() else ascii(c)[1:-1] for c in line)
 
 
+def render_window(manifest: Manifest) -> str:
+    seconds = (manifest.cutoff - manifest.start).total_seconds()
+    return f"Window: {utc(manifest.start)} to {utc(manifest.cutoff)} ({seconds:g} s)"
+
+
+def render_item(item: Evidence, cutoff: datetime) -> str:
+    late = "[after cutoff] " if item.event_time > cutoff else ""
+    return (
+        f"  {item.id:<8} {utc(item.event_time)}  {item.source:<10}  "
+        f"{item.service:<8}  {item.revision or 'unknown':<8} "
+        f"{late}{json.dumps(item.payload, ensure_ascii=False)}"
+    )
+
+
+def render_end(case: Case) -> list[str]:
+    """Every output ends with who was affected and what the case does not know."""
+    gaps = [f"  - {gap}" for gap in case.manifest.known_gaps] or ["  none recorded"]
+    return ["", *render_impact(case.impact), "", "Known gaps", *gaps]
+
+
 def render(case: Case) -> str:
     manifest = case.manifest
-    seconds = (manifest.cutoff - manifest.start).total_seconds()
     lines = [
         f"Case {manifest.case_id}, environment {manifest.environment}",
-        f"Window: {utc(manifest.start)} to {utc(manifest.cutoff)} ({seconds:g} s)",
+        render_window(manifest),
         "",
         f"Evidence: {len(case.evidence)} items, in the order they were captured",
+        *(render_item(item, manifest.cutoff) for item in case.evidence),
+        *render_end(case),
     ]
-    for item in case.evidence:
-        late = "[after cutoff] " if item.event_time > manifest.cutoff else ""
-        lines.append(
-            f"  {item.id:<8} {utc(item.event_time)}  {item.source:<10}  "
-            f"{item.service:<8}  {item.revision or 'unknown':<8} "
-            f"{late}{json.dumps(item.payload, ensure_ascii=False)}"
-        )
-
-    lines += ["", *render_impact(case.impact)]
-    lines += ["", "Known gaps"]
-    lines += [f"  - {gap}" for gap in manifest.known_gaps] or ["  none recorded"]
     return "\n".join(printable(line) for line in lines)
-
-
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="rootcase")
-    commands = parser.add_subparsers(dest="command", required=True)
-    replay = commands.add_parser("replay", help="show a sealed case, offline")
-    replay.add_argument("folder", type=Path, help="for example cases/case-001")
-    arguments = parser.parse_args(argv)
-
-    try:
-        text = render(load_case(arguments.folder))
-    except (OSError, ValueError, OverflowError) as error:
-        print(f"error: {printable(str(error))}", file=sys.stderr)
-        return 1
-    # Always UTF-8, so the output is the same whatever the terminal is set to.
-    sys.stdout.buffer.write(f"{text}\n".encode())
-    return 0

@@ -2,7 +2,7 @@
 
 RootCase will turn an alert into a cited diagnosis and an honest count of affected customers.
 
-**It is still being built.** Today it can replay a recorded incident. It does not diagnose anything yet. [docs/PLAN.md](docs/PLAN.md) is the full plan, and [acceptance.json](acceptance.json) shows what is done in the current milestone.
+**It is still being built.** Today it can replay a recorded incident and report on it with fixed rules, which know one kind of fault. No AI is used yet. [docs/PLAN.md](docs/PLAN.md) is the full plan, and [acceptance.json](acceptance.json) shows what is done in the current milestone.
 
 ## Replay an incident
 
@@ -14,7 +14,13 @@ cd rootcase
 uv run --no-default-groups rootcase replay cases/case-001
 ```
 
-It prints the time window, the evidence in the order it was captured, the affected orders and the known gaps. Try to find the cause yourself before you open `labels/`: the answers are there.
+It prints the time window, the evidence in the order it was captured, the affected orders and the known gaps. Try to find the cause yourself before you go on: the report and `labels/` give answers.
+
+```
+uv run --no-default-groups rootcase report cases/case-001
+```
+
+The report gives a verdict, the evidence for and against it, what is still unknown, and the records it rests on. If the evidence is not enough, it says so. `cases/case-003` is an example.
 
 A case that was changed after sealing is refused: a changed byte, a missing or extra file, a wrong item count. This catches damage, not fraud. Someone who also rewrites `manifest.json` is not caught, and neither is a changed word in the manifest's own text.
 
@@ -44,14 +50,14 @@ uv run python -m shop.capture --revision pay-r3 --at 60
 
 Each command starts a shop of its own, sends 10 checkouts a second for 150 seconds and removes the shop again, also after Ctrl-C. The second one switches Payments to another revision after 60 seconds. The result is a folder in `captures/`.
 
-Seal it as a case, and then replay it:
+Seal it as a case, and then ask for a report:
 
 ```sh
 uv run python -m rootcase.seal captures/capture-...
-uv run rootcase replay cases/case-...
+uv run rootcase report cases/case-...
 ```
 
-A capture that lost a record is rejected, with the reason in `captures/rejected.jsonl`. The orders are not counted yet, so the case says "Impact: not measured".
+A capture that lost a record is rejected, with the reason in `captures/rejected.jsonl`. The orders are not counted yet, so the report says "Impact: not measured".
 
 ## Run the checks
 

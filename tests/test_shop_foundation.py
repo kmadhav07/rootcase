@@ -415,7 +415,7 @@ def test_replay_works_without_the_shop_dependencies():
 import sys
 for name in ("fastapi", "uvicorn", "starlette", "psycopg", "psycopg_pool", "shop"):
     sys.modules[name] = None  # Python then refuses to import it.
-from rootcase.replay import main
+from rootcase.cli import main
 sys.exit(main())
 """
     done = subprocess.run(

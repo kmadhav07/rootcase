@@ -167,8 +167,8 @@
         "Captured text cannot control the terminal or fake a line, and a damaged case prints no report"
       ],
       "verify": "uv run pytest tests/test_report.py && uv run rootcase report cases/case-001",
-      "passes": false,
-      "evidence": null
+      "passes": true,
+      "evidence": "26 December 2026: 'uv run pytest tests/test_report.py' gives '13 passed', the full suite has 485 passing tests, and 'uv run rootcase report cases/case-001' prints 'Verdict: diagnosed' and 'Cause: provider_timeout', with 'Made by fixed rules. No AI was used.' Every cited record is printed in full under the report, so each fact can be checked. A sealed capture shows 'Impact: not measured'. The offline test runs each practice case twice with the network and the labels blocked and an empty environment, and compares the output. Hostile text in the revision names, which the facts repeat, is escaped. A damaged case and a payload that makes no sense print one error line and no report. Three deliberate faults in throwaway copies were each caught. CI also runs the report without the shop's libraries. The command moved from rootcase/replay.py to rootcase/cli.py."
     },
     {
       "id": "M1-12",
