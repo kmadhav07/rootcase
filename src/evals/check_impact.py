@@ -66,6 +66,25 @@ class Customer:
         self.errors = [press["ended"] for press in presses if is_error(press)]
         self.answers = [press for press in presses if not is_error(press)]
         self.charges = [seconds(charge["at"]) for charge in charges]
+        self.charged = {(row["amount_minor"], row["currency"]) for row in charges}
+
+    @property
+    def contradictions(self) -> list[str]:
+        """What k6 and the ledger do not agree on, whatever the list says."""
+        found = []
+        if self.charged - {(self.order["amount_minor"], self.order["currency"])}:
+            found.append("the ledger charged another amount or currency")
+        if self.charges and any(press["status"] == DECLINED for press in self.answers):
+            found.append("k6 saw it declined, but the ledger has a charge")
+        return found
+
+    @property
+    def is_confirmed(self) -> bool:
+        """Orders said so. The answer may still have been on its way at the cutoff."""
+        return any(
+            press["status"] == PAID and press["began"] <= self.cutoff
+            for press in self.answers
+        )
 
     def before(self, times: list[float]) -> int:
         return sum(time <= self.cutoff for time in times)
@@ -94,6 +113,13 @@ class Customer:
             return f"k6 saw {errors} errors"
         if (charges := self.before(self.charges)) > 1:
             return f"the ledger has {charges} charges"
+        confirmed = [p for p in self.answers if p["status"] == PAID]
+        if (
+            self.is_past_deadline
+            and not charges
+            and self.before([press["ended"] for press in confirmed])
+        ):
+            return "k6 saw a confirmation, but the ledger has no charge"
         in_time = [press for press in self.answers if press["ended"] <= self.deadline]
         if self.is_past_deadline and not in_time:
             return "k6 saw no answer in time"
@@ -105,13 +131,15 @@ class Customer:
             self.order["amount_minor"],
             self.order["currency"],
         ):
-            return "another amount or currency than the ledger and k6"
+            return "another amount or currency than the order and k6"
         if not CHARGES[listed.state](charges):
             return f"{listed.state}, but the ledger has {charges} charges"
         if listed.state in ("stuck", "charged_but_unconfirmed", "in_progress") and (
             self.is_past_deadline == (listed.state == "in_progress")
         ):
             return f"{listed.state}, but k6 says otherwise about the deadline"
+        if listed.state == "completed" and not self.is_confirmed:
+            return "completed, but k6 saw no confirmation"
         for press in self.answers:
             if press["ended"] > self.cutoff:
                 continue
@@ -139,6 +167,10 @@ def compare(capture: Path, impact: ImpactV2) -> Result:
     listed = {order.order_id: order for order in impact.harmed}
 
     result, orders, close = Result(), rows(capture / "orders.jsonl"), []
+    result.differences += [
+        f"{order_id}: the ledger has a charge, but there is no such order"
+        for order_id in charges.keys() - first_saved.keys()
+    ]
     for order in orders:
         order_id, amount = order["order_id"], order["amount_minor"]
         if abs(first_saved[order_id] - cutoff) < MARGIN:
@@ -153,6 +185,7 @@ def compare(capture: Path, impact: ImpactV2) -> Result:
             result.differences.append(f"{order_id}: k6 has no customer for this order")
             continue
         customer = Customer(order, own, charges[order_id], cutoff)
+        result.differences += [f"{order_id}: {c}" for c in customer.contradictions]
         in_list = listed.pop(order_id, None)
         if customer.is_too_close:
             result.too_close.append(order_id)

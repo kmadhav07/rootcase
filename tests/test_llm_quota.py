@@ -181,6 +181,29 @@ def test_what_is_not_clearly_one_of_the_tools_is_only_asked_again(bad):
     assert sent[0]["messages"] == sent[1]["messages"]
 
 
+SAVED = ROOT / "docs" / "m2" / "quota"
+
+
+@pytest.mark.parametrize(
+    ("file", "number", "tool"),
+    [  # The names that Groq really refused: R1 in docs/m2/regressions-for-m3.md.
+        ("loop-1/case-20261226-131831-181688-tools.json", 6, "metrics"),
+        ("loop-1/case-20261226-131831-181688-tools.json", 9, "metrics"),
+        ("loop-1/case-20261226-131601-5d405f-tools.json", 8, "impact"),
+        ("runs/case-20261226-132107-4b9db0-tools.json", 7, "metrics"),
+        # R4: thoughts are never taken for a tool call.
+        ("runs/case-20261226-131329-786ab8-tools.json", 8, None),
+    ],
+)
+def test_real_malformed_calls_that_were_saved(file, number, tool):
+    request = json.loads((SAVED / file).read_text())["requests"][number - 1]
+
+    assert request["status"] == 400
+    message = run.understand(request, number)
+    found = message and message["tool_calls"][0]["function"]["name"]
+    assert found == tool
+
+
 def test_the_model_is_told_how_many_calls_are_left():
     _, sent = ask("tools", reply(tool_call("impact")))
 
