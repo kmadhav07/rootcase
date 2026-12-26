@@ -145,8 +145,8 @@
         "Rejected captures are logged with their reason and published, not quietly replaced"
       ],
       "verify": "uv run pytest tests/test_development_cases.py",
-      "passes": false,
-      "evidence": null
+      "passes": true,
+      "evidence": "26 December 2026: 'uv run pytest tests/test_development_cases.py' passed (71 tests); the last full run, with the same code, passed all 808. There are 12 known faults (3 of each), 4 healthy cases (one early release, one release at the time where others break, one spike, and a spike with a release) and 4 with insufficient evidence, made from 20 recipes that are saved and come from a fixed seed. The time from the fault to the cutoff was drawn between 60 and 150 seconds and is 61 to 148. Every case has its own revision names and settings; no name brings the same fault twice, and each kind of setting that brings a fault also changes harmlessly elsewhere. In all 20 cases the harmed list equals the one made from the ledger and k6, 4,152 orders in all. 21 captures were made; one was rejected because a customer waited 1.07 seconds before the fault, and it is published in attempts.jsonl. The limit was not changed; the recipe was made again. The program wrote the labels. The user investigated 4 cases, one for each fault, and wrote verdict, cause and trigger down before the label was opened: all four are the same as the label. ChatGPT helped with all four answers, and Claude gave two hints for the first one; investigated.md says so, so this is not independent human judgement. A test searches every case for words that tell the answer; no commit message connects a case with a cause. Four deliberate faults were caught, one only after its test was made stricter. Found and fixed on the way: a shortened case did not say that its sample is mixed on purpose, and an interrupted capture left Docker's helper process running. Limits: the slow statement, the mail server and the fraud review are simulated waits, and 'insufficient evidence' means by definition that no recorded change explains the harm."
     },
     {
       "id": "M2-11",
