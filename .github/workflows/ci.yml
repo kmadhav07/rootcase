@@ -15,12 +15,13 @@ jobs:
         # The slow files run beside each other. The last group is everything else, so a
         # new test file is always included.
         tests:
-          - tests/test_provider_timeout.py
+          - tests/test_provider_timeout.py tests/test_demo_incident.py
           - tests/test_lost_responses.py tests/test_faults.py
           - tests/test_capture.py
           - tests/test_retries.py tests/test_impact.py
           - >-
             --ignore=tests/test_provider_timeout.py
+            --ignore=tests/test_demo_incident.py
             --ignore=tests/test_lost_responses.py
             --ignore=tests/test_faults.py
             --ignore=tests/test_capture.py

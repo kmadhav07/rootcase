@@ -102,8 +102,8 @@
         "A capture of the whole incident is sealed as a version 2 case"
       ],
       "verify": "uv run pytest tests/test_demo_incident.py",
-      "passes": false,
-      "evidence": null
+      "passes": true,
+      "evidence": "26 December 2026: 'uv run pytest tests/test_demo_incident.py' passed (9 tests), as part of the full run, in which all 689 tests passed. evals/bugs/fresh_payment_id holds the patch, which adds three lines of code to Orders and one revision, and a hidden test. The normal shop does not contain it. 'uv run python -m evals.incident fresh_payment_id' applies it to a copy and lets that copy replace Orders in a running shop: both share one listening socket, the new one starts and the old one finishes its requests, so none was lost. The deployment is in the evidence with a new build number and harmless text changes; no word in it hints at payments or retries. In the 40 seconds of the test more than 20 orders were really charged twice, all of customers who pressed again. The counter lists exactly the orders with two or more charges at the cutoff as 'needs reconciliation', and the independent check finds 0 differences. The hidden test fails on the copy and passes on the normal shop. The incident is sealed as a version 2 case. Two deliberate faults were each caught. An earlier full run had three failures in timing tests, because too many ran at the same time; no test was changed for it. Limits: the hidden test is public, because this bug is only for development; both versions of Orders answer for a moment during the restart, as in a real rolling release."
     },
     {
       "id": "M2-08",

@@ -18,6 +18,7 @@ from shop_tools import ROOT
 from rootcase.snapshot import orders_at
 from rootcase.telemetry import find_gaps, read_records
 from shop import capture
+from shop.capture import Step
 
 SECONDS, RATE = 12, 10
 COMMAND = [sys.executable, "-m", "shop.capture"]
@@ -374,11 +375,11 @@ def test_checkouts_that_k6_cannot_send_are_counted(tmp_path):
 
 
 def test_a_revision_of_either_service_can_be_captured():
-    harmless = [(20, "orders", "ord-r2"), (40, "payments", "pay-r2")]
+    harmless = [Step(20, "orders", "ord-r2"), Step(40, "payments", "pay-r2")]
 
     assert capture.plan(None, 60) == harmless
-    assert capture.plan("pay-r3", 60) == [*harmless, (60, "payments", "pay-r3")]
-    assert capture.plan("ord-r4", 60) == [*harmless, (60, "orders", "ord-r4")]
+    assert capture.plan("pay-r3", 60) == [*harmless, Step(60, "payments", "pay-r3")]
+    assert capture.plan("ord-r4", 60) == [*harmless, Step(60, "orders", "ord-r4")]
 
 
 def test_an_unknown_revision_is_refused_before_anything_starts(tmp_path):

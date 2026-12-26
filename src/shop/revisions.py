@@ -1,8 +1,11 @@
-"""The revisions of each service, and a simulated way to switch between them.
+"""The revisions of each service, and two ways to deploy one.
 
 A revision is a set of settings, so the diff of a deployment is computed, never written
-by hand. Most changes are harmless.
+by hand. Most changes are harmless. New settings are switched while the service runs. New
+code needs a restart: whoever starts the service then says which revision it replaces.
 """
+
+import os
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
@@ -12,6 +15,7 @@ from shop.telemetry import Telemetry
 REVISIONS = {
     "orders": {
         "ord-r1": {
+            "code.build": "orders-118",
             "receipt.title": "Thank you",
             "receipt.footer": "help-centre",
             "receipt.send": "after_answer",
@@ -20,6 +24,7 @@ REVISIONS = {
             "docs.runbook": "orders-1",
         },
         "ord-r2": {
+            "code.build": "orders-118",
             "receipt.title": "Thanks for your order",
             "receipt.footer": "help-centre-and-returns",
             "receipt.send": "after_answer",
@@ -28,6 +33,7 @@ REVISIONS = {
             "docs.runbook": "orders-1",
         },
         "ord-r3": {
+            "code.build": "orders-118",
             "receipt.title": "Your order is on its way",
             "receipt.footer": "help-centre-and-returns",
             "receipt.send": "with_confirmation",
@@ -36,6 +42,7 @@ REVISIONS = {
             "docs.runbook": "orders-3",
         },
         "ord-r4": {
+            "code.build": "orders-118",
             "receipt.title": "Thanks for your order",
             "receipt.footer": "help-centre-and-chat",
             "receipt.send": "after_answer",
@@ -44,6 +51,7 @@ REVISIONS = {
             "docs.runbook": "orders-4",
         },
         "ord-r5": {
+            "code.build": "orders-118",
             "receipt.title": "Thanks for shopping with us",
             "receipt.footer": "help-centre-and-returns",
             "receipt.send": "after_answer",
@@ -54,16 +62,19 @@ REVISIONS = {
     },
     "payments": {
         "pay-r1": {
+            "code.build": "payments-73",
             "fraud.review": "after_answer",
             "statement.text": "SHOP",
             "docs.runbook": "payments-1",
         },
         "pay-r2": {
+            "code.build": "payments-73",
             "fraud.review": "after_answer",
             "statement.text": "SHOP ONLINE",
             "docs.runbook": "payments-2",
         },
         "pay-r3": {
+            "code.build": "payments-73",
             "fraud.review": "before_charge",
             "statement.text": "SHOP ONLINE STORE",
             "docs.runbook": "payments-3",
@@ -94,15 +105,23 @@ def allow_switching(app: FastAPI, telemetry: Telemetry) -> None:
     """Add POST /revision. It stands in for a real deployment, without a restart."""
     revisions = REVISIONS[telemetry.service]
 
+    def deploy(revision: str, previous: str) -> None:
+        telemetry.log(
+            "deployment finished",
+            revision=revision,
+            previous=previous,
+            diff=diff(revisions[previous], revisions[revision]),
+        )
+
+    if replaced := os.environ.get("SHOP_REPLACES"):
+        revision = os.environ["SHOP_REVISION"]
+        telemetry.switch(revision)
+        deploy(revision, replaced)
+
     @app.post("/revision")
     def switch(wanted: Switch) -> dict[str, str]:
         if wanted.revision not in revisions:
             raise HTTPException(404, "unknown revision")
         previous = telemetry.switch(wanted.revision)
-        telemetry.log(
-            "deployment finished",
-            revision=wanted.revision,
-            previous=previous,
-            diff=diff(revisions[previous], revisions[wanted.revision]),
-        )
+        deploy(wanted.revision, previous)
         return {"previous": previous, "revision": wanted.revision}
