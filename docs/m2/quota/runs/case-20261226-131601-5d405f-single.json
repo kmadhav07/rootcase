@@ -1,0 +1,96 @@
+{
+ "case_id": "case-20261226-131601-5d405f",
+ "method": "single",
+ "date": "2026-12-26",
+ "settings": {
+  "model": "openai/gpt-oss-120b",
+  "temperature": 0,
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 3000
+ },
+ "instructions_sha256": "2f95ec3a06f2c265358aa3a02561c7e67759660cc18d5155362a3238aa962660",
+ "first_message_chars": 8439,
+ "totals": {
+  "requests": 2,
+  "rate_limited": 1,
+  "input": 3824,
+  "cached": 0,
+  "output": 315,
+  "uncached": 4139,
+  "api_seconds": 0.83,
+  "waited_seconds": 9.0
+ },
+ "answer": {
+  "verdict": "healthy",
+  "causes": [],
+  "evidence": [],
+  "missing_checks": [],
+  "next_step": "No technical fault detected; deployments appear stable. Continue normal operation and monitoring."
+ },
+ "problem": null,
+ "unknown_evidence_ids": [],
+ "raw_answer": "{\n  \"verdict\": \"healthy\",\n  \"causes\": [],\n  \"evidence\": [],\n  \"missing_checks\": [],\n  \"next_step\": \"No technical fault detected; deployments appear stable. Continue normal operation and monitoring.\"\n}",
+ "tool_outputs": [],
+ "requests": [
+  {
+   "sent_at": "2026-12-26T15:50:01.414+00:00",
+   "waited_s": 0.0,
+   "latency_s": 0.103,
+   "status": 429,
+   "model": null,
+   "service_tier": null,
+   "finish_reason": null,
+   "message": null,
+   "usage": null,
+   "limits": {
+    "retry-after": "9",
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "99",
+    "x-ratelimit-remaining-tokens": "3147",
+    "x-ratelimit-reset-requests": "14m24s",
+    "x-ratelimit-reset-tokens": "36.397s"
+   },
+   "error": {
+    "message": "Rate limit reached for model `openai/gpt-oss-120b` in organization `[account]` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 4853, Requested 4248. Please try again in 8.2575s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing",
+    "type": "tokens",
+    "code": "rate_limit_exceeded"
+   }
+  },
+  {
+   "sent_at": "2026-12-26T15:50:10.522+00:00",
+   "waited_s": 9.0,
+   "latency_s": 0.723,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "stop",
+   "message": {
+    "role": "assistant",
+    "content": "{\n  \"verdict\": \"healthy\",\n  \"causes\": [],\n  \"evidence\": [],\n  \"missing_checks\": [],\n  \"next_step\": \"No technical fault detected; deployments appear stable. Continue normal operation and monitoring.\"\n}",
+    "reasoning": "We need to decide verdict. Evidence shows metrics: checkout_requests counts and status_201 vs status_402. No errors. No technical fault? Look at changes: deployments show changes in checkout.rules and receipt.send etc. Any impact? No errors recorded. No evidence of failures. So likely healthy. No technical fault. So verdict healthy, no causes. missing_checks maybe none? But we need to list missing checks? The prompt expects fields: verdict, causes (list), evidence (list), missing_checks, next_step.\n\nIf healthy, we can have empty causes and evidence? Probably include evidence IDs that show health? Could include some evidence IDs as sample. But spec: \"Give at most three causes, most likely first, and none unless the verdict is diagnosed.\" So for healthy, causes empty. evidence list maybe empty or include some IDs? Probably include some evidence IDs that support healthy? Not required. Could include empty list.\n\nmissing_checks: maybe list checks not covered? Could be empty.\n\nnext_step: maybe \"continue monitoring\". Provide JSON.\n\nLet's craft:\n\n{\n \"verdict\":\"healthy\",\n \"causes\":[],\n \"evidence\":[],\n \"missing_checks\":[],\n \"next_step\":\"No technical fault detected; deployments appear stable. Continue normal operation and monitoring.\"\n}\n\n"
+   },
+   "usage": {
+    "queue_time": 0.051084131,
+    "prompt_tokens": 3824,
+    "prompt_time": 0.089687447,
+    "completion_tokens": 315,
+    "completion_time": 0.508689381,
+    "total_tokens": 4139,
+    "total_time": 0.598376828,
+    "completion_tokens_details": {
+     "reasoning_tokens": 257
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "98",
+    "x-ratelimit-remaining-tokens": "112",
+    "x-ratelimit-reset-requests": "28m48s",
+    "x-ratelimit-reset-tokens": "59.16s"
+   },
+   "error": null
+  }
+ ]
+}

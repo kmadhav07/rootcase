@@ -1,0 +1,400 @@
+{
+ "case_id": "case-20261226-131329-786ab8",
+ "method": "tools",
+ "loop": 2,
+ "date": "2026-12-26",
+ "settings": {
+  "model": "openai/gpt-oss-120b",
+  "temperature": 0,
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 3000
+ },
+ "instructions_sha256": "2f95ec3a06f2c265358aa3a02561c7e67759660cc18d5155362a3238aa962660",
+ "first_message_chars": 791,
+ "totals": {
+  "requests": 8,
+  "rate_limited": 1,
+  "input": 15167,
+  "cached": 7424,
+  "output": 419,
+  "uncached": 8162,
+  "api_seconds": 2.5,
+  "waited_seconds": 167.74
+ },
+ "answer": null,
+ "problem": "request failed with status 400",
+ "unknown_evidence_ids": [],
+ "raw_answer": "",
+ "tool_outputs": [
+  {
+   "name": "metrics",
+   "arguments": "{\"service\":\"orders\"}",
+   "garbled": false,
+   "output": "orders \"checkout_requests\" revision ord-r30\n  id time window_s started per_second finished errors status_201 status_402 p50_ms p95_ms\n  ev-11116 13:14:04.207 30.0 299 9.97 299 0 287 12 24 36\norders \"checkout_requests\" revision ord-r33\n  id time window_s started per_second finished errors status_201 status_402 p50_ms p95_ms\n  ev-11118 13:14:34.207 30.0 300 10.0 300 0 288 12 25 38\norders \"checkout_requests\" revision ord-r36\n  id time window_s started per_second finished errors status_201 status_402 status_504 p50_ms p95_ms\n  ev-11120 13:15:04.207 30.0 363 12.1 343 79 254 10 79 1112 2018\n  ev-11122 13:15:34.207 30.0 430 14.33 430 133 284 13 133 1583 2019\n  ev-11124 13:15:53.207 19.0 300 15.79 300 108 185 7 108 1514 2020"
+  },
+  {
+   "name": "metrics",
+   "arguments": "{\"service\":\"payments\"}",
+   "garbled": false,
+   "output": "payments \"charge_requests\" revision pay-r15\n  id time window_s started per_second finished errors status_200 p50_ms p95_ms\n  ev-11117 13:14:04.207 30.0 299 9.97 299 0 299 11 18\n  ev-11119 13:14:34.207 30.0 300 10.0 300 0 300 11 21\npayments \"charge_requests\" revision pay-r17\n  id time window_s started per_second finished errors status_200 p50_ms p95_ms\n  ev-11121 13:15:04.207 30.0 300 10.0 280 0 280 1373 2828\n  ev-11123 13:15:34.207 30.0 300 10.0 298 0 298 1895 2894\n  ev-11125 13:15:53.207 19.0 190 10.0 194 0 194 2096 2929"
+  },
+  {
+   "name": "traces",
+   "arguments": "{\"service\":\"orders\"}",
+   "garbled": false,
+   "output": "22 traces (14 of 22 left out); spans are service name start_ms+ms status\n  ev-00008 13:13:34.319 ord-r27\n    \"orders\" \"POST /checkout\" 0+23 201 {\"revision\":\"ord-r27\"}\n    \"orders\" \"db: save order and operation\" 1+6 null {\"revision\":\"ord-r27\",\"waited_ms\":1}\n    \"orders\" \"call payments\" 8+13 \"200\" {\"revision\":\"ord-r27\",\"operation\":\"1561642c-5879-47bb-a4f1-c9710a801e94\"}\n    \"payments\" \"POST /charges\" 9+11 200 {\"revision\":\"pay-r15\"}\n    \"orders\" \"db: save outcome\" 21+2 null {\"revision\":\"ord-r27\",\"waited_ms\":0}\n  ev-02029 13:14:08.007 ord-r30\n    \"orders\" \"POST /checkout\" 0+16 402 {\"revision\":\"ord-r30\"}\n    \"orders\" \"db: save order and operation\" 1+4 null {\"revision\":\"ord-r30\",\"waited_ms\":2}\n    \"orders\" \"call payments\" 5+9 \"200\" {\"revision\":\"ord-r30\",\"operation\":\"341f35e0-bfbc-4839-8003-9e8ea503d4b9\"}\n    \"payments\" \"POST /charges\" 6+7 200 {\"revision\":\"pay-r15\"}\n    \"orders\" \"db: save outcome\" 14+2 null {\"revision\":\"ord-r30\",\"waited_ms\":1}\n  ev-04207 13:14:44.208 ord-r33\n    \"orders\" \"POST /checkout\" 0+25 201 {\"revision\":\"ord-r33\"}\n    \"orders\" \"db: save order and operation\" 2+6 null {\"revision\":\"ord-r33\",\"waited_ms\":2}\n    \"orders\" \"call payments\" 8+14 \"200\" {\"revision\":\"ord-r33\",\"operation\":\"8a8fd981-338d-41a0-8c68-f4aaa33bef46\"}\n    \"payments\" \"POST /charges\" 10+11 200 {\"revision\":\"pay-r15\"}\n    \"orders\" \"db: save outcome\" 22+2 null {\"revision\":\"ord-r33\",\"waited_ms\":1}\n  ev-04283 13:14:45.505 ord-r33\n    \"orders\" \"POST /checkout\" 0+1721 402 {\"revision\":\"ord-r33\"}\n    \"orders\" \"db: save order and operation\" 1+2 null {\"revision\":\"ord-r33\",\"waited_ms\":1}\n    \"orders\" \"call payments\" 3+1715 \"200\" {\"revision\":\"ord-r33\",\"operation\":\"73f011f5-53b4-44ba-b695-ec24881eb994\"}\n    \"payments\" \"POST /charges\" 4+1713 200 {\"revision\":\"pay-r17\"}\n    \"payments\" \"wait: fraud review\" 6+1705 null {\"revision\":\"pay-r17\"}\n    \"orders\" \"db: save outcome\" 1718+2 null {\"revision\":\"ord-r33\",\"waited_ms\":1}\n  ev-06901 13:15:13.005 ord-r36\n    \"orders\" \"POST /checkout\" 0+1332 402 {\"revision\":\"ord-r36\"}\n    \"orders\" \"db: save order and operation\" 2+4 null {\"revision\":\"ord-r36\",\"waited_ms\":1}\n    \"orders\" \"call payments\" 6+1323 \"200\" {\"revision\":\"ord-r36\",\"operation\":\"5c7e1ec2-53dc-4b17-bd6d-b86c5d5e27a6\"}\n    \"payments\" \"POST /charges\" 7+1320 200 {\"revision\":\"pay-r17\"}\n    \"payments\" \"wait: fraud review\" 12+1310 null {\"revision\":\"pay-r17\"}\n    \"orders\" \"db: save outcome\" 1328+2 null {\"revision\":\"ord-r36\",\"waited_ms\":1}\n  ev-08270 13:15:26.972 ord-r36\n    \"orders\" \"POST /checkout\" 0+12 201 {\"revision\":\"ord-r36\"}\n    \"orders\" \"db: save order and operation\" 1+3 null {\"revision\":\"ord-r36\",\"waited_ms\":1}\n    \"orders\" \"look up payment\" 4+5 \"200\" {\"revision\":\"ord-r36\",\"operation\":\"2700aa6c-32bb-43bc-a6c8-d59d1577590c\"}\n    \"payments\" \"GET /charges/{operation_id}\" 5+3 200 {\"revision\":\"pay-r17\"}\n    \"orders\" \"db: save outcome\" 9+2 null {\"revision\":\"ord-r36\",\"waited_ms\":1}\n  ev-10905 13:15:50.906 ord-r36\n    \"orders\" \"db: save order and operation\" 0+4 null {\"revision\":\"ord-r36\",\"waited_ms\":1}\n    \"payments\" \"POST /charges\" 6+2101 200 {\"revision\":\"pay-r17\"}\n    \"payments\" \"wait: fraud review\" 9+2092 null {\"revision\":\"pay-r17\"}\n    \"payments\" \"GET /charges/{operation_id}\" 2007+4 200 {\"revision\":\"pay-r17\"}\n  ev-11069 13:15:52.503 ord-r36\n    \"orders\" \"db: save order and operation\" 0+2 null {\"revision\":\"ord-r36\",\"waited_ms\":1}"
+  },
+  {
+   "name": "logs",
+   "arguments": "{\"service\":\"orders\"}",
+   "garbled": false,
+   "output": "23x orders \"INFO\" \"request started\" (18 of 23 left out)\n  ev-00009 13:13:34.319 ord-r27 {\"method\":\"POST\",\"path\":\"/checkout\"}\n  ev-04211 13:14:44.208 ord-r33 {\"method\":\"POST\",\"path\":\"/checkout\"}\n  ev-05579 13:15:00.108 ord-r36 {\"method\":\"POST\",\"path\":\"/checkout\"}\n  ev-10836 13:15:50.504 ord-r36 {\"method\":\"POST\",\"path\":\"/checkout\"}\n  ev-11111 13:15:53.103 ord-r36 {\"method\":\"POST\",\"path\":\"/checkout\"}\n23x orders \"INFO\" \"checkout received\" (18 of 23 left out)\n  ev-00010 13:13:34.321 ord-r27 {\"checkout\":\"b8647a9b763d8f45\"}\n  ev-04212 13:14:44.209 ord-r33 {\"checkout\":\"ce2f68c155eee33c\"}\n  ev-05580 13:15:00.110 ord-r36 {\"checkout\":\"1cee013d6a3e0898\"}\n  ev-10837 13:15:50.506 ord-r36 {\"checkout\":\"cd44cef2642cf8f9\"}\n  ev-11112 13:15:53.103 ord-r36 {\"checkout\":\"f61adf7d1a95f3e1\"}\n21x orders \"INFO\" \"order saved\" (16 of 21 left out)\n  ev-00011 13:13:34.327 ord-r27 {\"order\":\"490c43fe-d1e5-4882-8238-7a122dd3a3c1\"}\n  ev-04135 13:14:43.010 ord-r33 {\"order\":\"b1b74923-bcbc-4fec-a5fe-da6ff512e3ae\"}\n  ev-05581 13:15:00.113 ord-r36 {\"order\":\"7f665556-eb04-4bfc-846d-893aaf88ec5c\"}\n  ev-10880 13:15:50.805 ord-r36 {\"order\":\"aaf9ab83-b07e-4b63-988e-ce4cf66813d3\"}\n  ev-11113 13:15:53.105 ord-r36 {\"order\":\"baa2fa76-3ece-424c-9e0f-e04a7ad8c67b\"}\n4x orders \"ERROR\" \"call payments: no response within 2000 ms\"\n  ev-04324 13:14:46.420 ord-r33 {\"operation\":\"f85afaf8-7f39-405e-87d9-5f1abd10228f\"}\n  ev-07803 13:15:22.010 ord-r36 {\"operation\":\"2700aa6c-32bb-43bc-a6c8-d59d1577590c\"}\n  ev-11084 13:15:52.807 ord-r36 {\"operation\":\"ec979815-d8de-4f7f-b40c-f7117fc9efda\"}\n  ev-11104 13:15:52.912 ord-r36 {\"operation\":\"01367139-8150-479b-ae7f-9b0d82176ac7\"}\n4x orders \"INFO\" \"operation lookup: pending\"\n  ev-04325 13:14:46.429 ord-r33 {\"operation\":\"f85afaf8-7f39-405e-87d9-5f1abd10228f\"}\n  ev-07805 13:15:22.018 ord-r36 {\"operation\":\"2700aa6c-32bb-43bc-a6c8-d59d1577590c\"}\n  ev-11086 13:15:52.812 ord-r36 {\"operation\":\"ec979815-d8de-4f7f-b40c-f7117fc9efda\"}\n  ev-11105 13:15:52.919 ord-r36 {\"operation\":\"01367139-8150-479b-ae7f-9b0d82176ac7\"}\n2x orders \"INFO\" \"order found\"\n  ev-04676 13:14:50.928 ord-r36 {\"order\":\"08b90c6d-7a7f-4379-9dff-41bd0245996c\"}\n  ev-08282 13:15:26.976 ord-r36 {\"order\":\"bd6753e9-9489-49fa-a83d-3ddc6040dcb5\"}\n2x orders \"INFO\" \"operation lookup: charged\"\n  ev-04677 13:14:50.934 ord-r36 {\"operation\":\"f85afaf8-7f39-405e-87d9-5f1abd10228f\"}\n  ev-08283 13:15:26.981 ord-r36 {\"operation\":\"2700aa6c-32bb-43bc-a6c8-d59d1577590c\"}"
+  },
+  {
+   "name": "deployments",
+   "arguments": "{\"service\":\"orders\"}",
+   "garbled": false,
+   "output": "ev-00365 13:13:40.211 orders ord-r30 {\"previous\":\"ord-r27\",\"status\":\"finished\",\"diff\":[\"code.build: orders-128 -> orders-131\",\"receipt.footer: help-centre-and-returns -> chat-and-phone\",\"receipt.send: after_answer -> in_batches\"]}\nev-02409 13:14:14.219 orders ord-r33 {\"previous\":\"ord-r30\",\"status\":\"finished\",\"diff\":[\"checkout.rules: rules-4 -> rules-6\",\"code.build: orders-131 -> orders-135\",\"receipt.greeting: same_for_all -> by_time_of_day\"]}\nev-04385 13:14:47.211 orders ord-r36 {\"previous\":\"ord-r33\",\"status\":\"finished\",\"diff\":[\"checkout.rules: rules-6 -> rules-4\",\"code.build: orders-135 -> orders-139\",\"receipt.send: in_batches -> after_answer\",\"receipt.title: Thank you -> Thanks for your order\"]}"
+  },
+  {
+   "name": "deployments",
+   "arguments": "{\"service\":\"payments\"}",
+   "garbled": false,
+   "output": "ev-04203 13:14:44.219 payments pay-r17 {\"previous\":\"pay-r15\",\"status\":\"finished\",\"diff\":[\"code.build: payments-101 -> payments-102\",\"fraud.review: after_answer -> before_charge\",\"report.time: 02:00 -> 03:30\",\"statement.language: en-and-hi -> en\",\"statement.text: SHOP ONLINE STORE -> SHOP ONLINE\"]}"
+  }
+ ],
+ "requests": [
+  {
+   "sent_at": "2026-12-26T16:06:07.195+00:00",
+   "waited_s": 0.0,
+   "latency_s": 0.063,
+   "status": 429,
+   "model": null,
+   "service_tier": null,
+   "finish_reason": null,
+   "message": null,
+   "usage": null,
+   "limits": {
+    "retry-after": "11",
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "48",
+    "x-ratelimit-remaining-tokens": "300",
+    "x-ratelimit-reset-requests": "12h28m48s",
+    "x-ratelimit-reset-tokens": "57.75s"
+   },
+   "error": {
+    "message": "Rate limit reached for model `openai/gpt-oss-120b` in organization `[account]` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 7700, Requested 1739. Please try again in 10.7925s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing",
+    "type": "tokens",
+    "code": "rate_limit_exceeded"
+   }
+  },
+  {
+   "sent_at": "2026-12-26T16:06:18.263+00:00",
+   "waited_s": 11.0,
+   "latency_s": 0.352,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "We need to investigate incident. Need to fetch metrics, logs, traces, deployments, impact. Let's start with metrics for orders and payments.",
+    "tool_calls": [
+     {
+      "id": "fc_23b97f59-411a-4102-a0fc-9f38d9992ad9",
+      "type": "function",
+      "function": {
+       "name": "metrics",
+       "arguments": "{\"service\":\"orders\"}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.15525602,
+    "prompt_tokens": 901,
+    "prompt_time": 0.011028469,
+    "completion_tokens": 55,
+    "completion_time": 0.07389586,
+    "total_tokens": 956,
+    "total_time": 0.084924329,
+    "prompt_tokens_details": {
+     "cached_tokens": 512
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 29
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "47",
+    "x-ratelimit-remaining-tokens": "77",
+    "x-ratelimit-reset-requests": "12h43m12s",
+    "x-ratelimit-reset-tokens": "59.422s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-26T16:06:51.920+00:00",
+   "waited_s": 33.3,
+   "latency_s": 0.198,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "We see a spike in errors and 504 at later revisions. Need payments metrics.",
+    "tool_calls": [
+     {
+      "id": "fc_fc48697f-9e4a-45c6-ba95-f7423466038b",
+      "type": "function",
+      "function": {
+       "name": "metrics",
+       "arguments": "{\"service\":\"payments\"}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.047921556,
+    "prompt_tokens": 1258,
+    "prompt_time": 0.018654384,
+    "completion_tokens": 39,
+    "completion_time": 0.063624538,
+    "total_tokens": 1297,
+    "total_time": 0.082278922,
+    "prompt_tokens_details": {
+     "cached_tokens": 512
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 18
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "46",
+    "x-ratelimit-remaining-tokens": "3757",
+    "x-ratelimit-reset-requests": "12h57m36s",
+    "x-ratelimit-reset-tokens": "31.822s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-26T16:06:59.815+00:00",
+   "waited_s": 7.69,
+   "latency_s": 0.33,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "Payments latency increased dramatically after 13:15:04. Orders also show errors and 504. Likely provider_timeout (payments slow). Need traces to see spans.",
+    "tool_calls": [
+     {
+      "id": "fc_fbfda1fd-9bfc-45b4-bebe-35d74e380579",
+      "type": "function",
+      "function": {
+       "name": "traces",
+       "arguments": "{\"service\":\"orders\"}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.158368686,
+    "prompt_tokens": 1546,
+    "prompt_time": 0.02421632,
+    "completion_tokens": 54,
+    "completion_time": 0.080881131,
+    "total_tokens": 1600,
+    "total_time": 0.105097451,
+    "prompt_tokens_details": {
+     "cached_tokens": 512
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 35
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "45",
+    "x-ratelimit-remaining-tokens": "3705",
+    "x-ratelimit-reset-requests": "13h12m0s",
+    "x-ratelimit-reset-tokens": "32.212s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-26T16:07:17.262+00:00",
+   "waited_s": 17.11,
+   "latency_s": 0.552,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "We see long waits for payments (fraud review) causing checkout latency and 402? Actually status 402 is card decline, but here many 402 responses from orders after long payments. Could be provider_timeout? The payments responded 200 after long time, but orders timed out? Actually orders got 402 after long call? In trace ev-04283, orders got 402 after 1721ms, but payments returned 200 after 1713ms. So orders returned 402 maybe due to business rule after fraud review? But 402 is normal decline. However errors increased: status_504 appears in metrics ev-11120 and ev-11122. Need logs for errors.",
+    "tool_calls": [
+     {
+      "id": "fc_5d6363bf-a983-4032-9762-6e45113f14d5",
+      "type": "function",
+      "function": {
+       "name": "logs",
+       "arguments": "{\"service\":\"orders\"}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.15560967,
+    "prompt_tokens": 2862,
+    "prompt_time": 0.074202689,
+    "completion_tokens": 159,
+    "completion_time": 0.248843377,
+    "total_tokens": 3021,
+    "total_time": 0.323046066,
+    "prompt_tokens_details": {
+     "cached_tokens": 512
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 141
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "44",
+    "x-ratelimit-remaining-tokens": "3658",
+    "x-ratelimit-reset-requests": "13h26m24s",
+    "x-ratelimit-reset-tokens": "32.564s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-26T16:07:42.842+00:00",
+   "waited_s": 25.02,
+   "latency_s": 0.382,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "We have errors \"call payments: no response within 2000 ms\". That suggests provider_timeout. The payments latency increased to >1.3s, but orders timeout threshold 2000ms, they still got response? Some got 402 after long wait. But errors are timeout errors.\n\nNow need deployments to see change that began it.",
+    "tool_calls": [
+     {
+      "id": "fc_90e3afc2-c615-4877-ad4f-9f0dd8f68add",
+      "type": "function",
+      "function": {
+       "name": "deployments",
+       "arguments": "{\"service\":\"orders\"}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.049059883,
+    "prompt_tokens": 4148,
+    "prompt_time": 0.067839945,
+    "completion_tokens": 89,
+    "completion_time": 0.166456299,
+    "total_tokens": 4237,
+    "total_time": 0.234296244,
+    "prompt_tokens_details": {
+     "cached_tokens": 1280
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 70
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "43",
+    "x-ratelimit-remaining-tokens": "3022",
+    "x-ratelimit-reset-requests": "13h40m47.999s",
+    "x-ratelimit-reset-tokens": "37.335s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-26T16:08:15.991+00:00",
+   "waited_s": 32.76,
+   "latency_s": 0.186,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "Payments deployments.",
+    "tool_calls": [
+     {
+      "id": "fc_78b923da-5ef6-45b2-b136-2149402d27af",
+      "type": "function",
+      "function": {
+       "name": "deployments",
+       "arguments": "{\"service\":\"payments\"}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.048760972,
+    "prompt_tokens": 4452,
+    "prompt_time": 0.013828628,
+    "completion_tokens": 23,
+    "completion_time": 0.035574747,
+    "total_tokens": 4475,
+    "total_time": 0.049403375,
+    "prompt_tokens_details": {
+     "cached_tokens": 4096
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 10
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "42",
+    "x-ratelimit-remaining-tokens": "2131",
+    "x-ratelimit-reset-requests": "13h55m12s",
+    "x-ratelimit-reset-tokens": "44.017s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-26T16:08:57.041+00:00",
+   "waited_s": 40.86,
+   "latency_s": 0.437,
+   "status": 400,
+   "model": null,
+   "service_tier": null,
+   "finish_reason": null,
+   "message": null,
+   "usage": null,
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "41",
+    "x-ratelimit-remaining-tokens": "2646",
+    "x-ratelimit-reset-requests": "14h9m36s",
+    "x-ratelimit-reset-tokens": "40.155s"
+   },
+   "error": {
+    "message": "Parsing failed. The model generated output that could not be parsed. Please adjust your prompt. See 'failed_generation' for more details.",
+    "type": "invalid_request_error",
+    "code": "output_parse_failed",
+    "failed_generation": "The change in payments: fraud.review moved from after_answer to before_charge. That could cause longer processing (fraud review before charge) leading to delay and timeouts. Also orders changed checkout.rules back to rules-4 (maybe regression). But the main cause seems provider_timeout due to payments change.\n\nWe need impact data."
+   }
+  }
+ ]
+}

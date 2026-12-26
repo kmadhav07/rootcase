@@ -1,0 +1,101 @@
+{
+ "case_id": "case-20261226-131831-181688",
+ "method": "single",
+ "date": "2026-12-26",
+ "settings": {
+  "model": "openai/gpt-oss-120b",
+  "temperature": 0,
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 3000
+ },
+ "instructions_sha256": "9606b8e6799658cb3c635f58cd05407cdbef007e68e1e3bfbf17ed19a988f446",
+ "evidence_size": {
+  "items": 159,
+  "first_message_chars": 17555
+ },
+ "totals": {
+  "requests": 1,
+  "rate_limited": 0,
+  "input": 7605,
+  "cached": 0,
+  "output": 615,
+  "uncached": 8220,
+  "api_seconds": 1.67,
+  "waited_seconds": 0.0
+ },
+ "answer": {
+  "verdict": "diagnosed",
+  "causes": [
+   {
+    "id": "provider_timeout",
+    "description": "orders service times out waiting for payments response (deadline 2000\u202fms) while payments takes longer (\u22482.2\u20112.8\u202fs), causing 504 errors"
+   }
+  ],
+  "evidence_for": [
+   {
+    "id": "ev-00127",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-05471",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-00019",
+    "kind": "direct"
+   },
+   {
+    "id": "ev-10524",
+    "kind": "direct"
+   }
+  ],
+  "evidence_against": [],
+  "missing_checks": [
+   "measure payments latency vs orders timeout",
+   "verify orders timeout configuration",
+   "monitor database connection pool usage"
+  ],
+  "next_step": "Increase the orders service timeout or optimise payments latency; add alerts for payments response times exceeding the orders deadline."
+ },
+ "problem": null,
+ "unknown_evidence_ids": [],
+ "raw_answer": "{\n  \"verdict\": \"diagnosed\",\n  \"causes\": [\n    {\n      \"id\": \"provider_timeout\",\n      \"description\": \"orders service times out waiting for payments response (deadline 2000\u202fms) while payments takes longer (\u22482.2\u20112.8\u202fs), causing 504 errors\"\n    }\n  ],\n  \"evidence_for\": [\n    { \"id\": \"ev-00127\", \"kind\": \"direct\" },\n    { \"id\": \"ev-05471\", \"kind\": \"direct\" },\n    { \"id\": \"ev-00019\", \"kind\": \"direct\" },\n    { \"id\": \"ev-10524\", \"kind\": \"direct\" }\n  ],\n  \"evidence_against\": [],\n  \"missing_checks\": [\n    \"measure payments latency vs orders timeout\",\n    \"verify orders timeout configuration\",\n    \"monitor database connection pool usage\"\n  ],\n  \"next_step\": \"Increase the orders service timeout or optimise payments latency; add alerts for payments response times exceeding the orders deadline.\"\n}",
+ "tool_outputs": [],
+ "requests": [
+  {
+   "sent_at": "2026-12-26T15:49:36.297+00:00",
+   "waited_s": 0.0,
+   "latency_s": 1.67,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "stop",
+   "message": {
+    "role": "assistant",
+    "content": "{\n  \"verdict\": \"diagnosed\",\n  \"causes\": [\n    {\n      \"id\": \"provider_timeout\",\n      \"description\": \"orders service times out waiting for payments response (deadline 2000\u202fms) while payments takes longer (\u22482.2\u20112.8\u202fs), causing 504 errors\"\n    }\n  ],\n  \"evidence_for\": [\n    { \"id\": \"ev-00127\", \"kind\": \"direct\" },\n    { \"id\": \"ev-05471\", \"kind\": \"direct\" },\n    { \"id\": \"ev-00019\", \"kind\": \"direct\" },\n    { \"id\": \"ev-10524\", \"kind\": \"direct\" }\n  ],\n  \"evidence_against\": [],\n  \"missing_checks\": [\n    \"measure payments latency vs orders timeout\",\n    \"verify orders timeout configuration\",\n    \"monitor database connection pool usage\"\n  ],\n  \"next_step\": \"Increase the orders service timeout or optimise payments latency; add alerts for payments response times exceeding the orders deadline.\"\n}",
+    "reasoning": "We need to decide verdict. Evidence shows errors: orders service had 504 errors (gateway timeout) many. In metrics, ord-r18 had 125 errors, status_504 125, p95 1523ms. ord-r20 had errors 441, status_504 441, p95 ~2039ms. Payments had zero errors. Logs show orders \"ERROR\" \"call payments: no response within 2000 ms\" four times (ev-00127, ev-05471, ev-10706, ev-21280). Traces show orders calls payments, then deadline_exceeded after ~2000ms, while payments POST /charges returns 200 after ~2.7s (2790ms) in first trace, 2218ms in later trace, etc. So orders times out waiting for payments response (deadline 2000ms). Payments takes longer than that, causing 504 errors. This matches provider_timeout cause: payments answers later than orders will wait.\n\nThus diagnosed, cause provider_timeout. Also maybe pool_starvation? No evidence of DB connection wait times (waited_ms small). Slow_query? No. Validation regression? No. So single cause.\n\nWe need JSON with verdict diagnosed, causes list with id provider_timeout and description. evidence_for: include IDs showing timeout: ev-00127 (error log), ev-05471 etc, ev-00019 trace showing deadline_exceeded, ev-10524 trace showing deadline_exceeded, ev-21280 etc. Choose one representative ev-00019. evidence_against: maybe none? Could include evidence that payments succeeded (ev-02390 etc) but that's not against. Probably empty list.\n\nmissing_checks: maybe \"monitor payment latency\", \"increase orders timeout\". Provide next_step: increase timeout or investigate payments latency.\n\nWe must include at most three causes, only one needed.\n\nReturn JSON."
+   },
+   "usage": {
+    "queue_time": 0.317047416,
+    "prompt_tokens": 7605,
+    "prompt_time": 0.183640842,
+    "completion_tokens": 615,
+    "completion_time": 0.987732564,
+    "total_tokens": 8220,
+    "total_time": 1.171373406,
+    "completion_tokens_details": {
+     "reasoning_tokens": 385
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "99",
+    "x-ratelimit-remaining-tokens": "3",
+    "x-ratelimit-reset-requests": "14m24s",
+    "x-ratelimit-reset-tokens": "59.977s"
+   },
+   "error": null
+  }
+ ]
+}

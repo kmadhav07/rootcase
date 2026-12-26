@@ -1,0 +1,69 @@
+{
+  "case_id": "case-20261226-131608-2ef032",
+  "answer": {
+    "verdict": "diagnosed",
+    "causes": [
+      {
+        "name": "validation_regression",
+        "description": "A new checkout rule (rules-5) introduced in deployment ord\u2011r24 caused valid checkouts to be rejected as currency\u2011USD violations, leading to 422 responses and orders without a final outcome.",
+        "trigger": "ev-03061",
+        "evidence_for": [
+          {
+            "evidence_id": "ev-03668",
+            "kind": "direct"
+          },
+          {
+            "evidence_id": "ev-04780",
+            "kind": "direct"
+          },
+          {
+            "evidence_id": "ev-03100",
+            "kind": "direct"
+          }
+        ],
+        "evidence_against": [
+          {
+            "evidence_id": "ev-07866",
+            "kind": "circumstantial"
+          }
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "evidence_id": "ev-03061",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-03668",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-04780",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-03100",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-04266",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-05463",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-07823",
+        "kind": "direct"
+      }
+    ],
+    "missing_checks": [
+      "database connection pool health",
+      "payment provider latency monitoring"
+    ],
+    "next_step": "Rollback or fix the checkout.rules change introduced in ord\u2011r24 (rules\u20115) to stop rejecting valid checkouts, then monitor for reduction in rejected orders."
+  },
+  "harmed": []
+}

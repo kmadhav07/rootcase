@@ -1,0 +1,570 @@
+{
+ "case_id": "case-20261226-131608-2ef032",
+ "method": "tools",
+ "loop": 2,
+ "date": "2026-12-26",
+ "settings": {
+  "model": "openai/gpt-oss-120b",
+  "temperature": 0,
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 3000
+ },
+ "instructions_sha256": "2f95ec3a06f2c265358aa3a02561c7e67759660cc18d5155362a3238aa962660",
+ "first_message_chars": 666,
+ "totals": {
+  "requests": 10,
+  "rate_limited": 1,
+  "input": 23971,
+  "cached": 11264,
+  "output": 660,
+  "uncached": 13367,
+  "api_seconds": 4.2,
+  "waited_seconds": 191.5
+ },
+ "answer": {
+  "verdict": "diagnosed",
+  "causes": [
+   {
+    "name": "validation_regression",
+    "description": "A new checkout rule (rules-5) introduced in deployment ord\u2011r24 caused valid checkouts to be rejected as currency\u2011USD violations, leading to 422 responses and orders without a final outcome.",
+    "trigger": "ev-03061",
+    "evidence_for": [
+     {
+      "evidence_id": "ev-03668",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-04780",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-03100",
+      "kind": "direct"
+     }
+    ],
+    "evidence_against": [
+     {
+      "evidence_id": "ev-07866",
+      "kind": "circumstantial"
+     }
+    ]
+   }
+  ],
+  "evidence": [
+   {
+    "evidence_id": "ev-03061",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-03668",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-04780",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-03100",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-04266",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-05463",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-07823",
+    "kind": "direct"
+   }
+  ],
+  "missing_checks": [
+   "database connection pool health",
+   "payment provider latency monitoring"
+  ],
+  "next_step": "Rollback or fix the checkout.rules change introduced in ord\u2011r24 (rules\u20115) to stop rejecting valid checkouts, then monitor for reduction in rejected orders."
+ },
+ "problem": null,
+ "unknown_evidence_ids": [],
+ "raw_answer": "{\n  \"verdict\": \"diagnosed\",\n  \"causes\": [\n    {\n      \"name\": \"validation_regression\",\n      \"description\": \"A new checkout rule (rules-5) introduced in deployment ord\u2011r24 caused valid checkouts to be rejected as currency\u2011USD violations, leading to 422 responses and orders without a final outcome.\",\n      \"trigger\": \"ev-03061\",\n      \"evidence_for\": [\n        {\n          \"evidence_id\": \"ev-03668\",\n          \"kind\": \"direct\"\n        },\n        {\n          \"evidence_id\": \"ev-04780\",\n          \"kind\": \"direct\"\n        },\n        {\n          \"evidence_id\": \"ev-03100\",\n          \"kind\": \"direct\"\n        }\n      ],\n      \"evidence_against\": [\n        {\n          \"evidence_id\": \"ev-07866\",\n          \"kind\": \"circumstantial\"\n        }\n      ]\n    }\n  ],\n  \"evidence\": [\n    {\n      \"evidence_id\": \"ev-03061\",\n      \"kind\": \"direct\"\n    },\n    {\n      \"evidence_id\": \"ev-03668\",\n      \"kind\": \"direct\"\n    },\n    {\n      \"evidence_id\": \"ev-04780\",\n      \"kind\": \"direct\"\n    },\n    {\n      \"evidence_id\": \"ev-03100\",\n      \"kind\": \"direct\"\n    },\n    {\n      \"evidence_id\": \"ev-04266\",\n      \"kind\": \"direct\"\n    },\n    {\n      \"evidence_id\": \"ev-05463\",\n      \"kind\": \"direct\"\n    },\n    {\n      \"evidence_id\": \"ev-07823\",\n      \"kind\": \"direct\"\n    }\n  ],\n  \"missing_checks\": [\n    \"database connection pool health\",\n    \"payment provider latency monitoring\"\n  ],\n  \"next_step\": \"Rollback or fix the checkout.rules change introduced in ord\u2011r24 (rules\u20115) to stop rejecting valid checkouts, then monitor for reduction in rejected orders.\"\n}",
+ "tool_outputs": [
+  {
+   "name": "metrics",
+   "arguments": "{\"service\":\"orders\"}",
+   "garbled": false,
+   "output": "orders \"checkout_requests\" revision ord-r21\n  id time window_s started per_second finished errors status_201 status_402 p50_ms p95_ms\n  ev-07858 13:16:43.635 30.0 298 9.93 298 0 286 12 19 37\norders \"checkout_requests\" revision ord-r24\n  id time window_s started per_second finished errors status_201 status_402 status_422 p50_ms p95_ms\n  ev-07860 13:17:13.635 30.0 300 10.0 300 0 276 12 12 19 42\n  ev-07862 13:17:43.635 30.0 300 10.0 300 0 247 10 43 16 30\n  ev-07864 13:18:13.635 30.0 300 10.0 300 0 247 10 43 19 25\n  ev-07866 13:18:28.635 15.0 148 9.87 148 0 122 5 21 19 23"
+  },
+  {
+   "name": "metrics",
+   "arguments": "{\"service\":\"payments\"}",
+   "garbled": false,
+   "output": "payments \"charge_requests\" revision pay-r30\n  id time window_s started per_second finished errors status_200 p50_ms p95_ms\n  ev-07859 13:16:43.635 30.0 298 9.93 298 0 298 9 16\npayments \"charge_requests\" revision pay-r33\n  id time window_s started per_second finished errors status_200 p50_ms p95_ms\n  ev-07861 13:17:13.635 30.0 288 9.6 288 0 288 9 17\n  ev-07863 13:17:43.635 30.0 257 8.57 257 0 257 8 17\n  ev-07865 13:18:13.635 30.0 257 8.57 257 0 257 10 13\n  ev-07867 13:18:28.635 15.0 128 8.53 128 0 128 10 12"
+  },
+  {
+   "name": "metrics",
+   "arguments": "{\"service\":\"shop-db\"}",
+   "garbled": false,
+   "output": "nothing recorded"
+  },
+  {
+   "name": "logs",
+   "arguments": "{\"service\":\"orders\"}",
+   "garbled": false,
+   "output": "29x orders \"INFO\" \"request started\" (24 of 29 left out)\n  ev-00002 13:16:12.629 ord-r20 {\"method\":\"GET\",\"path\":\"/health\"}\n  ev-01889 13:16:45.077 ord-r21 {\"method\":\"POST\",\"path\":\"/checkout\"}\n  ev-03807 13:17:17.576 ord-r24 {\"method\":\"POST\",\"path\":\"/checkout\"}\n  ev-05803 13:17:52.575 ord-r24 {\"method\":\"POST\",\"path\":\"/checkout\"}\n  ev-07847 13:18:28.374 ord-r24 {\"method\":\"POST\",\"path\":\"/checkout\"}\n26x orders \"INFO\" \"checkout received\" (21 of 26 left out)\n  ev-00010 13:16:13.905 ord-r20 {\"checkout\":\"b8647a9b763d8f45\"}\n  ev-02769 13:16:59.778 ord-r21 {\"checkout\":\"7d6846fe317784fe\"}\n  ev-04265 13:17:25.576 ord-r24 {\"checkout\":\"0077da4554066568\"}\n  ev-06022 13:17:56.377 ord-r24 {\"checkout\":\"73e37f3451b01866\"}\n  ev-07848 13:18:28.375 ord-r24 {\"checkout\":\"c309042d2a03d63c\"}\n18x orders \"INFO\" \"order saved\" (13 of 18 left out)\n  ev-00011 13:16:13.928 ord-r20 {\"order\":\"a44e82ac-81c0-439d-a384-9b00a38f143c\"}\n  ev-01855 13:16:44.484 ord-r21 {\"order\":\"de91e473-9739-44ea-8cee-85edc31460d1\"}\n  ev-03762 13:17:16.781 ord-r24 {\"order\":\"d52662e1-92c9-4ad2-a98e-0700e22e649d\"}\n  ev-05805 13:17:52.579 ord-r24 {\"order\":\"6e74b3e3-a802-45c5-8fbf-3a5333856366\"}\n  ev-07849 13:18:28.379 ord-r24 {\"order\":\"bf814443-7689-4cd9-9da5-b78d54746405\"}\n8x orders \"WARN\" \"checkout refused\" (3 of 8 left out)\n  ev-03100 13:17:05.277 ord-r24 {\"rule\":\"currency\",\"currency\":\"USD\"}\n  ev-04266 13:17:25.576 ord-r24 {\"rule\":\"currency\",\"currency\":\"USD\"}\n  ev-05463 13:17:46.576 ord-r24 {\"rule\":\"currency\",\"currency\":\"USD\"}\n  ev-06023 13:17:56.377 ord-r24 {\"rule\":\"currency\",\"currency\":\"USD\"}\n  ev-07823 13:18:27.877 ord-r24 {\"rule\":\"currency\",\"currency\":\"USD\"}"
+  },
+  {
+   "name": "logs",
+   "arguments": "{\"service\":\"payments\"}",
+   "garbled": false,
+   "output": "22x payments \"INFO\" \"request started\" (17 of 22 left out)\n  ev-00001 13:16:12.599 pay-r27 {\"method\":\"GET\",\"path\":\"/health\"}\n  ev-00989 13:16:30.087 pay-r30 {\"method\":\"POST\",\"path\":\"/charges\"}\n  ev-03410 13:17:10.640 pay-r30 {\"method\":\"POST\",\"path\":\"/revision\"}\n  ev-05807 13:17:52.580 pay-r33 {\"method\":\"POST\",\"path\":\"/charges\"}\n  ev-07855 13:18:28.480 pay-r33 {\"method\":\"POST\",\"path\":\"/charges\"}\n10x payments \"INFO\" \"charge charged\" (5 of 10 left out)\n  ev-00006 13:16:13.975 pay-r27 {\"operation\":\"151855ae-185d-43c6-a8a6-f109b147f99c\",\"order\":\"a44e82ac-81c0-439d-a384-9b00a38f143c\",\"duration_ms\":42}\n  ev-01848 13:16:44.495 pay-r30 {\"operation\":\"25fde8dc-7976-4307-a0c9-a86de36f35f0\",\"order\":\"de91e473-9739-44ea-8cee-85edc31460d1\",\"duration_ms\":8}\n  ev-03754 13:17:16.792 pay-r33 {\"operation\":\"9aac67c1-caef-4020-adfb-508ad5850da1\",\"order\":\"d52662e1-92c9-4ad2-a98e-0700e22e649d\",\"duration_ms\":9}\n  ev-06834 13:18:10.488 pay-r33 {\"operation\":\"3a9852f0-94c5-4348-9c35-b04ee3da5d82\",\"order\":\"788966f1-c234-4140-9411-226da9cc9599\",\"duration_ms\":7}\n  ev-07856 13:18:28.489 pay-r33 {\"operation\":\"94605fb3-95bd-4ea0-91fb-dedcc39eff56\",\"order\":\"33e93f61-b0c5-4f5b-b1d6-3b666287e3e2\",\"duration_ms\":8}\n9x payments \"INFO\" \"charge declined\" (4 of 9 left out)\n  ev-00082 13:16:15.094 pay-r27 {\"operation\":\"b11e4dbf-9839-4392-ac31-cf74c429fc21\",\"order\":\"d386bf47-9d81-4333-ae13-8d9dec9e62b4\",\"duration_ms\":6}\n  ev-01884 13:16:45.091 pay-r30 {\"operation\":\"aa514bb0-9af4-4932-a538-1bfd6145a131\",\"order\":\"08a40583-93a4-4b83-a527-12a85e351827\",\"duration_ms\":7}\n  ev-03804 13:17:17.584 pay-r33 {\"operation\":\"0aed7b43-aafb-42ee-9b1c-e3e82ff20f43\",\"order\":\"858e1126-40b7-4807-9000-b30400f7b0bd\",\"duration_ms\":4}\n  ev-05808 13:17:52.589 pay-r33 {\"operation\":\"ccffb866-8006-4ed4-950a-f8b6c5e68d58\",\"order\":\"6e74b3e3-a802-45c5-8fbf-3a5333856366\",\"duration_ms\":8}\n  ev-07808 13:18:27.588 pay-r33 {\"operation\":\"56c918e1-6c5c-4e88-b49b-6e4d5d0de9a5\",\"order\":\"ac3121de-afe9-4843-ba46-3a16ad37c241\",\"duration_ms\":8}"
+  },
+  {
+   "name": "traces",
+   "arguments": "{\"service\":\"orders\"}",
+   "garbled": false,
+   "output": "29 traces (21 of 29 left out); spans are service name start_ms+ms status\n  ev-00004 13:16:12.629 ord-r20\n    \"orders\" \"GET /health\" 0+5 200 {\"revision\":\"ord-r20\"}\n  ev-00928 13:16:29.178 ord-r21\n    \"orders\" \"POST /checkout\" 0+20 201 {\"revision\":\"ord-r21\"}\n    \"orders\" \"db: save order and operation\" 1+4 null {\"revision\":\"ord-r21\",\"waited_ms\":1}\n    \"orders\" \"call payments\" 5+12 \"200\" {\"revision\":\"ord-r21\",\"operation\":\"9da20179-09b3-4b0d-ab64-5ca4b74a479c\"}\n    \"payments\" \"POST /charges\" 7+10 200 {\"revision\":\"pay-r30\"}\n    \"orders\" \"db: save outcome\" 17+2 null {\"revision\":\"ord-r21\",\"waited_ms\":1}\n  ev-02767 13:16:59.777 ord-r21\n    \"orders\" \"POST /checkout\" 0+14 201 {\"revision\":\"ord-r21\"}\n    \"orders\" \"db: save order and operation\" 1+2 null {\"revision\":\"ord-r21\",\"waited_ms\":1}\n    \"orders\" \"call payments\" 4+8 \"200\" {\"revision\":\"ord-r21\",\"operation\":\"b9e2ab75-88d1-4280-9353-d60d917d1398\"}\n    \"payments\" \"POST /charges\" 5+6 200 {\"revision\":\"pay-r30\"}\n    \"orders\" \"db: save outcome\" 12+1 null {\"revision\":\"ord-r21\",\"waited_ms\":0}\n  ev-03668 13:17:15.078 ord-r24\n    \"orders\" \"POST /checkout\" 0+2 422 {\"revision\":\"ord-r24\"}\n  ev-04780 13:17:34.576 ord-r24\n    \"orders\" \"POST /checkout\" 0+224 201 {\"revision\":\"ord-r24\"}\n    \"orders\" \"db: save order and operation\" 1+10 null {\"revision\":\"ord-r24\",\"waited_ms\":1}\n    \"orders\" \"call payments\" 10+92 \"200\" {\"revision\":\"ord-r24\",\"operation\":\"121152e8-5ae8-4c19-9bc9-918df7c7e26b\"}\n    \"payments\" \"POST /charges\" 11+71 200 {\"revision\":\"pay-r33\"}\n    \"orders\" \"db: save outcome\" 107+115 null {\"revision\":\"ord-r24\",\"waited_ms\":73}\n  ev-05799 13:17:52.476 ord-r24\n    \"orders\" \"POST /checkout\" 0+21 201 {\"revision\":\"ord-r24\"}\n    \"orders\" \"db: save order and operation\" 1+4 null {\"revision\":\"ord-r24\",\"waited_ms\":1}\n    \"orders\" \"call payments\" 6+12 \"200\" {\"revision\":\"ord-r24\",\"operation\":\"d7e1256f-17bd-4aa5-9062-526cf6d9398f\"}\n    \"payments\" \"POST /charges\" 7+10 200 {\"revision\":\"pay-r33\"}\n    \"orders\" \"db: save outcome\" 18+2 null {\"revision\":\"ord-r24\",\"waited_ms\":1}\n  ev-06806 13:18:10.075 ord-r24\n    \"orders\" \"POST /checkout\" 0+12 402 {\"revision\":\"ord-r24\"}\n    \"orders\" \"db: save order and operation\" 1+2 null {\"revision\":\"ord-r24\",\"waited_ms\":1}\n    \"orders\" \"call payments\" 3+7 \"200\" {\"revision\":\"ord-r24\",\"operation\":\"1b2d9385-aa7e-482e-b634-b5a3329ead25\"}\n    \"payments\" \"POST /charges\" 4+6 200 {\"revision\":\"pay-r33\"}\n    \"orders\" \"db: save outcome\" 10+1 null {\"revision\":\"ord-r24\",\"waited_ms\":0}\n  ev-07851 13:18:28.374 ord-r24\n    \"orders\" \"POST /checkout\" 0+18 201 {\"revision\":\"ord-r24\"}\n    \"orders\" \"db: save order and operation\" 1+4 null {\"revision\":\"ord-r24\",\"waited_ms\":1}\n    \"orders\" \"call payments\" 5+11 \"200\" {\"revision\":\"ord-r24\",\"operation\":\"97926440-43be-4539-ab23-c8e24db0008c\"}\n    \"payments\" \"POST /charges\" 6+9 200 {\"revision\":\"pay-r33\"}\n    \"orders\" \"db: save outcome\" 16+2 null {\"revision\":\"ord-r24\",\"waited_ms\":1}"
+  },
+  {
+   "name": "deployments",
+   "arguments": "{\"service\":\"orders\"}",
+   "garbled": false,
+   "output": "ev-00535 13:16:22.640 orders ord-r21 {\"previous\":\"ord-r20\",\"status\":\"finished\",\"diff\":[\"code.build: orders-175 -> orders-176\",\"receipt.footer: help-centre-and-returns -> chat-and-phone\",\"receipt.title: Thanks for shopping with us -> Thank you\"]}\nev-03061 13:17:04.637 orders ord-r24 {\"previous\":\"ord-r21\",\"status\":\"finished\",\"diff\":[\"checkout.rules: rules-4 -> rules-5\",\"code.build: orders-176 -> orders-177\",\"receipt.footer: chat-and-phone -> help-centre\",\"receipt.send: after_answer -> in_batches\",\"receipt.title: Thank you -> Thanks for your order\"]}"
+  },
+  {
+   "name": "impact",
+   "arguments": "{}",
+   "garbled": false,
+   "output": "orders at cutoff, not customers: {\"status\":\"measured\",\"cohort_rule\":\"orders that met a technical error, had no final answer 30 s after the first attempt, or need reconciliation, between start and cutoff\",\"as_of\":\"2026-12-26T13:18:28.635000Z\",\"counts\":{},\"requests_without_order\":{\"not_confirmed_saved\":0,\"rejected\":120}}"
+  }
+ ],
+ "requests": [
+  {
+   "sent_at": "2026-12-26T16:12:35.585+00:00",
+   "waited_s": 0.0,
+   "latency_s": 0.073,
+   "status": 429,
+   "model": null,
+   "service_tier": null,
+   "finish_reason": null,
+   "message": null,
+   "usage": null,
+   "limits": {
+    "retry-after": "10",
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "30",
+    "x-ratelimit-remaining-tokens": "965",
+    "x-ratelimit-reset-requests": "16h47m59.999s",
+    "x-ratelimit-reset-tokens": "52.762s"
+   },
+   "error": {
+    "message": "Rate limit reached for model `openai/gpt-oss-120b` in organization `[account]` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 7035, Requested 2240. Please try again in 9.5625s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing",
+    "type": "tokens",
+    "code": "rate_limit_exceeded"
+   }
+  },
+  {
+   "sent_at": "2026-12-26T16:12:45.660+00:00",
+   "waited_s": 10.0,
+   "latency_s": 0.215,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "We need to investigate incident. Need to fetch metrics, logs, traces, deployments, impact. Use tool calls. Let's start with metrics for orders and payments and shop-db.",
+    "tool_calls": [
+     {
+      "id": "fc_f1dbb5dd-5b04-465e-a4d9-2a6a467b9ca7",
+      "type": "function",
+      "function": {
+       "name": "metrics",
+       "arguments": "{\"service\":\"orders\"}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.052013461,
+    "prompt_tokens": 872,
+    "prompt_time": 0.008671508,
+    "completion_tokens": 62,
+    "completion_time": 0.09191994,
+    "total_tokens": 934,
+    "total_time": 0.100591448,
+    "prompt_tokens_details": {
+     "cached_tokens": 512
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 36
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "29",
+    "x-ratelimit-remaining-tokens": "67",
+    "x-ratelimit-reset-requests": "17h2m24s",
+    "x-ratelimit-reset-tokens": "59.497s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-26T16:13:18.708+00:00",
+   "waited_s": 32.82,
+   "latency_s": 0.38,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "Now payments metrics.",
+    "tool_calls": [
+     {
+      "id": "fc_b6468ab3-64ba-4b4e-b336-e0def48e22a4",
+      "type": "function",
+      "function": {
+       "name": "metrics",
+       "arguments": "{\"service\":\"payments\"}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.154389101,
+    "prompt_tokens": 1199,
+    "prompt_time": 0.016862628,
+    "completion_tokens": 26,
+    "completion_time": 0.041537422,
+    "total_tokens": 1225,
+    "total_time": 0.05840005,
+    "prompt_tokens_details": {
+     "cached_tokens": 512
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 5
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "28",
+    "x-ratelimit-remaining-tokens": "3877",
+    "x-ratelimit-reset-requests": "17h16m48s",
+    "x-ratelimit-reset-tokens": "30.922s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-26T16:13:25.189+00:00",
+   "waited_s": 6.09,
+   "latency_s": 0.465,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "Now shop-db metrics.",
+    "tool_calls": [
+     {
+      "id": "fc_5dcfaaeb-3e83-4eef-a0a4-9723e81d9bf8",
+      "type": "function",
+      "function": {
+       "name": "metrics",
+       "arguments": "{\"service\":\"shop-db\"}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.323164173,
+    "prompt_tokens": 1468,
+    "prompt_time": 0.02332441,
+    "completion_tokens": 25,
+    "completion_time": 0.033699152,
+    "total_tokens": 1493,
+    "total_time": 0.057023562,
+    "prompt_tokens_details": {
+     "cached_tokens": 512
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 13
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "27",
+    "x-ratelimit-remaining-tokens": "4076",
+    "x-ratelimit-reset-requests": "17h31m12s",
+    "x-ratelimit-reset-tokens": "29.43s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-26T16:13:31.015+00:00",
+   "waited_s": 5.35,
+   "latency_s": 0.193,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "Now logs for orders.",
+    "tool_calls": [
+     {
+      "id": "fc_40581983-4089-4e87-8ecd-b850fe11d0a3",
+      "type": "function",
+      "function": {
+       "name": "logs",
+       "arguments": "{\"service\":\"orders\"}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.048054741,
+    "prompt_tokens": 1512,
+    "prompt_time": 0.036482348,
+    "completion_tokens": 24,
+    "completion_time": 0.033381027,
+    "total_tokens": 1536,
+    "total_time": 0.069863375,
+    "completion_tokens_details": {
+     "reasoning_tokens": 6
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "26",
+    "x-ratelimit-remaining-tokens": "3405",
+    "x-ratelimit-reset-requests": "17h45m36s",
+    "x-ratelimit-reset-tokens": "34.462s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-26T16:13:46.140+00:00",
+   "waited_s": 14.92,
+   "latency_s": 0.187,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "Now logs for payments.",
+    "tool_calls": [
+     {
+      "id": "fc_3d5f8d86-35a0-4952-ade3-8df8ce4203e8",
+      "type": "function",
+      "function": {
+       "name": "logs",
+       "arguments": "{\"service\":\"payments\"}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.047985082,
+    "prompt_tokens": 2236,
+    "prompt_time": 0.025015338,
+    "completion_tokens": 24,
+    "completion_time": 0.035787721,
+    "total_tokens": 2260,
+    "total_time": 0.060803059,
+    "prompt_tokens_details": {
+     "cached_tokens": 1280
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 12
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "25",
+    "x-ratelimit-remaining-tokens": "3290",
+    "x-ratelimit-reset-requests": "18h0m0s",
+    "x-ratelimit-reset-tokens": "35.325s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-26T16:14:07.468+00:00",
+   "waited_s": 21.13,
+   "latency_s": 0.515,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "Now traces.",
+    "tool_calls": [
+     {
+      "id": "fc_15e9ca7f-3b39-48d6-afb8-073a232ba109",
+      "type": "function",
+      "function": {
+       "name": "traces",
+       "arguments": "{\"service\":\"orders\"}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.278633252,
+    "prompt_tokens": 3189,
+    "prompt_time": 0.074772805,
+    "completion_tokens": 23,
+    "completion_time": 0.03954207,
+    "total_tokens": 3212,
+    "total_time": 0.114314875,
+    "completion_tokens_details": {
+     "reasoning_tokens": 10
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "24",
+    "x-ratelimit-remaining-tokens": "3915",
+    "x-ratelimit-reset-requests": "18h14m24s",
+    "x-ratelimit-reset-tokens": "30.637s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-26T16:14:32.104+00:00",
+   "waited_s": 24.11,
+   "latency_s": 0.38,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "Now deployments.",
+    "tool_calls": [
+     {
+      "id": "fc_b978b5b8-2635-42ef-8261-6fd227ad84ec",
+      "type": "function",
+      "function": {
+       "name": "deployments",
+       "arguments": "{\"service\":\"orders\"}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.158051853,
+    "prompt_tokens": 4327,
+    "prompt_time": 0.105607075,
+    "completion_tokens": 23,
+    "completion_time": 0.040005176,
+    "total_tokens": 4350,
+    "total_time": 0.145612251,
+    "completion_tokens_details": {
+     "reasoning_tokens": 4
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "23",
+    "x-ratelimit-remaining-tokens": "2505",
+    "x-ratelimit-reset-requests": "18h28m48s",
+    "x-ratelimit-reset-tokens": "41.212s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-26T16:15:09.149+00:00",
+   "waited_s": 36.66,
+   "latency_s": 0.335,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "Now impact.",
+    "tool_calls": [
+     {
+      "id": "fc_8e7701a8-b49f-41ad-8486-cd92afa8b928",
+      "type": "function",
+      "function": {
+       "name": "impact",
+       "arguments": "{}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.15819063,
+    "prompt_tokens": 4515,
+    "prompt_time": 0.015141589,
+    "completion_tokens": 18,
+    "completion_time": 0.033326925,
+    "total_tokens": 4533,
+    "total_time": 0.048468514,
+    "prompt_tokens_details": {
+     "cached_tokens": 4096
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 4
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "22",
+    "x-ratelimit-remaining-tokens": "2214",
+    "x-ratelimit-reset-requests": "18h43m12s",
+    "x-ratelimit-reset-tokens": "43.394s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-26T16:15:49.907+00:00",
+   "waited_s": 40.42,
+   "latency_s": 1.457,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "stop",
+   "message": {
+    "role": "assistant",
+    "content": "{\n  \"verdict\": \"diagnosed\",\n  \"causes\": [\n    {\n      \"name\": \"validation_regression\",\n      \"description\": \"A new checkout rule (rules-5) introduced in deployment ord\u2011r24 caused valid checkouts to be rejected as currency\u2011USD violations, leading to 422 responses and orders without a final outcome.\",\n      \"trigger\": \"ev-03061\",\n      \"evidence_for\": [\n        {\n          \"evidence_id\": \"ev-03668\",\n          \"kind\": \"direct\"\n        },\n        {\n          \"evidence_id\": \"ev-04780\",\n          \"kind\": \"direct\"\n        },\n        {\n          \"evidence_id\": \"ev-03100\",\n          \"kind\": \"direct\"\n        }\n      ],\n      \"evidence_against\": [\n        {\n          \"evidence_id\": \"ev-07866\",\n          \"kind\": \"circumstantial\"\n        }\n      ]\n    }\n  ],\n  \"evidence\": [\n    {\n      \"evidence_id\": \"ev-03061\",\n      \"kind\": \"direct\"\n    },\n    {\n      \"evidence_id\": \"ev-03668\",\n      \"kind\": \"direct\"\n    },\n    {\n      \"evidence_id\": \"ev-04780\",\n      \"kind\": \"direct\"\n    },\n    {\n      \"evidence_id\": \"ev-03100\",\n      \"kind\": \"direct\"\n    },\n    {\n      \"evidence_id\": \"ev-04266\",\n      \"kind\": \"direct\"\n    },\n    {\n      \"evidence_id\": \"ev-05463\",\n      \"kind\": \"direct\"\n    },\n    {\n      \"evidence_id\": \"ev-07823\",\n      \"kind\": \"direct\"\n    }\n  ],\n  \"missing_checks\": [\n    \"database connection pool health\",\n    \"payment provider latency monitoring\"\n  ],\n  \"next_step\": \"Rollback or fix the checkout.rules change introduced in ord\u2011r24 (rules\u20115) to stop rejecting valid checkouts, then monitor for reduction in rejected orders.\"\n}"
+   },
+   "usage": {
+    "queue_time": 0.158059363,
+    "prompt_tokens": 4653,
+    "prompt_time": 0.477646963,
+    "completion_tokens": 435,
+    "completion_time": 0.622588749,
+    "total_tokens": 5088,
+    "total_time": 1.100235712,
+    "prompt_tokens_details": {
+     "cached_tokens": 4352
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "21",
+    "x-ratelimit-remaining-tokens": "2124",
+    "x-ratelimit-reset-requests": "18h57m36s",
+    "x-ratelimit-reset-tokens": "44.07s"
+   },
+   "error": null
+  }
+ ]
+}

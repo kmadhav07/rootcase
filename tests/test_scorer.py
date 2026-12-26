@@ -87,6 +87,21 @@ def test_right_answers_have_nothing_wrong(world):
     assert counts(world, "no valid answer") == (0, 3)
 
 
+def test_only_the_cases_that_were_asked_count(world):
+    """A quota can stop a run. What was never asked is not a wrong answer."""
+    (world.answers / "case-003.json").unlink()
+    result = score(world.answers, world.labels, world.cases, ["case-001", "case-002"])
+
+    assert result.wrong == []
+    assert result.counts["verdict right"].of == 2
+
+
+@pytest.mark.parametrize("only", [["case-001"], ["case-001", "case-009"]])
+def test_only_cannot_hide_an_answer_or_name_an_unknown_case(world, only):
+    with pytest.raises(ValueError, match="case-00"):
+        score(world.answers, world.labels, world.cases, only)
+
+
 def test_a_false_alarm(world):
     world.answer("case-002", "diagnosed", "provider_timeout")
 
@@ -286,6 +301,9 @@ def test_text_of_an_answer_cannot_draw_on_the_terminal(world):
 # What the rules said at the end of M1. These answers are history and never change.
 SAVED = "answers/practice/rules-m1"
 DEVELOPMENT = ("--labels", "labels/development", "--cases", "cases/development")
+# The free quota ended these runs, so only the cases that were asked count.
+ASKED = (*DEVELOPMENT, "--only", "answers/development/llm-single/asked.txt")
+LOOP_1 = (*DEVELOPMENT, "--only", "answers/development/llm-tools-loop-1/asked.txt")
 
 
 def command(*arguments):
@@ -315,6 +333,9 @@ def test_the_saved_answers_still_give_the_saved_scores():
         ("answers/development/rules-m1", DEVELOPMENT),
         ("answers/development/rules-m2-try1", DEVELOPMENT),
         ("answers/development/rules-m2", DEVELOPMENT),
+        ("answers/development/llm-single", ASKED),
+        ("answers/development/llm-tools", ASKED),
+        ("answers/development/llm-tools-loop-1", LOOP_1),
     ],
 )
 def test_every_saved_try_still_gives_its_saved_score(saved, options):

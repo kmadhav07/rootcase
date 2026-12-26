@@ -201,9 +201,18 @@ def score_cause(
             )
 
 
-def score(answers: Path, labels: Path, cases: Path) -> Result:
-    """Score one answer for every label. The labels decide which cases count."""
+def score(
+    answers: Path, labels: Path, cases: Path, only: list[str] | None = None
+) -> Result:
+    """Score one answer for every label. The labels decide which cases count.
+
+    `only` names the cases that were asked, for a run that a quota ended.
+    """
     files = {file.stem: file for file in sorted(labels.glob("*.json"))}
+    if only is not None:
+        if unknown := sorted(set(only) - set(files)):
+            raise ValueError(f"{unknown[0]} has no label")
+        files = {case_id: file for case_id, file in files.items() if case_id in only}
     for file in sorted(answers.glob("*.json")):
         if file.stem not in files and file.stem != "grades":
             raise ValueError(f"{file.stem} has no label")
@@ -239,11 +248,15 @@ def main() -> int:
     parser.add_argument("answers", type=Path, help="a folder with one file per case")
     parser.add_argument("--labels", type=Path, default=Path("labels"))
     parser.add_argument("--cases", type=Path, default=Path("cases"))
+    parser.add_argument(
+        "--only", type=Path, metavar="FILE", help="the cases that were asked"
+    )
     options = parser.parse_args()
     if not options.answers.is_dir():
         parser.error(f"{options.answers} is not a folder")
     try:
-        result = score(options.answers, options.labels, options.cases)
+        only = options.only.read_text().split() if options.only else None
+        result = score(options.answers, options.labels, options.cases, only)
     except (OSError, ValueError) as error:
         print(f"error: {printable(str(error))}", file=sys.stderr)
         return 1
