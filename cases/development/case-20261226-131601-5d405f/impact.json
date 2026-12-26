@@ -1,0 +1,11 @@
+{
+  "status": "measured",
+  "cohort_rule": "orders that met a technical error, had no final answer 30 s after the first attempt, or need reconciliation, between start and cutoff",
+  "as_of": "2026-12-26T13:18:53.187000Z",
+  "counts": {},
+  "harmed": [],
+  "requests_without_order": {
+    "not_confirmed_saved": 0,
+    "rejected": 0
+  }
+}

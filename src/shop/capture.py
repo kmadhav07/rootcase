@@ -19,14 +19,16 @@ import sys
 import time
 import urllib.request
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from threading import Event, Thread
+from threading import Event, Thread, current_thread, main_thread
 from uuid import uuid4
 
 import psycopg
+from psycopg import sql
 from psycopg.rows import dict_row
 
 from shop import database
@@ -91,10 +93,29 @@ class Step:
     code: Path | None = None  # A folder with another `shop`. It needs a restart.
 
 
+@dataclass(frozen=True)
+class Spike:
+    """More customers for a while, on top of the usual rate."""
+
+    after: float
+    seconds: int
+    rate: int
+
+
+@dataclass(frozen=True)
+class Lock:
+    """Somebody outside the shop blocks all changes to a table, again and again."""
+
+    after: float
+    table: str
+    held_s: float
+    pause_s: float
+
+
 class Shop:
     """One database, one collector, Orders and Payments, used by this capture only."""
 
-    def __init__(self, environment: str, folder: Path):
+    def __init__(self, environment: str, folder: Path, revisions: dict | None = None):
         self.environment = environment
         self.folder = folder
         self.telemetry = folder / "telemetry.jsonl"
@@ -108,7 +129,9 @@ class Shop:
             self.ports[name] = listening.getsockname()[1]
         self.processes: dict[str, subprocess.Popen] = {}
         self.runs: list[dict[str, str]] = []  # Every start of a service.
-        self.revisions = {"orders": "ord-r1", "payments": "pay-r1"}
+        self.revisions = {
+            name: next(iter(own)) for name, own in (revisions or REVISIONS).items()
+        }
         self.settings = {
             "SHOP_DATABASE_PORT": str(self.ports["postgres"]),
             "SHOP_COLLECTOR_PORT": str(self.ports["collector"]),
@@ -118,24 +141,36 @@ class Shop:
             "SHOP_COLLECTOR": self.url("collector"),
             "SHOP_PAYMENTS": self.url("payments"),
         }
+        if revisions:
+            table = folder.resolve() / "revisions.json"
+            table.write_text(json.dumps(revisions, indent=2) + "\n")
+            self.settings["SHOP_REVISIONS"] = str(table)
 
     def url(self, name: str) -> str:
         return f"http://127.0.0.1:{self.ports[name]}"
 
     def compose(self, *command: str) -> str:
         # Its own session, so Ctrl-C reaches only this program, which then cleans up.
-        done = subprocess.run(
+        with subprocess.Popen(
             ["docker", "compose", "-p", self.environment, *command],
             cwd=ROOT,
             env=os.environ | self.settings,
-            capture_output=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
             text=True,
             start_new_session=True,
-            check=False,
-        )
-        if done.returncode:
-            raise RuntimeError(f"docker compose {command[0]}: {done.stderr.strip()}")
-        return done.stdout
+        ) as process:
+            try:
+                output, errors = process.communicate()
+            except BaseException:
+                # Docker works in a child process. If only the parent is stopped, the
+                # child can still start containers after the cleaning.
+                os.killpg(process.pid, signal.SIGKILL)
+                process.communicate()  # Until the child is gone too.
+                raise
+        if process.returncode:
+            raise RuntimeError(f"docker compose {command[0]}: {errors.strip()}")
+        return output
 
     def run(self, name: str, command: list[str], **settings: str) -> Path:
         starts = len(list(self.folder.glob(f"{name}*.log")))
@@ -353,7 +388,12 @@ def length_at(cutoff: float, file: Path) -> int:
 
 
 def load_command(
-    orders: str, rate: int, seconds: int, cutoff: float, summary: Path
+    orders: str,
+    rate: int,
+    seconds: int,
+    cutoff: float,
+    summary: Path,
+    spike: Spike | None = None,
 ) -> list[str]:
     settings = {
         "ORDERS": orders,
@@ -362,6 +402,12 @@ def load_command(
         "CUTOFF_MS": round(cutoff * 1000),
         "SUMMARY": summary,
     }
+    if spike:
+        settings |= {
+            "SPIKE_RATE": spike.rate,
+            "SPIKE_AFTER": spike.after,
+            "SPIKE_SECONDS": spike.seconds,
+        }
     command = ["k6", "run", "--quiet", "--no-usage-report", "--log-format", "raw"]
     command += ["--console-output", str(summary.with_name("presses.jsonl"))]
     for name, value in settings.items():
@@ -369,14 +415,52 @@ def load_command(
     return [*command, str(Path(__file__).with_name("load.js"))]
 
 
-def measure(shop: Shop, seconds: int, rate: int, steps: list[Step]) -> dict:
+@contextmanager
+def locking(shop: Shop, lock: Lock | None, start: float) -> Iterator[None]:
+    """Block the table until this ends. The shop is not told, so nothing records it."""
+    done = Event()
+
+    def work():
+        sleep_until(start + lock.after)
+        address = shop.settings["SHOP_DATABASE"]
+        table = sql.Identifier(*lock.table.split("."))
+        with psycopg.connect(address, user=database.ADMIN) as connection:
+            while not done.is_set():
+                with connection.transaction():
+                    connection.execute(
+                        sql.SQL("LOCK TABLE {} IN SHARE MODE").format(table)
+                    )
+                    done.wait(lock.held_s)
+                done.wait(lock.pause_s)
+
+    if lock is None:
+        yield
+        return
+    with ThreadPoolExecutor(1) as threads:
+        working = threads.submit(work)
+        try:
+            yield
+        finally:
+            done.set()
+        working.result()  # A lock that did not work must not go unnoticed.
+
+
+def measure(
+    shop: Shop,
+    seconds: int,
+    rate: int,
+    steps: list[Step],
+    spike: Spike | None = None,
+    lock: Lock | None = None,
+) -> dict:
     """Send the load, deploy, and note how long the file is at the cutoff."""
     summary = shop.folder / "k6.json"
     start = round(time.time() + 1, 3)
     cutoff = start + seconds
-    command = load_command(shop.url("orders"), rate, seconds, cutoff, summary)
+    orders = shop.url("orders")
+    command = load_command(orders, rate, seconds, cutoff, summary, spike)
 
-    with watching_memory(shop) as highest:
+    with watching_memory(shop) as highest, locking(shop, lock, start):
         sleep_until(start)
         shop.run("k6", command)
         print(f"sending {rate} checkouts a second for {seconds} s", flush=True)
@@ -407,17 +491,28 @@ def measure(shop: Shop, seconds: int, rate: int, steps: list[Step]) -> dict:
     }
 
 
-def capture(parent: Path, seconds: int, rate: int, steps: list[Step]) -> Path:
+def capture(
+    parent: Path,
+    seconds: int,
+    rate: int,
+    steps: list[Step],
+    revisions: dict | None = None,
+    spike: Spike | None = None,
+    lock: Lock | None = None,
+) -> Path:
     """Return the new folder. If anything goes wrong, no folder is left."""
+    if current_thread() is not main_thread():
+        # Cleaning up needs to hold back Ctrl-C. Find that out before anything starts.
+        raise RuntimeError("a capture needs a program of its own, not a thread")
     name = f"{datetime.now(UTC):%Y%m%d-%H%M%S}-{uuid4().hex[:6]}"
     partial = parent / f".partial-{name}"
     try:
         partial.mkdir(parents=True)
-        shop = Shop(f"shop-{name}", partial)
+        shop = Shop(f"shop-{name}", partial, revisions)
         print(f"starting {shop.environment}", flush=True)
         try:
             shop.start()
-            facts = measure(shop, seconds, rate, steps)
+            facts = measure(shop, seconds, rate, steps, spike, lock)
             shop.stop("orders")
             shop.stop("payments")
             shop.compose("stop", "collector")  # It writes what it still holds.

@@ -1,0 +1,26 @@
+{
+  "case_id": "case-20261226-132657-2cde3b",
+  "mechanism": null,
+  "trigger": null,
+  "expected_verdict": "insufficient_evidence",
+  "reference_evidence": [
+    "ev-14048",
+    "ev-14050",
+    "ev-14052",
+    "ev-14054",
+    "ev-14056",
+    "ev-14058",
+    "ev-14060",
+    "ev-14062"
+  ],
+  "trigger_evidence": null,
+  "harmed": [],
+  "harmed_unclear": [
+    "f6695f34-3f83-4b58-a315-4d645b34aeec",
+    "1c18451f-f912-4f2c-ad08-6ac869fd488a",
+    "c538bddd-2a30-40fe-a432-46feeadf29c4",
+    "daa57531-479c-4b95-ac09-54594d2eca55",
+    "0f294ffb-0ee5-400d-8b95-90fd30af0a31",
+    "a75fb3f1-e5a7-4ec3-9131-5aef851ef3e9"
+  ]
+}

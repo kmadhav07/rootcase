@@ -5,7 +5,9 @@ by hand. Most changes are harmless. New settings are switched while the service 
 code needs a restart: whoever starts the service then says which revision it replaces.
 """
 
+import json
 import os
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
@@ -81,6 +83,14 @@ REVISIONS = {
         },
     },
 }
+# A capture can bring its own table, so that a name does not mean the same every time.
+if own_table := os.environ.get("SHOP_REVISIONS"):
+    REVISIONS = json.loads(Path(own_table).read_text())
+
+
+def first(service: str) -> str:
+    """The revision that a service starts with."""
+    return os.environ.get("SHOP_REVISION") or next(iter(REVISIONS[service]))
 
 
 def diff(old: dict[str, str], new: dict[str, str]) -> list[str]:
@@ -114,9 +124,7 @@ def allow_switching(app: FastAPI, telemetry: Telemetry) -> None:
         )
 
     if replaced := os.environ.get("SHOP_REPLACES"):
-        revision = os.environ["SHOP_REVISION"]
-        telemetry.switch(revision)
-        deploy(revision, replaced)
+        deploy(telemetry.revision, replaced)
 
     @app.post("/revision")
     def switch(wanted: Switch) -> dict[str, str]:

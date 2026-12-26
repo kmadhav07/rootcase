@@ -1,0 +1,21 @@
+{"recipe": 1, "capture": "capture-20261226-131329-786ab8", "result": "sealed", "case": "case-20261226-131329-786ab8", "reasons": []}
+{"recipe": 2, "capture": "capture-20261226-131329-be53fc", "result": "sealed", "case": "case-20261226-131329-be53fc", "reasons": []}
+{"recipe": 4, "capture": "capture-20261226-131608-2ef032", "result": "sealed", "case": "case-20261226-131608-2ef032", "reasons": []}
+{"recipe": 3, "capture": "capture-20261226-131601-5d405f", "result": "sealed", "case": "case-20261226-131601-5d405f", "reasons": []}
+{"recipe": 6, "capture": "capture-20261226-131857-dc3079", "result": "sealed", "case": "case-20261226-131857-dc3079", "reasons": []}
+{"recipe": 5, "capture": "capture-20261226-131831-181688", "result": "sealed", "case": "case-20261226-131831-181688", "reasons": []}
+{"recipe": 7, "capture": "capture-20261226-132107-4b9db0", "result": "sealed", "case": "case-20261226-132107-4b9db0", "reasons": []}
+{"recipe": 8, "capture": "capture-20261226-132214-b9e09d", "result": "rejected", "reasons": ["1 customers had trouble before the fault"]}
+{"recipe": 9, "capture": "capture-20261226-132318-9faeba", "result": "sealed", "case": "case-20261226-132318-9faeba", "reasons": []}
+{"recipe": 10, "capture": "capture-20261226-132541-80dc92", "result": "sealed", "case": "case-20261226-132541-80dc92", "reasons": []}
+{"recipe": 11, "capture": "capture-20261226-132657-2cde3b", "result": "sealed", "case": "case-20261226-132657-2cde3b", "reasons": []}
+{"recipe": 12, "capture": "capture-20261226-132824-f9f1ad", "result": "sealed", "case": "case-20261226-132824-f9f1ad", "reasons": []}
+{"recipe": 14, "capture": "capture-20261226-133141-2129ad", "result": "sealed", "case": "case-20261226-133141-2129ad", "reasons": []}
+{"recipe": 13, "capture": "capture-20261226-133049-e0f5b2", "result": "sealed", "case": "case-20261226-133049-e0f5b2", "reasons": []}
+{"recipe": 16, "capture": "capture-20261226-133414-3dccff", "result": "sealed", "case": "case-20261226-133414-3dccff", "reasons": []}
+{"recipe": 15, "capture": "capture-20261226-133404-bbeb60", "result": "sealed", "case": "case-20261226-133404-bbeb60", "reasons": []}
+{"recipe": 17, "capture": "capture-20261226-133647-e63c7c", "result": "sealed", "case": "case-20261226-133647-e63c7c", "reasons": []}
+{"recipe": 18, "capture": "capture-20261226-133717-4b684c", "result": "sealed", "case": "case-20261226-133717-4b684c", "reasons": []}
+{"recipe": 19, "capture": "capture-20261226-133947-1fc880", "result": "sealed", "case": "case-20261226-133947-1fc880", "reasons": []}
+{"recipe": 20, "capture": "capture-20261226-134028-6455fe", "result": "sealed", "case": "case-20261226-134028-6455fe", "reasons": []}
+{"recipe": 8, "capture": "capture-20261226-134324-489a6e", "result": "sealed", "case": "case-20261226-134324-489a6e", "reasons": []}

@@ -1,0 +1,80 @@
+{
+  "number": 3,
+  "kind": "healthy",
+  "why": "Nothing is wrong. A release and more customers coincide.",
+  "happens_at": 63,
+  "seconds": 166,
+  "trigger": null,
+  "revisions": {
+    "orders": {
+      "ord-r25": {
+        "receipt.title": "Your order is on its way",
+        "receipt.footer": "help-centre-and-returns",
+        "receipt.send": "in_batches",
+        "receipt.greeting": "same_for_all",
+        "checkout.rules": "rules-6",
+        "code.build": "orders-152",
+        "docs.runbook": "orders-1"
+      },
+      "ord-r27": {
+        "receipt.title": "Thanks for your order",
+        "receipt.footer": "help-centre-and-returns",
+        "receipt.send": "in_batches",
+        "receipt.greeting": "same_for_all",
+        "checkout.rules": "rules-4",
+        "code.build": "orders-154",
+        "docs.runbook": "orders-1"
+      },
+      "ord-r29": {
+        "receipt.title": "Thanks for your order",
+        "receipt.footer": "help-centre-and-returns",
+        "receipt.send": "after_answer",
+        "receipt.greeting": "same_for_all",
+        "checkout.rules": "rules-6",
+        "code.build": "orders-155",
+        "docs.runbook": "orders-1"
+      }
+    },
+    "payments": {
+      "pay-r26": {
+        "fraud.review": "after_answer",
+        "statement.text": "SHOP ONLINE STORE",
+        "statement.language": "en-and-hi",
+        "report.time": "05:00",
+        "code.build": "payments-132",
+        "docs.runbook": "payments-5"
+      },
+      "pay-r28": {
+        "fraud.review": "next_morning",
+        "statement.text": "SHOP ONLINE",
+        "statement.language": "en",
+        "report.time": "05:00",
+        "code.build": "payments-133",
+        "docs.runbook": "payments-5"
+      }
+    }
+  },
+  "steps": [
+    {
+      "after": 7.0,
+      "service": "orders",
+      "revision": "ord-r27"
+    },
+    {
+      "after": 63.0,
+      "service": "orders",
+      "revision": "ord-r29"
+    },
+    {
+      "after": 66.0,
+      "service": "payments",
+      "revision": "pay-r28"
+    }
+  ],
+  "spike": {
+    "after": 63.0,
+    "seconds": 38,
+    "rate": 19
+  },
+  "lock": null
+}

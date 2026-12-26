@@ -39,6 +39,7 @@ CHARGES = {
 class Result:
     compared: int = 0
     too_close: list[str] = field(default_factory=list)
+    harmed: list[str] = field(default_factory=list)  # By the ledger and k6 alone.
     differences: list[str] = field(default_factory=list)
 
 
@@ -157,6 +158,8 @@ def compare(capture: Path, impact: ImpactV2) -> Result:
             result.too_close.append(order_id)
             continue
         result.compared += 1
+        if customer.harm:
+            result.harmed.append(order_id)
         if in_list is None:
             if customer.harm:
                 problem = f"{order_id}: {customer.harm}, but it is not in the list"

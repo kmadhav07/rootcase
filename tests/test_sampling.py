@@ -221,7 +221,9 @@ def test_a_sealed_case_says_what_was_left_out(tmp_path):
     [gap] = [gap for gap in case.manifest.known_gaps if "keep the case small" in gap]
     assert gap == (
         f"{400 - kept['log']} of 400 logs and {400 - kept['trace']} of 400 traces were "
-        "left out to keep the case small. The metrics and the impact cover all of them."
+        "left out to keep the case small. The metrics and the impact cover all of them. "
+        "What is left is a mix of every kind of answer, so rare ones look common: read "
+        "shares from the metrics only."
     )
     requests = [
         i for i in case.evidence if i.payload.get("name") == "checkout_requests"

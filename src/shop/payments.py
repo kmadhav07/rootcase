@@ -14,11 +14,11 @@ from pydantic import Field
 
 from shop import database
 from shop.money import Payment
-from shop.revisions import REVISIONS, allow_switching
+from shop.revisions import REVISIONS, allow_switching, first
 from shop.telemetry import Telemetry, observe
 from shop.threads import allow_many
 
-telemetry = Telemetry("payments", "pay-r1")
+telemetry = Telemetry("payments", first("payments"))
 
 
 class Charge(Payment):
