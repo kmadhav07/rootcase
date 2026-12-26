@@ -1,0 +1,47 @@
+{
+ "date": "2026-12-26",
+ "result": "pass",
+ "reasons": [],
+ "swap_first_mb": 0.0,
+ "swap_last_mb": 0.0,
+ "swap_highest_mb": 0.0,
+ "mac": {
+  "docker_memory": 2068586496,
+  "docker_cpus": 4,
+  "chrome_running": false,
+  "hours_since_restart": 0.2,
+  "k6_installed": true,
+  "busy_ports": []
+ },
+ "seconds": 900,
+ "containers": {
+  "collector": {
+   "running": true,
+   "oom_killed": false,
+   "restarts": 0
+  },
+  "postgres": {
+   "running": true,
+   "oom_killed": false,
+   "restarts": 0
+  }
+ },
+ "killed_in_logs": false,
+ "load": {
+  "finished": 8999,
+  "dropped": 1,
+  "failed": 0
+ },
+ "expected_requests": 9000,
+ "spans": 36000,
+ "swap_before": 0.0,
+ "capture": "capture-20261226-105105-b29c99",
+ "rejected": null,
+ "highest_memory_mb": {
+  "collector": 247.6,
+  "k6": 57.7,
+  "orders": 65.8,
+  "payments": 64.4,
+  "postgres": 81.8
+ }
+}
