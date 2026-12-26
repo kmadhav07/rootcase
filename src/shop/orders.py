@@ -6,7 +6,10 @@ uv run uvicorn shop.orders:app --port 8001
 import hashlib
 import json
 import os
-from contextlib import asynccontextmanager
+import random
+import time
+from collections.abc import Iterator
+from contextlib import asynccontextmanager, contextmanager
 from typing import Annotated
 from uuid import UUID, uuid4
 
@@ -18,13 +21,16 @@ from pydantic import Field
 
 from shop import database
 from shop.money import Payment
-from shop.revisions import allow_switching
+from shop.revisions import REVISIONS, allow_switching
 from shop.telemetry import Telemetry, observe, trace_header
+from shop.threads import allow_many
 
 Name = Annotated[str, Field(pattern=r"^[A-Za-z0-9_-]{1,64}$")]
 STATES = {"charged": "confirmed", "declined": "declined", "refused": "failed"}
 ANSWERS = {"confirmed": 201, "declined": 402, "failed": 502, "pending": 504}
 PATIENCE = 2  # Seconds to wait for Payments.
+POOL_USAGE = ("pool_size", "pool_available", "requests_waiting")
+CURRENCIES = {"rules-4": {"INR", "USD"}, "rules-5": {"INR"}}
 
 telemetry = Telemetry("orders", "ord-r1")
 
@@ -40,9 +46,15 @@ class Checkout(Payment):
         text = json.dumps(self.payment(), sort_keys=True)
         return hashlib.sha256(text.encode()).hexdigest()
 
+    def reference(self) -> str:
+        """The same for each attempt of one checkout. It does not say whose it is."""
+        text = f"{self.customer_id}\n{self.checkout_key}"
+        return hashlib.sha256(text.encode()).hexdigest()[:16]
+
 
 @asynccontextmanager
 async def life(app: FastAPI):
+    await allow_many()
     address = os.environ.get("SHOP_PAYMENTS", "http://127.0.0.1:8002")
     with (
         database.pool("orders", role="orders_app") as app.state.database,
@@ -66,7 +78,13 @@ allow_switching(app, telemetry)
 @app.exception_handler(psycopg.OperationalError)
 def database_unavailable(request: Request, error: psycopg.OperationalError):
     """The card may already be charged, so this never says that the payment failed."""
-    telemetry.log("database unavailable", "ERROR", error=type(error).__name__)
+    usage = app.state.database.get_stats()
+    telemetry.log(
+        "database unavailable",
+        "ERROR",
+        error=type(error).__name__,
+        **{name: usage[name] for name in POOL_USAGE},
+    )
     detail = "not confirmed: the database is unavailable. Send the same request again"
     return JSONResponse({"detail": detail}, status_code=503)
 
@@ -79,15 +97,69 @@ def health(response: Response) -> dict[str, str]:
     return {"service": "orders", "database": "ok" if available else "unavailable"}
 
 
+def setting(name: str) -> str:
+    return REVISIONS["orders"][telemetry.revision_now()][name]
+
+
+@contextmanager
+def database_work(name: str) -> Iterator[psycopg.Connection]:
+    """Time some work with a connection. The wait to get one is written down apart."""
+    with telemetry.span(name) as fields:
+        started = time.monotonic()
+        with app.state.database.connection() as connection:
+            fields["waited_ms"] = round((time.monotonic() - started) * 1000)
+            yield connection
+
+
+def check_rules(checkout: Checkout) -> None:
+    if checkout.currency not in CURRENCIES[setting("checkout.rules")]:
+        telemetry.log(
+            "checkout refused", "WARN", rule="currency", currency=checkout.currency
+        )
+        raise HTTPException(422, "this currency is not accepted")
+
+
+def count_earlier_orders(checkout: Checkout) -> None:
+    """For the greeting of a returning customer. The database takes one to two seconds.
+
+    Simulated: a real search through millions of orders would only heat the computer.
+    """
+    with database_work("db: count earlier orders") as connection:
+        connection.execute(
+            """
+            SELECT pg_sleep(%s),
+                   (SELECT count(*) FROM orders.orders WHERE customer_id = %s)
+            """,
+            (random.uniform(1, 2), checkout.customer_id),
+        )
+
+
+def send_receipt() -> None:
+    """A simulated mail server. It takes one to two seconds."""
+    with telemetry.span("send receipt"):
+        time.sleep(random.uniform(1, 2))
+
+
+def save_outcome(order_id: UUID, state: str) -> None:
+    with database_work("db: save outcome") as connection:
+        connection.execute(
+            """
+            UPDATE orders.orders SET state = %s
+            WHERE id = %s AND state = 'pending'
+            """,
+            (state, order_id),
+        )
+        # Receipts that are sent after the answer are not simulated.
+        if state == "confirmed" and setting("receipt.send") == "with_confirmation":
+            send_receipt()
+
+
 def save_order(checkout: Checkout) -> tuple[bool, tuple]:
     """Save the order, or find the one that already has this customer and key.
 
     The first value is True if the order is new.
     """
-    with (
-        telemetry.span("db: save order and operation"),
-        app.state.database.connection() as connection,
-    ):
+    with database_work("db: save order and operation") as connection:
         added = connection.execute(
             """
             INSERT INTO orders.orders (id, customer_id, checkout_key, fingerprint,
@@ -172,6 +244,12 @@ def pay(operation_id: UUID, payment: dict, is_new: bool) -> str:
 
 @app.post("/checkout", status_code=201)
 def create_checkout(checkout: Checkout, response: Response) -> dict:
+    # Before the database is needed, so that a request which fails there can be linked to
+    # the same customer's next attempt.
+    telemetry.log("checkout received", checkout=checkout.reference())
+    check_rules(checkout)
+    if setting("receipt.greeting") == "by_earlier_orders":
+        count_earlier_orders(checkout)
     is_new, (order_id, fingerprint, operation_id, state) = save_order(checkout)
     telemetry.log(f"order {'saved' if is_new else 'found'}", order=str(order_id))
     if fingerprint != checkout.fingerprint():
@@ -182,14 +260,7 @@ def create_checkout(checkout: Checkout, response: Response) -> dict:
         payment = {"order_id": str(order_id), **checkout.payment()}
         state = pay(operation_id, payment, is_new)
         if state != "pending":
-            with app.state.database.connection() as connection:
-                connection.execute(
-                    """
-                    UPDATE orders.orders SET state = %s
-                    WHERE id = %s AND state = 'pending'
-                    """,
-                    (state, order_id),
-                )
+            save_outcome(order_id, state)
 
     response.status_code = ANSWERS[state]
     return {

@@ -30,18 +30,25 @@ class Request:
 
     def __init__(self):
         self.began: datetime | None = None
+        self.checkout: str | None = None  # The same for each attempt of a customer.
         self.order_id: str | None = None
         self.status: int | None = None  # None: it had not ended.
-        self.had_no_connection = False
+        self.tried_to_save = False
+        self.refused_by_a_rule = False
 
     @property
     def met_an_error(self) -> bool:
         return self.status is not None and self.status >= 500
 
     @property
-    def was_refused(self) -> bool:
-        """The request itself was wrong."""
-        return self.status is not None and 400 <= self.status < 500
+    def was_malformed(self) -> bool:
+        is_refused = self.status is not None and 400 <= self.status < 500
+        return is_refused and not self.refused_by_a_rule
+
+    @property
+    def was_rejected(self) -> bool:
+        """It has ended, and it is certain that no order was saved."""
+        return self.status is not None and not self.tried_to_save
 
 
 def read_requests(records: Iterable[Record], cutoff: datetime) -> list[Request]:
@@ -55,14 +62,24 @@ def read_requests(records: Iterable[Record], cutoff: datetime) -> list[Request]:
             and record.fields.get("path") == "/checkout"
         ):
             request.began = time_of(record.time_ns)
+        elif record.name == "checkout received":
+            request.checkout = record.fields["checkout"]
         elif record.name in ("order saved", "order found"):
             request.order_id = record.fields["order"]
         elif record.name == "POST /checkout":
             request.status = record.fields["status"]
         elif record.name == SAVING:
             # Without a connection, nothing was sent to the database.
-            request.had_no_connection = record.fields.get("error") == "PoolTimeout"
-    return [request for request in requests.values() if request.began]
+            request.tried_to_save = record.fields.get("error") != "PoolTimeout"
+        elif record.name == "checkout refused":
+            request.refused_by_a_rule = True
+    checkouts = [request for request in requests.values() if request.began]
+    # An attempt that failed before the order was saved belongs to it all the same.
+    orders = {own.checkout: own.order_id for own in checkouts if own.order_id}
+    for request in checkouts:
+        if request.checkout and not request.order_id:
+            request.order_id = orders.get(request.checkout)
+    return checkouts
 
 
 def state_of(order: Order, is_past_deadline: bool) -> str:
@@ -90,7 +107,7 @@ def count_impact(
     for request in read_requests(records, cutoff):
         if request.order_id:
             attempts[request.order_id].append(request)
-        elif not request.was_refused:
+        elif not request.was_malformed:
             without_order.append(request)
 
     harmed = []
@@ -113,7 +130,7 @@ def count_impact(
                 )
             )
 
-    rejected = sum(request.had_no_connection for request in without_order)
+    rejected = sum(request.was_rejected for request in without_order)
     return ImpactV2(
         status="measured",
         cohort_rule=RULE,

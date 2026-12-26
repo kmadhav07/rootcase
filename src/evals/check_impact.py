@@ -132,11 +132,22 @@ def compare(capture: Path, impact: ImpactV2) -> Result:
         presses[press["amount_minor"]].append(press)
     for charge in rows(capture / "ledger.jsonl"):
         charges[charge["order_id"]].append(charge)
+    first_saved = {}
+    for change in rows(capture / "history.jsonl"):
+        first_saved.setdefault(change["order_id"], seconds(change["since"]))
     listed = {order.order_id: order for order in impact.harmed}
 
-    result, orders = Result(), rows(capture / "orders.jsonl")
+    result, orders, close = Result(), rows(capture / "orders.jsonl"), []
     for order in orders:
-        order_id, own = order["order_id"], presses.pop(order["amount_minor"], [])
+        order_id, amount = order["order_id"], order["amount_minor"]
+        if abs(first_saved[order_id] - cutoff) < MARGIN:
+            listed.pop(order_id, None)
+            result.too_close.append(order_id)
+            close += presses.pop(amount, [])
+            continue
+        if first_saved[order_id] > cutoff:
+            continue  # At the cutoff, this customer had no order yet.
+        own = presses.pop(amount, [])
         if not own:
             result.differences.append(f"{order_id}: k6 has no customer for this order")
             continue
@@ -158,17 +169,17 @@ def compare(capture: Path, impact: ImpactV2) -> Result:
             result.differences.append(f"{order_id}: {problem}")
     result.differences += [f"{order_id}: there is no such order" for order_id in listed]
 
-    # Who is left pressed "Pay", but no order was ever saved for them.
-    lost = sum(
-        is_error(press) and press["ended"] < cutoff - MARGIN
-        for own in presses.values()
-        for press in own
-    )
+    # Who is left pressed "Pay", but had no order at the cutoff. k6 sends only valid
+    # checkouts, so whatever the answer was, it was not the customer's mistake.
+    left = [press for own in presses.values() for press in own]
+    fewest = sum(press["ended"] < cutoff - MARGIN for press in left)
+    most = sum(press["began"] < cutoff for press in left + close)
     without = impact.requests_without_order
-    if lost > without.not_confirmed_saved + without.rejected:
+    counted = without.not_confirmed_saved + without.rejected
+    if not fewest <= counted <= most:
         result.differences.append(
-            f"k6 saw {lost} errors of customers without an order, but the case has only "
-            f"{without.not_confirmed_saved + without.rejected} such requests"
+            f"the case has {counted} requests without an order, but k6 sent "
+            f"{fewest} to {most} for customers who had none"
         )
     return result
 

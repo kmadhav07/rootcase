@@ -341,10 +341,19 @@ def test_each_request_logs_its_order_as_soon_as_it_is_known(shop):
     request = [r for r in records if r.trace_id == saved.trace_id and r.kind == "log"]
     request = [r.name for r in request if r.service == "orders"]
     # The start comes first, because the order is only known after the database answers.
-    assert request == ["request started", "order saved"]
+    assert request == ["request started", "checkout received", "order saved"]
     # Known before the money is asked for, so an order without an answer has a name too.
     [call_payments] = [
         r for r in records if r.trace_id == saved.trace_id and r.name == "call payments"
     ]
     assert saved.time_ns <= call_payments.time_ns
-    assert body["customer_id"].encode() not in text
+    received = [
+        r.fields["checkout"]
+        for r in records
+        if r.trace_id in traces and r.name == "checkout received"
+    ]
+    # Both requests have the same reference, and it does not say whose it is.
+    assert len(received) == 2
+    assert len(set(received)) == 1
+    for private in (body["customer_id"], body["checkout_key"]):
+        assert private.encode() not in text

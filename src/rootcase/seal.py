@@ -23,7 +23,6 @@ from pathlib import Path
 
 from pydantic import AwareDatetime, BaseModel, NonNegativeInt
 
-from rootcase.case import ImpactV2
 from rootcase.impact import count_impact
 from rootcase.replay import load_case, printable
 from rootcase.snapshot import orders_at
@@ -253,15 +252,6 @@ def known_gaps(
     return gaps
 
 
-def impact_gaps(impact: ImpactV2) -> list[str]:
-    without = impact.requests_without_order
-    if not without.rejected + without.not_confirmed_saved:
-        return []
-    return [
-        "Nothing links a request without an order to a later order of the same customer."
-    ]
-
-
 def as_json(data: dict) -> str:
     return json.dumps(data, ensure_ascii=False, indent=2) + "\n"
 
@@ -335,10 +325,7 @@ def seal(folder: Path, cases: Path) -> Path:
             name: hashlib.sha256(data).hexdigest() for name, data in files.items()
         },
         "item_counts": {"evidence.jsonl": len(evidence)},
-        "known_gaps": [
-            *known_gaps(everything, known, arrived != whole_lines, capture),
-            *impact_gaps(impact),
-        ],
+        "known_gaps": known_gaps(everything, known, arrived != whole_lines, capture),
     }
     files["manifest.json"] = as_json(manifest).encode()
 

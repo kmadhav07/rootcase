@@ -95,9 +95,7 @@ def mixed(number, earlier):
 
 
 def always_as_slow_as_possible(number, earlier):
-    time.sleep(
-        8
-    )  # Two seconds each for the database, the charge, the lookup, and again.
+    time.sleep(12)  # Longer than any customer waits.
     return 504
 
 
@@ -126,7 +124,7 @@ def runs(tmp_path_factory):
         waiting = {
             "mixed": threads.submit(customers_at_a_stand_in, folder / "a", 20, mixed),
             "slow": threads.submit(
-                customers_at_a_stand_in, folder / "b", 40, always_as_slow_as_possible
+                customers_at_a_stand_in, folder / "b", 46, always_as_slow_as_possible
             ),
             "late": threads.submit(charges_of_a_late_provider, folder / "c"),
         }
@@ -166,6 +164,12 @@ def test_a_customer_waits_before_pressing_again(runs):
     assert len({round(pause) for pause in pauses}) >= 3
 
 
+def test_a_customer_gives_up_after_ten_seconds_without_an_answer(runs):
+    _, load, _ = runs["slow"]
+
+    assert set(load["statuses"]) == {"0"}
+
+
 def test_nobody_presses_after_the_cutoff(runs):
     for name in ("mixed", "slow"):
         presses, _, cutoff = runs[name]
@@ -198,7 +202,7 @@ def test_new_customers_arrive_at_a_constant_rate_however_many_try_again(runs):
     each_second = Counter(int(began - first[0]) for began in first)
     # The last second may be cut off by the cutoff.
     counts = [each_second[second] for second in range(max(each_second))]
-    assert len(counts) >= 36  # Longer than the longest visit, which is 34 seconds.
+    assert len(counts) >= 42  # Longer than the longest visit, which is 40 seconds.
     assert all(abs(count - RATE) <= 2 for count in counts), counts
 
 

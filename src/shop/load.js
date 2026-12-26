@@ -11,9 +11,9 @@ const ATTEMPTS = 3; // Most people give up after a few errors, and the load stay
 // an outage does not end in one big wave.
 const SHORTEST_PAUSE = 2;
 const LONGEST_PAUSE = 5;
-// Orders can wait 2 s for each of four things: the database twice, the charge, the lookup.
-const SLOWEST_ANSWER = 8;
-const LONGEST_VISIT = ATTEMPTS * SLOWEST_ANSWER + (ATTEMPTS - 1) * LONGEST_PAUSE;
+// Nobody waits longer than this for an answer. Then the customer sees an error.
+const PATIENCE = 10;
+const LONGEST_VISIT = ATTEMPTS * PATIENCE + (ATTEMPTS - 1) * LONGEST_PAUSE;
 
 const rate = Number(__ENV.RATE);
 // Each customer keeps one k6 user busy. With fewer users, new customers would not arrive.
@@ -74,6 +74,7 @@ function pay(checkout) {
   const began = Date.now() / 1000;
   const answer = http.post(`${__ENV.ORDERS}/checkout`, JSON.stringify(checkout), {
     headers: { 'Content-Type': 'application/json' },
+    timeout: `${PATIENCE}s`,
   });
   const ended = Date.now() / 1000;
   (ended * 1000 < cutoff ? finished : open).add(1);
