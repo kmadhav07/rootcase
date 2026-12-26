@@ -16,12 +16,12 @@ Four of the twenty cases, one for each fault, picked and ordered by chance. Writ
 
 ## case-20261226-171345-fee057
 
-- Verdict:
-- What went wrong, in my own words:
-- The change that began it (evidence ID):
-- The records that convinced me (evidence IDs):
-- What speaks against it, or what I could not explain:
-- Help I had:
+- Verdict: Diagnosed — database connection pool starvation.
+- What went wrong, in my own words: Orders started sending receipts during order confirmation, apparently holding database connections while doing so. This exhausted the connection pool, causing requests to queue and eventually return HTTP 503 errors.
+- The change that began it (evidence ID): ev-03475 at 17:14:50.325, Orders r12 to r14. receipt.send changed from with_statement to with_confirmation.
+- The records that convinced me (evidence IDs): ev-03477: The previous revision completed in 22 ms. ev-03483: Saving the outcome took 1,573 ms, including 1,571 ms spent sending the receipt. ev-04268: Saving the order took 1,419 ms, of which 1,415 ms was spent waiting for a connection. ev-03958: All 10 connections were occupied, with 26 requests waiting. ev-12721: The request timed out before saving the order or calling Payments.
+- What speaks against it, or what I could not explain: A slow query could also cause pool exhaustion, but the traces show most of the delay came from waiting for connections and sending receipts. Payments remained fast with zero errors. The exact connection holding behavior should still be confirmed from the code.
+- Help I had: AI-assisted investigation using ChatGPT. Claude showed the evidence as tables and gave no hints.
 - After opening the label:
 
 ## case-20261226-173042-49c682
