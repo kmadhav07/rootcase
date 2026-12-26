@@ -87,6 +87,21 @@ def test_right_answers_have_nothing_wrong(world):
     assert counts(world, "no valid answer") == (0, 3)
 
 
+def test_only_the_cases_that_were_asked_count(world):
+    """A quota can stop a run. What was never asked is not a wrong answer."""
+    (world.answers / "case-003.json").unlink()
+    result = score(world.answers, world.labels, world.cases, ["case-001", "case-002"])
+
+    assert result.wrong == []
+    assert result.counts["verdict right"].of == 2
+
+
+@pytest.mark.parametrize("only", [["case-001"], ["case-001", "case-009"]])
+def test_only_cannot_hide_an_answer_or_name_an_unknown_case(world, only):
+    with pytest.raises(ValueError, match="case-00"):
+        score(world.answers, world.labels, world.cases, only)
+
+
 def test_a_false_alarm(world):
     world.answer("case-002", "diagnosed", "provider_timeout")
 
