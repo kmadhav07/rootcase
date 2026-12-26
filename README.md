@@ -18,7 +18,7 @@ It prints the time window, the evidence in the order it was captured, the affect
 
 ## Start the shop
 
-The shop is the small system that RootCase will investigate. So far it can take a checkout: Orders saves the order, then Payments charges a made-up card. It does not handle lost answers or crashes yet. You need Docker.
+The shop is the small system that RootCase will investigate. So far it can take a checkout: Orders saves the order, then Payments charges a made-up card. If an answer gets lost or a service crashes, sending the same checkout again never charges twice. You need Docker.
 
 ```
 docker compose up -d --wait

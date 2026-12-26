@@ -8,10 +8,12 @@ import json
 import os
 from contextlib import asynccontextmanager
 from typing import Annotated
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import httpx
+import psycopg
 from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.responses import JSONResponse
 from pydantic import Field
 
 from shop import database
@@ -62,6 +64,13 @@ async def log_first(request: Request, call_next):
     return await call_next(request)
 
 
+@app.exception_handler(psycopg.OperationalError)
+def database_unavailable(request: Request, error: psycopg.OperationalError):
+    """The card may already be charged, so this never says that the payment failed."""
+    detail = "not confirmed: the database is unavailable. Send the same request again"
+    return JSONResponse({"detail": detail}, status_code=503)
+
+
 @app.get("/health")
 def health(response: Response) -> dict[str, str]:
     available = database.is_available(app.state.database, "orders.orders")
@@ -70,10 +79,13 @@ def health(response: Response) -> dict[str, str]:
     return {"service": "orders", "database": "ok" if available else "unavailable"}
 
 
-def save_order(checkout: Checkout) -> tuple:
-    """Save the order, or find the one that already has this customer and key."""
+def save_order(checkout: Checkout) -> tuple[bool, tuple]:
+    """Save the order, or find the one that already has this customer and key.
+
+    The first value is True if the order is new.
+    """
     with app.state.database.connection() as connection:
-        connection.execute(
+        added = connection.execute(
             """
             INSERT INTO orders.orders (id, customer_id, checkout_key, fingerprint,
                                        payment_operation_id, amount_minor, currency)
@@ -90,33 +102,69 @@ def save_order(checkout: Checkout) -> tuple:
                 checkout.currency,
             ),
         )
-        return connection.execute(
+        order = connection.execute(
             """
             SELECT id, fingerprint, payment_operation_id, state FROM orders.orders
             WHERE customer_id = %s AND checkout_key = %s
             """,
             (checkout.customer_id, checkout.checkout_key),
         ).fetchone()
+        return added.rowcount == 1, order
+
+
+def ask_payments(method: str, path: str, body: dict | None = None) -> str:
+    """Return the status that Payments gives, or "unknown" without a usable answer."""
+    try:
+        answer = app.state.payments.request(method, path, json=body)
+    except httpx.RequestError:  # Too late, cut off or not reachable.
+        return "unknown"
+    if answer.is_server_error:
+        return "unknown"
+    if answer.status_code != 404:  # A lookup answers 404 with the status "not_found".
+        answer.raise_for_status()
+    return answer.json()["status"]
+
+
+def pay(operation_id: UUID, payment: dict, is_new: bool) -> str:
+    """Return the order's new state. It stays "pending" while the outcome is unknown.
+
+    Every attempt sends the same operation ID, so Payments charges at most once.
+    """
+    lookup = f"/charges/{operation_id}"
+    if not is_new:
+        # An earlier attempt may have charged already, so ask before sending again.
+        status = ask_payments("GET", lookup)
+        if status == "unknown" or status in STATES:
+            return STATES.get(status, "pending")
+
+    charge = {"operation_id": str(operation_id), **payment}
+    status = ask_payments("POST", "/charges", charge)
+    if status == "unknown":
+        status = ask_payments("GET", lookup)
+    return STATES.get(status, "pending")
 
 
 @app.post("/checkout", status_code=201)
 def create_checkout(checkout: Checkout, response: Response) -> dict:
-    order_id, fingerprint, operation_id, state = save_order(checkout)
+    is_new, (order_id, fingerprint, operation_id, state) = save_order(checkout)
     if fingerprint != checkout.fingerprint():
         raise HTTPException(409, "this checkout key has a different payload")
 
     if state == "pending":
-        # No database connection is held here, because Payments may be slow. Repeats
-        # send the same operation ID, so Payments charges once however many arrive.
-        charge = {"operation_id": str(operation_id), **checkout.payment()}
-        answer = app.state.payments.post("/charges", json=charge).raise_for_status()
-        state = STATES[answer.json()["status"]]
-        with app.state.database.connection() as connection:
-            connection.execute(
-                "UPDATE orders.orders SET state = %s WHERE id = %s AND state = 'pending'",
-                (state, order_id),
-            )
+        # No database connection is held here, because Payments may be slow.
+        state = pay(operation_id, checkout.payment(), is_new)
+        if state != "pending":
+            with app.state.database.connection() as connection:
+                connection.execute(
+                    """
+                    UPDATE orders.orders SET state = %s
+                    WHERE id = %s AND state = 'pending'
+                    """,
+                    (state, order_id),
+                )
 
+    if state == "pending":
+        response.status_code = 504
     if state == "declined":
         response.status_code = 402
     return {
