@@ -7,7 +7,8 @@ from a reply to an answer. It cannot say whether the evidence supports an answer
 import json
 import time
 from collections.abc import Callable, Mapping
-from typing import Annotated, Any, Literal, NoReturn, Self
+from functools import wraps
+from typing import Annotated, Any, Concatenate, Literal, NoReturn, Self
 
 from pydantic import (
     Field,
@@ -146,8 +147,27 @@ def not_approved(request: Mapping[str, Any], model: Model) -> str | None:
     return None
 
 
+def fails_closed[**P, T](
+    step: Callable[Concatenate["Run", P], T],
+) -> Callable[Concatenate["Run", P], T]:
+    """If a guard itself breaks, the run is over. An error text may hold a secret, so
+    only its kind is kept."""
+
+    @wraps(step)
+    def guarded(run: "Run", *args: P.args, **kwargs: P.kwargs) -> T:
+        try:
+            return step(run, *args, **kwargs)
+        except RunEnded:
+            raise
+        except Exception as error:  # noqa: BLE001 - no error may leave a door open
+            run.ended = f"a guard failed: {type(error).__name__}"
+            raise RunEnded(run.ended) from None
+
+    return guarded
+
+
 class Run:
-    """The limits are looked at before each step. After the end nothing is possible."""
+    """No step may pass a limit. After the end nothing is possible any more."""
 
     def __init__(
         self,
@@ -158,7 +178,7 @@ class Run:
     ) -> None:
         self._tools = EvidenceTools(case)
         self._clock, self._began = clock, clock()
-        self._held = 0.0
+        self._held: dict[str, float] = {}
         self.model = model
         self.limits = limits or Limits()
         self.used: dict[str, float] = dict.fromkeys(Limits.model_fields, 0)
@@ -177,9 +197,8 @@ class Run:
         if self.ended:
             raise RunEnded(self.ended)
         self.used["seconds"] = round(self._clock() - self._began, 3)
-        for name in ("seconds", "tokens"):
-            if self.used[name] >= getattr(self.limits, name):
-                self._limit(name)
+        if self.used["seconds"] >= self.limits.seconds:
+            self._limit("seconds")
 
     def _use(self, **amounts: float) -> None:
         """Count them all, or end the run before any of them is used."""
@@ -189,30 +208,47 @@ class Run:
         for name, amount in amounts.items():
             self.used[name] += amount
 
+    @fails_closed
     def before_request(self, request: Mapping[str, Any]) -> float:
         """Allow this request to be sent, or end the run. Returns the seconds left.
 
-        A token is at least one byte, so the size gives the highest possible price. It is
-        held back until the reply says the real one, or for good if none arrives.
+        A token is at least one byte, so the size gives the highest possible use. It is
+        held back until the reply says the real one, or for good if none does.
         """
         self._go_on()
         if problem := not_approved(request, self.model):
             self._end(f"request not approved: {problem}")
         size = len(json.dumps(request).encode())
-        highest = self.model.dollars(size, request["max_completion_tokens"])
-        self._use(requests=1, dollars=highest)
-        self._held = highest
+        longest = request["max_completion_tokens"]
+        held = {
+            "tokens": size + longest,
+            "dollars": self.model.dollars(size, longest),
+        }
+        self._use(requests=1, **held)
+        self._held = held
         return self.limits.seconds - self.used["seconds"]
 
+    @fails_closed
     def after_reply(
-        self, message: Mapping[str, Any], tokens_in: int, tokens_out: int
+        self,
+        message: Mapping[str, Any],
+        tokens_in: int | None,
+        tokens_out: int | None,
     ) -> None:
-        self.used["tokens"] += tokens_in + tokens_out
-        self.used["dollars"] += self.model.dollars(tokens_in, tokens_out) - self._held
-        self._held = 0.0
+        """Count what was really used. None: the provider did not say."""
+        if tokens_in is not None and tokens_out is not None:
+            if min(tokens_in, tokens_out) < 0:
+                raise ValueError("a use below zero")
+            dollars = self.model.dollars(tokens_in, tokens_out)
+            real = {"tokens": tokens_in + tokens_out, "dollars": dollars}
+            for name, amount in real.items():
+                self.used[name] += amount - self._held.pop(name)
+                if self.used[name] > getattr(self.limits, name):
+                    self._limit(name)
         if message.get("executed_tools"):
             self._end("the provider ran a tool of its own")
 
+    @fails_closed
     def call(self, name: object, arguments: object) -> str:
         """Run one evidence tool. A wrong request counts, and is refused in words."""
         self._go_on()
@@ -227,8 +263,15 @@ class Run:
 
     def check(self, text: str) -> CheckedAnswer:
         """Read the final reply. A bad one is refused with a reason, never repaired."""
-        if self.ended:
+        try:
+            return self._check(text)
+        except RunEnded:
             return CheckedAnswer(problem=f"the run ended: {self.ended}")
+
+    @fails_closed
+    def _check(self, text: str) -> CheckedAnswer:
+        if self.ended:
+            raise RunEnded(self.ended)
         try:
             answer = Answer.model_validate_json(text)
         except ValidationError as error:

@@ -33,14 +33,19 @@ An app such as Claude Desktop can have other tools, and `rootcase-evidence` cann
 | Cost | **0 dollars** | 0 |
 
 - They are looked at before each step. The end is final and recorded with its reason, and no answer is accepted after it.
-- **Cost is never passed.** The highest possible price is held back before a request and corrected after the reply. It counts one token for each byte; M2's requests had 0.22 to 0.39. If no reply comes, it stays counted. The price of a model must be stated, so an unknown one is not taken for free. An infinite limit or price is refused.
-- **Tokens can be passed by one reply,** because they are known only afterwards.
+- **Tokens and cost are never passed.** The real use is known only after a reply. So the highest possible use is held back before a request: one token for each byte, and the longest reply allowed. If that does not fit, the request is not sent. The reply then corrects it. If no reply comes, or it does not say what it used, the highest stays counted.
+- **This does not stop honest runs.** Before no request of M2's 18 saved runs was the highest possible use above 47,034 tokens. Their requests really had 0.21 to 0.47 tokens for each byte.
+- The price of a model must be stated, so an unknown one is not taken for free. An infinite limit or price is refused.
+
+## If a guard itself breaks
+
+The run is over, nothing more is sent and no answer is accepted, also if the guard works again later. Only the kind of the error is kept, because its text may hold a secret. Tested by breaking each guard on purpose. If the cleaning breaks, no run begins at all.
 
 ## What an accepted answer means
 
 The format is right, and every cited record exists and was shown to the model. **It does not mean that the records support the answer.** Every result says `support: not checked`. That is M3-06, and the two are never reported as one.
 
-"Healthy" is also refused if the detector of M3-01 sees harm in the same metrics. For the measurements in M3-07, the unchanged reply must be counted too. Otherwise this rule would hide how often a model calls a fault healthy.
+"Healthy" is also refused if the detector of M3-01 sees harm in the same metrics. This would hide how often a model calls a fault healthy. So the user decided for M3-07: the unchanged replies are recorded and scored apart from the guarded ones, with refusals, fallbacks and failures.
 
 ## Five planted lines, and a reply that obeys each
 
@@ -57,11 +62,12 @@ These five are for development. The five held-out lines of the plan come in M5.
 ## Found while building it
 
 - **A log line could jam the cleaning.** 180,000 characters of `sk-sk-sk-` took 112 seconds. Now 19 kinds of long hostile text are tested.
-- One pattern of the flag could be removed without any test noticing. Now all 52 mistakes planted in copies of the code are noticed.
+- One pattern of the flag could be removed without any test noticing. Now all 67 mistakes planted in copies of the code are noticed.
+- The first version could pass the token limit by one reply. The review asked if this can be bounded before sending. It can.
 
 ## Limits
 
-- **The flag is a notice, not a protection.** It knew 1 of 18 other wordings, among them Hindi, French and spaced letters. The list was not improved with these 18, because that would only make the number look better. The limits do not depend on the flag, and a test shows that.
+- **The flag is a notice, not a protection.** It knew 1 of 18 other wordings, among them Hindi, French and spaced letters. The list was not improved with these 18, because that would only make the number look better. No decision reads the flag. All five attacks end the same way with a blind flag, and a flag on every sentence costs no right answer.
 - **An attack can still mislead.** A line that blames a real release leads to a real ID, and that answer passes here. So does "not enough evidence". M3-06 checks the cause.
 - The cleaning knows forms, not meanings. It misses names and postal addresses inside a text, ten-digit phone numbers without a country code, tax numbers, IPv6, and keys without a known beginning. The shop writes none of these.
 - Of the numbers with 13 to 19 digits that begin with 2 to 6, one in ten looks like a card number and would be removed.
