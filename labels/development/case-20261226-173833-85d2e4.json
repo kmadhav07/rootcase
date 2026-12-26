@@ -1,0 +1,25 @@
+{
+  "case_id": "case-20261226-173833-85d2e4",
+  "mechanism": "validation_regression",
+  "trigger": "orders deployment ord-r13 to ord-r15",
+  "expected_verdict": "diagnosed",
+  "reference_evidence": [
+    "ev-03357",
+    "ev-03388",
+    "ev-03668",
+    "ev-03986",
+    "ev-04591",
+    "ev-05194",
+    "ev-05834",
+    "ev-08334",
+    "ev-08336"
+  ],
+  "trigger_evidence": "ev-03357",
+  "harmed": [],
+  "harmed_unclear": [
+    "528daab8-896a-4f3a-85e5-4d12deb9ee2f",
+    "ff8e8e35-4575-4682-89c7-27b700b85f7d",
+    "2ac28dac-4ef7-4640-af47-d1bf008e5960",
+    "236b2df0-d4ce-4bcf-a8ab-5ac315e8d205"
+  ]
+}

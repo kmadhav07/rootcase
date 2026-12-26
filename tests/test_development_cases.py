@@ -1,5 +1,6 @@
 """M2-10: twenty cases made from recipes, whose names and contents do not tell the answer."""
 
+import csv
 import json
 import re
 import subprocess
@@ -278,10 +279,19 @@ def test_the_program_writes_the_label_and_the_attempt(made):
 # --- The twenty cases
 
 SAVED = sorted(path.name for path in CASES.glob("case-*"))
+# Version 1 stays as it was, and what was said about it has to stay true.
+FOLDERS = {path.name: path for path in (ROOT / "cases").glob("development*/case-*")}
+WITH_OLD = sorted(FOLDERS)
 
 
 def label_of(case_id):
-    return Label.model_validate_json((LABELS / f"{case_id}.json").read_text())
+    labels = ROOT / "labels" / FOLDERS[case_id].parent.name
+    return Label.model_validate_json((labels / f"{case_id}.json").read_text())
+
+
+def test_the_two_versions_share_no_case():
+    assert len(SAVED) == 20
+    assert len(WITH_OLD) == 40
 
 
 def attempts():
@@ -307,14 +317,14 @@ def test_every_recipe_became_one_case():
         assert label.mechanism == (recipe.kind if recipe.kind in KNOWN else None)
 
 
-@pytest.mark.parametrize("case_id", SAVED)
+@pytest.mark.parametrize("case_id", WITH_OLD)
 def test_the_label_fits_its_case(case_id):
-    case, label = load_case(CASES / case_id), label_of(case_id)
+    case, label = load_case(FOLDERS[case_id]), label_of(case_id)
     items = {item.id: item for item in case.evidence}
 
     assert label.case_id == case_id
     assert set(label.reference_evidence) <= set(items)
-    assert (CASES / case_id / "evidence.jsonl").stat().st_size <= LIMIT
+    assert (FOLDERS[case_id] / "evidence.jsonl").stat().st_size <= LIMIT
     if label.expected_verdict == "diagnosed":
         trigger = items[label.trigger_evidence]
         assert trigger.source == "deployment"
@@ -322,11 +332,11 @@ def test_the_label_fits_its_case(case_id):
         assert len(label.reference_evidence) >= 4
 
 
-@pytest.mark.parametrize("case_id", SAVED)
+@pytest.mark.parametrize("case_id", WITH_OLD)
 def test_the_harmed_list_is_the_one_of_the_ledger_and_k6(case_id):
     """The label's list was made by evals.check_impact, which shares no counting code."""
     label = label_of(case_id)
-    listed = {order.order_id for order in load_case(CASES / case_id).impact.harmed}
+    listed = {order.order_id for order in load_case(FOLDERS[case_id]).impact.harmed}
     unclear = set(label.harmed_unclear)
 
     assert listed - unclear == set(label.harmed) - unclear
@@ -348,9 +358,23 @@ HINTS = [
 ]
 
 
-@pytest.mark.parametrize("case_id", SAVED)
+@pytest.mark.parametrize("case_id", WITH_OLD)
 def test_no_case_tells_its_answer(case_id):
     assert re.fullmatch(r"case-\d{8}-\d{6}-[0-9a-f]{6}", case_id)
-    for file in (CASES / case_id).iterdir():
+    for file in FOLDERS[case_id].iterdir():
         text = file.read_text().lower()
         assert not [hint for hint in HINTS if hint in text], file
+
+
+def test_every_order_near_a_limit_is_written_down():
+    """The check leaves them out of the comparison, so they are published one by one."""
+    with (ROOT / "docs" / "m2" / "boundary-orders.csv").open(newline="") as file:
+        rows = list(csv.DictReader(file))
+
+    for case_id in SAVED:
+        own = [row for row in rows if row["case"] == case_id]
+        assert [row["order"] for row in own] == label_of(case_id).harmed_unclear
+        states = {o.order_id: o.state for o in load_case(CASES / case_id).impact.harmed}
+        for row in own:
+            assert row["in the list as"] == states.get(row["order"], "not listed")
+    assert {row["case"] for row in rows} <= set(SAVED)

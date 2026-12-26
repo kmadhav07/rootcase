@@ -225,7 +225,7 @@ def test_a_timeout_that_payments_did_not_cause_counts_against_it():
     assert "150 ms" in against.fact
 
 
-# --- The three other faults, on development cases
+# --- The three other faults, on version 1 of the development cases
 #
 # These cases were used to build the rules, so they show that the rules do what they say.
 # They do not show how good the rules are.
@@ -235,11 +235,11 @@ SLOW, POOL, REFUSED = (
     for name in ("132107-4b9db0", "131329-be53fc", "131608-2ef032")
 )
 TRIGGERS = {SLOW: "ev-03308", POOL: "ev-03837", REFUSED: "ev-03061"}
-ALL_DEVELOPMENT = sorted((ROOT / "cases" / "development").glob("case-*"))
+ALL_DEVELOPMENT = sorted((ROOT / "cases").glob("development*/case-*"))
 
 
 def development(name, edit=lambda item: item, extra=()):
-    original = load_case(ROOT / "cases" / "development" / name)
+    original = load_case(ROOT / "cases" / "development-v1" / name)
     items = [edit(item.model_copy(deep=True)) for item in original.evidence]
     kept = [item for item in items if item is not None]
     return original.model_copy(update={"evidence": [*kept, *extra]})

@@ -12,7 +12,7 @@ The rules are plain code: no LLM, no network. In M5 they are the method that eve
 | `rules-m2-try1`: three new rules, **dropped** | 20 of 20 | 11 of 12 | 11 of 12 | 0 of 4 | 0 of 12 | 0 of 4 |
 | `rules-m2`: two mistakes fixed | 20 of 20 | 12 of 12 | 12 of 12 | 0 of 4 | 0 of 12 | 0 of 4 |
 
-All answers and scores are in `answers/development/`. The M1 answers to the practice cases stay as they were in `answers/practice/rules-m1`; the answers of the new rules are beside them, with the same verdicts.
+All answers and scores are in `answers/development-v1/`. The M1 answers to the practice cases stay as they were in `answers/practice/rules-m1`; the answers of the new rules are beside them, with the same verdicts.
 
 ## What each rule needs
 

@@ -59,7 +59,7 @@ The daily limit is 200,000 tokens. M0 could only assume this; Groq's refusal now
 
 ## Failed runs, kept
 
-- `quota/loop-1/`: the tool loop of M0, on 3 cases. Two ended without an answer; the third was right. Scores: `answers/development/llm-tools-loop-1`. The model garbled a tool name and the loop asked the same again, up to four times; and the model was not told that its calls had ended. Loop 2 understands such a name and says how many calls are left. Instructions and tools did not change.
+- `quota/loop-1/`: the tool loop of M0, on 3 cases. Two ended without an answer; the third was right. Scores: `answers/development-v1/llm-tools-loop-1`. The model garbled a tool name and the loop asked the same again, up to four times; and the model was not told that its calls had ended. Loop 2 understands such a name and says how many calls are left. Instructions and tools did not change.
 - `quota/runs/*-stopped-1.json`: the request that the daily limit refused.
 - `quota/as-in-m0/`: the one call with the setup of M0. It made the same mistake as the others on `181688`. The M0 answer does not name the change that began the fault, so `evals.score` cannot read it.
 
@@ -97,5 +97,5 @@ Until then, development work can stay on Groq's free plan.
 
 ```
 uv run python spikes/llm_quota/summary.py docs/m2/quota/runs
-uv run python -m evals.score answers/development/llm-single --labels labels/development --cases cases/development --only answers/development/llm-single/asked.txt
+uv run python -m evals.score answers/development-v1/llm-single --labels labels/development-v1 --cases cases/development-v1 --only answers/development-v1/llm-single/asked.txt
 ```

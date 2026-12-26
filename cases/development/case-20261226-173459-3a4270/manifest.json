@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "case_id": "case-20261226-173459-3a4270",
+  "environment": "shop-20261226-173459-3a4270",
+  "start": "2026-12-26T17:35:04.571Z",
+  "cutoff": "2026-12-26T17:38:23.571Z",
+  "checksums": {
+    "evidence.jsonl": "79ca83559e6dc7bd5cf289530a0ff08522b30401365b5235c9601c00d1deca50",
+    "impact.json": "66499d6925b1b28017c2b700059d0df2e90d9364e218296885b43acc2e58bc93"
+  },
+  "item_counts": {
+    "evidence.jsonl": 165
+  },
+  "known_gaps": [
+    "433 records arrived too late and were left out. 35 of them are about something that happened before the cutoff.",
+    "85 checkout requests had no end yet at the cutoff.",
+    "3 planned checkouts were never sent by the load generator.",
+    "14210 of 14330 logs and 4001 of 4029 traces were left out to keep the case small. The metrics and the impact cover all of them. What is left is a mix of every kind of answer, so rare ones look common: read shares from the metrics only."
+  ]
+}

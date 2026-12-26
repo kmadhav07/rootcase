@@ -12,7 +12,7 @@ from evals.score import Answer as Scored
 from rootcase.replay import load_case
 
 BIG = "case-20261226-131831-181688"  # 109,850 characters of harmed orders.
-CASES = sorted((ROOT / "cases" / "development").glob("case-*"))
+CASES = sorted((ROOT / "cases" / "development-v1").glob("case-*"))
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-")
 ANSWER = {
     "verdict": "diagnosed",
@@ -34,7 +34,7 @@ REFUSED = (429, {"retry-after": "3000"}, {"error": {"message": "tokens per day"}
 
 
 def load(name=BIG):
-    return load_case(ROOT / "cases" / "development" / name)
+    return load_case(ROOT / "cases" / "development-v1" / name)
 
 
 def ask(method, *replies):

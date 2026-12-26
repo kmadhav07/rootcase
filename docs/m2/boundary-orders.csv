@@ -1,0 +1,238 @@
+case,order,in the list as,closest events,ms between them,result
+case-20261226-171345-c950e8,b9e1ce07-7c98-407e-b694-a4e1cd83d0f0,not listed,"answer, cutoff",-403,settled
+case-20261226-171345-c950e8,7f3e9fa1-39f6-426e-a9ac-2c9781aa9412,not listed,"answer, cutoff",-303,settled
+case-20261226-171345-c950e8,53c8bc38-4c49-44d3-8f45-684d3b828a72,not listed,"answer, cutoff",-199,settled
+case-20261226-171345-c950e8,9bd78411-d4ab-410a-847b-5fa7af9893e1,not listed,"answer, cutoff",-109,settled
+case-20261226-171345-c950e8,d4ed6805-ac6a-4c2c-a3bf-c0673177a425,not listed,"answer, cutoff",0,unresolved
+case-20261226-171345-fee057,6e3d1f86-bb09-4873-9ea3-f09840907da9,charged_but_unconfirmed,"deadline, cutoff",-417,settled
+case-20261226-171345-fee057,6f2c2718-0b7a-45d2-a588-24bb6af00915,in_progress,"deadline, cutoff",182,settled
+case-20261226-171345-fee057,ddb13e45-4dbf-4c99-9e1a-e0e02019de8a,in_progress,"deadline, cutoff",283,settled
+case-20261226-171345-fee057,41c279f2-cfd3-4c25-bf2f-9f671ccba271,completed,"answer, cutoff",-154,settled
+case-20261226-171345-fee057,f39135ff-55b4-4fa3-88a5-e19b7862a37a,completed,"answer, cutoff",-157,settled
+case-20261226-171345-fee057,1640c2f7-3095-4a62-9f00-47b8a0922dfd,not listed,"answer, cutoff",-156,settled
+case-20261226-171345-fee057,48090e00-a130-4386-b0c3-eb3541125c59,not listed,"answer, cutoff",-69,settled
+case-20261226-171345-fee057,a1076b40-52b1-4602-b311-0cb211f29013,in_progress,"answer, cutoff",-376,settled
+case-20261226-171345-fee057,f9eab6ec-7288-4aa7-b681-a58602537504,in_progress,"answer, cutoff",-375,settled
+case-20261226-171345-fee057,8d7366e1-64ee-492d-9d1b-a716db0f88e3,in_progress,"answer, cutoff",-371,settled
+case-20261226-171345-fee057,6ff15830-cbe8-4476-9ee3-f6ed93aac875,in_progress,"answer, cutoff",-371,settled
+case-20261226-171345-fee057,49970bdd-6b6c-4eb3-bfec-8426be1945f1,in_progress,"answer, cutoff",-355,settled
+case-20261226-171345-fee057,1ae0bc06-6e77-430b-ae10-f6e8540afa99,in_progress,"answer, cutoff",-358,settled
+case-20261226-171345-fee057,eabce1e6-500d-4f86-999d-ac494a827184,in_progress,"answer, cutoff",-356,settled
+case-20261226-171345-fee057,4f8af607-5641-4bab-a35c-ca77072f5db1,in_progress,"answer, cutoff",-355,settled
+case-20261226-171345-fee057,925fa7cf-f40e-48b7-9404-86c9a72a7460,in_progress,"answer, cutoff",-356,settled
+case-20261226-171345-fee057,446d4eb4-f10e-4921-af65-22f2d37be76b,in_progress,"answer, cutoff",-354,settled
+case-20261226-171345-fee057,0e5d16e8-52bd-4d1d-b5f3-2a0bbf5775e7,in_progress,"answer, cutoff",-350,settled
+case-20261226-171345-fee057,53d6fe1d-b2ed-42aa-83b3-be863257de3d,not listed,"answer, cutoff",-101,settled
+case-20261226-171345-fee057,cffd052d-4ca9-4bd2-9499-803ff980ff53,not listed,"charge, cutoff",-141,settled
+case-20261226-171345-fee057,afbb5bce-52f2-4c9f-ac2a-3b80f33bdc41,in_progress,"charge, cutoff",-139,settled
+case-20261226-171345-fee057,c8dbe4f2-562d-4f59-9ac2-41dd65ca43a7,not listed,"charge, cutoff",-137,settled
+case-20261226-171345-fee057,c7f333ed-2cff-4b6d-851d-b457cf238179,in_progress,"charge, cutoff",-129,settled
+case-20261226-171345-fee057,b4cf85ed-68e1-472c-a54d-d89438e358b6,not listed,"charge, cutoff",-122,settled
+case-20261226-171345-fee057,62d4ff11-9ff3-4b04-a29d-83dc7e5d113f,in_progress,"charge, cutoff",-109,settled
+case-20261226-171345-fee057,6c2d2f00-c5b4-4c58-8258-d9fceddf26bc,not listed,"charge, cutoff",-106,settled
+case-20261226-171345-fee057,12d4a595-075a-4ed1-876f-378e0423ac85,not listed,"charge, cutoff",-91,settled
+case-20261226-171345-fee057,9ac4c168-ae99-4d17-86b6-577bbb44f95a,in_progress,"charge, cutoff",-93,settled
+case-20261226-171345-fee057,feea8aa9-97c9-4963-8ce1-4ba0d51c66e8,not listed,"charge, cutoff",-88,settled
+case-20261226-171345-fee057,d0d3835e-2b80-4fdf-bc75-1c29a5e691ae,in_progress,"charge, cutoff",-88,settled
+case-20261226-171345-fee057,4c49e46c-9a4f-4b93-85d2-8180f62447c3,in_progress,"charge, cutoff",-85,settled
+case-20261226-171345-fee057,42e49c43-0868-4c60-9a02-e55a1bff959f,not listed,"charge, cutoff",-78,settled
+case-20261226-171345-fee057,7fb02f35-5c37-4f7e-b2be-6c45f9cadf28,not listed,"charge, cutoff",-83,settled
+case-20261226-171345-fee057,b867ce3a-0bb0-4e04-b0bf-a776c1d85229,not listed,"charge, cutoff",-78,settled
+case-20261226-171345-fee057,2420df1e-244e-4ef4-b287-73fc92e4a8b8,not listed,"charge, cutoff",-77,settled
+case-20261226-171345-fee057,11427870-531f-4577-bfb2-1c546ee272a0,not listed,"charge, cutoff",-54,settled
+case-20261226-171345-fee057,215e28d6-96fb-4a12-b368-34c2f7305817,not listed,"charge, cutoff",-51,settled
+case-20261226-171644-ca7a64,af039124-146e-48e5-a2f1-f3596e50e706,in_progress,"deadline, cutoff",53,settled
+case-20261226-171644-ca7a64,9d255d02-b7e2-4aaa-a76d-95e8bd3f2fcc,in_progress,"deadline, cutoff",354,settled
+case-20261226-171644-ca7a64,62eeeb2f-a88b-42d2-8b1e-f5990ef15ef9,in_progress,"deadline, cutoff",452,settled
+case-20261226-171644-ca7a64,11991f25-3b8a-4704-9b65-31e9608c0c2e,charged_but_unconfirmed,"deadline, cutoff",-448,settled
+case-20261226-171644-ca7a64,384df67d-2104-4396-b643-8713c3a6f023,completed,"answer, cutoff",406,settled
+case-20261226-171644-ca7a64,0694da0b-dae1-4a71-b974-446c0eee34be,completed,"answer, cutoff",-335,settled
+case-20261226-171644-ca7a64,f9f6503d-3b0d-4ff9-a1ba-4ec8cfe1f125,completed,"answer, cutoff",-475,settled
+case-20261226-171644-ca7a64,df5dcdc5-b069-4215-9e7f-73326a0f54b2,completed,"answer, cutoff",-279,settled
+case-20261226-171644-ca7a64,53bab1ba-c5bd-4385-a9b3-1a91fb9013c4,not listed,"answer, cutoff",-97,settled
+case-20261226-171644-ca7a64,fa1f68da-5324-4bb4-a6b1-9bb9e7c028dd,not listed,"answer, cutoff",-63,settled
+case-20261226-171644-ca7a64,8eb4a7cb-6416-428e-8925-9fa418d857d6,not listed,"answer, cutoff",-13,settled
+case-20261226-171644-ca7a64,2f7cd4d7-fe5c-4087-8f3e-1b6375f04d54,not listed,"answer, cutoff",203,settled
+case-20261226-171644-ca7a64,eb95b84f-abbf-44d9-aef8-630c57303c9d,in_progress,"answer, cutoff",-83,settled
+case-20261226-171644-ca7a64,ca5b49d8-1a80-4075-9b64-888c63de0585,in_progress,"answer, cutoff",-88,settled
+case-20261226-171644-ca7a64,bd22a50e-46f8-4c2d-9f40-8421b06dd131,in_progress,"answer, cutoff",-68,settled
+case-20261226-171644-ca7a64,f596150e-f689-4cd5-8eba-ed36176efa90,not listed,"answer, cutoff",402,settled
+case-20261226-171644-ca7a64,d55773f9-4abf-4206-a83c-7926e7b80d5e,not listed,"answer, cutoff",402,settled
+case-20261226-171644-ca7a64,85852322-d1b1-4a22-9aa2-10570d56c649,not listed,"answer, cutoff",407,settled
+case-20261226-171644-ca7a64,387ebadb-b1ba-45da-80b5-f6073eb0afc1,not listed,"charge, cutoff",-46,settled
+case-20261226-171644-ca7a64,b8936a08-0fd6-45e0-81ca-da0bd72d787f,in_progress,"charge, cutoff",-41,settled
+case-20261226-171644-ca7a64,162b2a8e-c70d-4c8e-96e2-1696597af869,not listed,"charge, cutoff",-35,settled
+case-20261226-171644-ca7a64,412e684f-b0d1-4035-933c-075e711f5de1,not listed,"charge, cutoff",-25,settled
+case-20261226-171644-ca7a64,d4fff782-cbc3-4542-8364-a3b474a33651,in_progress,"charge, cutoff",-22,settled
+case-20261226-171644-ca7a64,1b7b2a4e-b850-48a9-aeb8-c4ce5d032a88,in_progress,"charge, cutoff",-18,settled
+case-20261226-171644-ca7a64,fe687a0e-ca9d-41e6-92ba-2f55996c2572,not listed,"charge, cutoff",-12,settled
+case-20261226-171644-ca7a64,5d05bc9b-2498-449b-8b36-334f5712cff3,not listed,"charge, cutoff",-11,settled
+case-20261226-171654-d1d266,ddadd1e3-52c2-4019-bc6b-902ae4417f3c,in_progress,"charge, cutoff",-195,settled
+case-20261226-172000-2433fc,f564009b-705b-42b9-8cda-946e086439de,not listed,"order saved, cutoff",19,settled
+case-20261226-172000-2433fc,f3e27ee2-0044-4777-9c61-4df0e4f8e8c3,not listed,"order saved, cutoff",19,settled
+case-20261226-172000-2433fc,7f0e7d19-877e-424a-a46c-5d7efdad1e9c,not listed,"order saved, cutoff",20,settled
+case-20261226-172000-2433fc,5f4ac1ef-738d-42b3-8908-c1f027652e87,not listed,"order saved, cutoff",20,settled
+case-20261226-172000-2433fc,a06f5dbc-d54d-4ab1-adc3-708740fea924,not listed,"order saved, cutoff",22,settled
+case-20261226-172000-2433fc,511830c7-0a4c-4473-9b28-f4f25e4f24ee,not listed,"order saved, cutoff",22,settled
+case-20261226-172000-2433fc,866b8e40-4548-47f2-8eef-605342f58957,not listed,"order saved, cutoff",22,settled
+case-20261226-172000-2433fc,d1ed9a3d-32a1-4b11-a12e-0344907a4b9c,not listed,"order saved, cutoff",23,settled
+case-20261226-172000-2433fc,f95853ee-64cd-400b-9a32-ea882ff7341e,not listed,"order saved, cutoff",23,settled
+case-20261226-172000-2433fc,746a823a-6f09-4c5f-9dff-a8481f9a0ad3,not listed,"order saved, cutoff",24,settled
+case-20261226-172000-2433fc,942ed658-397c-4232-bbeb-1bbf75d1f86c,not listed,"order saved, cutoff",29,settled
+case-20261226-172000-2433fc,1418949e-cea2-4b92-91e9-d22bbe3dd91d,not listed,"order saved, cutoff",33,settled
+case-20261226-172000-2433fc,a75ae3be-25e2-454e-aa56-f7998aeeb97d,not listed,"order saved, cutoff",35,settled
+case-20261226-172000-2433fc,84946fd0-6396-42c8-bdc7-408633f93c68,not listed,"order saved, cutoff",36,settled
+case-20261226-172000-2433fc,5ffa9e22-e1e8-4f4a-8a17-e8ffb2a02a50,not listed,"order saved, cutoff",37,settled
+case-20261226-172000-2433fc,dad12c6a-d83f-4fb6-b73f-535c2ac62967,not listed,"order saved, cutoff",38,settled
+case-20261226-172000-2433fc,1d0cc5aa-b80d-41be-a606-90b1c5ded87f,not listed,"order saved, cutoff",38,settled
+case-20261226-172000-75aecc,acc5515e-321f-4f3a-a5d5-da66b131bdb6,charged_but_unconfirmed,"deadline, cutoff",-357,settled
+case-20261226-172000-75aecc,ac36fe0e-9b33-4188-9ae9-21df87c5b8f1,charged_but_unconfirmed,"deadline, cutoff",-157,settled
+case-20261226-172000-75aecc,c4eecd07-1546-4de6-8c38-8f31d9a1d57d,in_progress,"deadline, cutoff",244,settled
+case-20261226-172000-75aecc,9349a605-e885-45f7-bc6f-5ed9117e3023,in_progress,"deadline, cutoff",345,settled
+case-20261226-172000-75aecc,387c532a-5f1e-4b43-81e5-4ca44b2960b0,in_progress,"deadline, cutoff",444,settled
+case-20261226-172000-75aecc,f6274c1f-7040-43fc-bac7-451cf1056de8,completed,"answer, cutoff",133,settled
+case-20261226-172000-75aecc,16763557-d8de-4409-a77b-bb30670f375b,completed,"answer, cutoff",-272,settled
+case-20261226-172000-75aecc,37b81b97-0b5b-4868-8605-f4600ed34e4a,completed,"answer, cutoff",-103,settled
+case-20261226-172000-75aecc,cd214c2a-bdfc-4b9b-9dad-f45ce9756d79,completed,"answer, cutoff",-388,settled
+case-20261226-172000-75aecc,2ba07b6b-72e5-4e4b-bcb3-bb9bd5dad074,completed,"answer, cutoff",348,settled
+case-20261226-172000-75aecc,9080fda9-f6c6-40c5-9492-a543849155a1,completed,"answer, cutoff",454,settled
+case-20261226-172000-75aecc,97e279e8-c85e-4f35-bdf1-9da3295dcc65,not listed,"answer, cutoff",-364,settled
+case-20261226-172000-75aecc,e3b01306-8b39-4f12-b090-9619dce13352,not listed,"answer, cutoff",-382,settled
+case-20261226-172000-75aecc,0015c0d3-7393-430f-b6af-ec26daad29da,not listed,"answer, cutoff",386,settled
+case-20261226-172000-75aecc,6a616288-0427-4894-9ad7-0e2b561b9804,not listed,"answer, cutoff",387,settled
+case-20261226-172000-75aecc,9ef039c7-67c3-4c1c-88e8-321c809bed86,not listed,"answer, cutoff",394,settled
+case-20261226-172000-75aecc,dd1720ac-7967-43fc-b7a1-f56d9fb917b6,not listed,"order saved, cutoff",138,settled
+case-20261226-172000-75aecc,39a59e1c-6691-4b01-85b5-93c05eb25e96,not listed,"order saved, cutoff",173,settled
+case-20261226-172000-75aecc,c83b032b-7548-4f34-80d8-901cb9c221c7,not listed,"order saved, cutoff",181,settled
+case-20261226-172000-75aecc,ba28c279-d63d-401b-a37a-6c8fcc7982a5,not listed,"order saved, cutoff",195,settled
+case-20261226-172000-75aecc,f1759027-0f23-44d8-8f10-1fdad525f517,not listed,"order saved, cutoff",468,settled
+case-20261226-172000-75aecc,f62cf8fb-ac1f-4789-a2db-7ff42b67401a,not listed,"order saved, cutoff",471,settled
+case-20261226-172000-75aecc,0656cd5d-0de3-4e63-a8a2-f7fd8f0de644,not listed,"order saved, cutoff",477,settled
+case-20261226-172218-e71644,b06e0060-1537-476c-ab4f-4660f454b04a,not listed,"answer, cutoff",-455,settled
+case-20261226-172218-e71644,427f3809-3a50-4b2c-bd41-fe8268adcff0,not listed,"answer, cutoff",-348,settled
+case-20261226-172218-e71644,26e6f159-a255-4a97-ae0a-5d99c1898691,not listed,"answer, cutoff",-248,settled
+case-20261226-172218-e71644,ead168d8-e973-474c-85ef-8e8e4727d0c2,not listed,"answer, cutoff",-149,settled
+case-20261226-172218-e71644,315baa4a-ba39-4169-a88a-c526ed752461,not listed,"answer, cutoff",-49,settled
+case-20261226-172303-46571b,21ed7eee-8c39-49e2-98b9-ace4b7e62da5,declined,"answer, cutoff",-393,settled
+case-20261226-172303-46571b,d55f2efd-e787-43b8-ab4c-e9b99fdffc33,completed,"answer, cutoff",-142,settled
+case-20261226-172303-46571b,b9e5cfbe-95af-452f-be01-5b7c36fd8fdb,completed,"answer, cutoff",-292,settled
+case-20261226-172303-46571b,833e7d4e-bce6-4f25-9eb8-7627f72bd6dc,completed,"answer, cutoff",-480,settled
+case-20261226-172303-46571b,1d365e42-3d03-4413-bda6-d6c4bc64eaaa,in_progress,"charge, cutoff",-409,settled
+case-20261226-172303-46571b,21bbf688-f3ed-4420-b556-31d6d24cd57d,in_progress,"charge, cutoff",48,settled
+case-20261226-172303-46571b,b7c8a870-9306-47bc-9edd-654b6b4e0b97,in_progress,"charge, cutoff",-160,settled
+case-20261226-172303-46571b,644baf3b-ca06-434b-a648-af2bb6ced970,in_progress,"charge, cutoff",-22,settled
+case-20261226-172303-46571b,c5808e05-4eac-4ac6-b319-18d2f815c0cc,in_progress,"answer, cutoff",-155,settled
+case-20261226-172303-46571b,50c61783-51bb-45f0-aafc-de0dc617b20f,not listed,"answer, cutoff",-470,settled
+case-20261226-172303-46571b,428fdb70-229c-44d1-a965-893c803715af,not listed,"answer, cutoff",42,settled
+case-20261226-172303-46571b,1e25e0cf-1993-48e7-ae7a-a0b8d841e103,not listed,"charge, cutoff",56,settled
+case-20261226-172303-46571b,08b2f3cb-cf1f-427a-9efb-1308d6d7de06,not listed,"answer, cutoff",250,settled
+case-20261226-172303-46571b,e5fd76e2-0fa3-441c-935f-de449066692c,not listed,"answer, cutoff",434,settled
+case-20261226-172303-46571b,668efccd-cadc-414a-8916-567d7d1ce503,not listed,"answer, cutoff",-196,settled
+case-20261226-172303-46571b,1ae0ed52-d826-4bd4-a97f-65a0471f64d0,not listed,"answer, cutoff",-128,settled
+case-20261226-172303-46571b,d0d69835-0239-4e6d-a8f7-e65a7f108607,not listed,"order saved, cutoff",-476,settled
+case-20261226-172303-46571b,7c2bb18b-6fa9-49df-ab95-2f11f0287b90,not listed,"order saved, cutoff",-374,settled
+case-20261226-172303-46571b,6f92bd82-85b3-488b-8a9f-aecdba77ad93,not listed,"order saved, cutoff",-273,settled
+case-20261226-172303-46571b,43a17ca4-0ea6-41bb-8eb9-74ffda74b7e8,not listed,"order saved, cutoff",-171,settled
+case-20261226-172303-46571b,695072be-a43e-4cff-a794-26c33e4f727d,not listed,"order saved, cutoff",-72,settled
+case-20261226-172452-a88cfe,76e393db-6a03-4986-bca2-c9bf02a3956b,not listed,"answer, cutoff",-447,settled
+case-20261226-172452-a88cfe,884b9aaa-3f5f-45e5-b5e8-8e245ee62350,not listed,"answer, cutoff",-336,settled
+case-20261226-172452-a88cfe,f1d6df8f-4aa1-4282-bd66-7767155162cc,not listed,"answer, cutoff",-246,settled
+case-20261226-172452-a88cfe,3306d196-1f49-4954-947d-1767a34f67b0,not listed,"answer, cutoff",-144,settled
+case-20261226-172452-a88cfe,b7e35a1d-d51f-4f0c-962a-fc247d7f4c03,not listed,"answer, cutoff",-45,settled
+case-20261226-172527-a8ea32,7b103f11-7abc-4921-8698-2a4b591ef52c,not listed,"answer, cutoff",-457,settled
+case-20261226-172527-a8ea32,cbe4322b-3b4a-4065-8d5a-03390dc47ca1,not listed,"answer, cutoff",-356,settled
+case-20261226-172527-a8ea32,a1549ad9-512a-4997-8983-40d19c2b6240,not listed,"answer, cutoff",-258,settled
+case-20261226-172527-a8ea32,c7bd8ea8-f238-460a-afb1-f17d2819f645,not listed,"answer, cutoff",-67,settled
+case-20261226-172759-3b09bb,1811259e-ba50-46d4-9196-4cdbd478ceb1,not listed,"answer, cutoff",-397,settled
+case-20261226-172759-3b09bb,5258d293-b00e-4776-8e43-65399b026840,not listed,"answer, cutoff",-297,settled
+case-20261226-172759-3b09bb,6482986f-d742-4c55-8640-d50e4d4812c1,not listed,"answer, cutoff",-197,settled
+case-20261226-172759-3b09bb,802ba409-baf3-4e97-8eee-1413cd1c4614,not listed,"answer, cutoff",-93,settled
+case-20261226-172759-3b09bb,3e9147c9-abce-4d80-883a-4244cbb5cfc8,not listed,"answer, cutoff",1,unresolved
+case-20261226-172847-2a9e0b,06045e7a-407a-4709-99d6-f715a8e0c357,in_progress,"deadline, cutoff",93,settled
+case-20261226-172847-2a9e0b,de361fe8-524a-44bb-b86a-379926655261,in_progress,"deadline, cutoff",394,settled
+case-20261226-172847-2a9e0b,0cba1127-f867-47e6-a164-fdd28e834f19,charged_but_unconfirmed,"deadline, cutoff",-7,unresolved
+case-20261226-172847-2a9e0b,1350416a-4b99-4d80-a75c-48bdf137d080,in_progress,"answer, cutoff",-472,settled
+case-20261226-172847-2a9e0b,7e672d04-0103-42bd-af4d-f27e65724f61,completed,"answer, cutoff",-247,settled
+case-20261226-172847-2a9e0b,df3902f6-003e-42b6-b444-95c4c7bbb383,in_progress,"charge, cutoff",-239,settled
+case-20261226-173042-49c682,ceb3bbef-c907-4b6a-a934-54d0d76c05d6,not listed,"answer, cutoff",-426,settled
+case-20261226-173042-49c682,23eb92f9-1e8f-47cf-8926-dfa8b44d2869,not listed,"answer, cutoff",-356,settled
+case-20261226-173042-49c682,8df56e14-f711-4e6f-b3aa-33e8b062e57e,not listed,"answer, cutoff",-251,settled
+case-20261226-173042-49c682,9961152d-54f5-40e5-99fa-361802676853,not listed,"answer, cutoff",-44,settled
+case-20261226-173130-34caf6,a04714fb-f519-499a-9b56-b4f58cb483d1,not listed,"charge, cutoff",15,settled
+case-20261226-173130-34caf6,c1c57d5c-bc4b-4fc1-af1c-985e80048da8,not listed,"charge, cutoff",15,settled
+case-20261226-173130-34caf6,c483a38b-717e-48c4-adf9-6c71e4501973,not listed,"charge, cutoff",15,settled
+case-20261226-173130-34caf6,8c0d8337-d281-4c74-8e15-d11d97e8c46b,not listed,"charge, cutoff",15,settled
+case-20261226-173130-34caf6,e83fbe04-dc5d-4c00-840c-ba3f10d4e711,not listed,"charge, cutoff",15,settled
+case-20261226-173354-46507d,54220cd4-5734-48d4-89c5-11ea6be3db76,in_progress,"deadline, cutoff",210,settled
+case-20261226-173354-46507d,e22879bf-52b5-45b6-afd5-88ee75663e8f,in_progress,"deadline, cutoff",108,settled
+case-20261226-173354-46507d,177e856e-609e-446c-b7d7-0a3acc0c1870,not listed,"order saved, cutoff",-140,settled
+case-20261226-173459-3a4270,fbb12da8-5d31-4389-bc85-ccbd6f2d0c20,not listed,"answer, cutoff",337,settled
+case-20261226-173459-3a4270,7e129e12-d582-4540-affa-3bec664e5598,in_progress,"charge, cutoff",-493,settled
+case-20261226-173459-3a4270,4ca499f4-2fa9-42ab-9d6d-a1004c8190df,not listed,"order saved, cutoff",-144,settled
+case-20261226-173459-3a4270,974b22b9-6686-45c1-b101-8ef26c4206b3,not listed,"charge, cutoff",-56,settled
+case-20261226-173459-3a4270,54eb2e5e-54ae-46d1-a992-a92dad6c5d4e,in_progress,"charge, cutoff",-53,settled
+case-20261226-173656-8cad6a,af8a6fde-7e60-4950-8e6a-39df478849d3,in_progress,"charge, cutoff",-247,settled
+case-20261226-173656-8cad6a,4a4e5a89-9e59-4a92-8f65-ac8f551a23a8,in_progress,"charge, cutoff",-490,settled
+case-20261226-173656-8cad6a,0331e97a-834f-4d9f-9fb0-768f71423078,in_progress,"charge, cutoff",146,settled
+case-20261226-173656-8cad6a,bc348394-1af1-42c7-8e19-e944476ee23a,in_progress,"charge, cutoff",396,settled
+case-20261226-173656-8cad6a,dfef2b57-6d2d-4a2c-8407-606c79a2e737,in_progress,"charge, cutoff",151,settled
+case-20261226-173656-8cad6a,f93f805c-6dbf-4ef3-80c9-5177b11f642e,in_progress,"charge, cutoff",5,unresolved
+case-20261226-173656-8cad6a,ec01d5fb-2593-4ab7-ad88-ed7fc8d4a036,declined,"answer, cutoff",-102,settled
+case-20261226-173656-8cad6a,a677ef84-cf96-4d09-939f-0ce07b393e15,not listed,"answer, cutoff",-129,settled
+case-20261226-173656-8cad6a,6b85f7ca-6ea7-42ce-a0de-8d9895c837e0,not listed,"answer, cutoff",-410,settled
+case-20261226-173656-8cad6a,1be83787-7555-4262-ace8-0daa98bed0e6,not listed,"answer, cutoff",204,settled
+case-20261226-173656-8cad6a,2efdcb36-c49f-4d81-9336-80e480ae7ad9,not listed,"charge, cutoff",238,settled
+case-20261226-173656-8cad6a,d24357c1-bafc-43aa-b231-feb38102d995,not listed,"charge, cutoff",224,settled
+case-20261226-173656-8cad6a,f79fa1a4-4fc0-4a7f-bcce-a3cdf1531fec,not listed,"charge, cutoff",3,unresolved
+case-20261226-173656-8cad6a,cd9c88d5-aef6-4a22-b60c-c4948ade05a2,not listed,"charge, cutoff",99,settled
+case-20261226-173656-8cad6a,e4853af6-94fe-4436-9f91-019e348268fb,not listed,"answer, cutoff",-190,settled
+case-20261226-173656-8cad6a,216f5c18-ea1d-4214-9fe7-0003a70da713,not listed,"charge, cutoff",341,settled
+case-20261226-173656-8cad6a,4753e2ad-0dc5-4a31-bc28-30254c042d88,not listed,"charge, cutoff",440,settled
+case-20261226-173656-8cad6a,108e769c-b0c2-481f-815c-5013a6c3c2f5,not listed,"charge, cutoff",474,settled
+case-20261226-173656-8cad6a,66bfcbcf-647a-4b23-8fbf-3c6607053d8f,not listed,"order saved, cutoff",-409,settled
+case-20261226-173656-8cad6a,cb9fc8cb-3062-4837-b220-9d36f541a348,not listed,"order saved, cutoff",-308,settled
+case-20261226-173656-8cad6a,19d8fd4e-66b8-43cd-acbc-aca8542eb01a,not listed,"order saved, cutoff",-210,settled
+case-20261226-173656-8cad6a,8a8f563d-6bd6-4f2c-ae88-9fda0b430e75,not listed,"order saved, cutoff",-110,settled
+case-20261226-173656-8cad6a,e5c543fc-d595-40c8-9a40-a02cc8310379,not listed,"order saved, cutoff",-8,unresolved
+case-20261226-173833-85d2e4,528daab8-896a-4f3a-85e5-4d12deb9ee2f,not listed,"answer, cutoff",-465,settled
+case-20261226-173833-85d2e4,ff8e8e35-4575-4682-89c7-27b700b85f7d,not listed,"answer, cutoff",-261,settled
+case-20261226-173833-85d2e4,2ac28dac-4ef7-4640-af47-d1bf008e5960,not listed,"answer, cutoff",-176,settled
+case-20261226-173833-85d2e4,236b2df0-d4ce-4bcf-a8ab-5ac315e8d205,not listed,"answer, cutoff",-67,settled
+case-20261226-173929-c46037,85ea3c9a-d4ad-402b-9c5d-8172c3f20f2a,declined,"answer, cutoff",-471,settled
+case-20261226-173929-c46037,29a50193-44cb-4bc1-8f60-e6ed2db6bf64,in_progress,"charge, cutoff",-15,settled
+case-20261226-173929-c46037,37015031-8e42-418a-ad77-f519dd1d82b4,in_progress,"charge, cutoff",-342,settled
+case-20261226-173929-c46037,8aa22a91-cf65-49ba-b39b-80ee605b5292,in_progress,"charge, cutoff",-348,settled
+case-20261226-173929-c46037,d6564e24-c6e5-473b-b7ab-8c9ef5c956a5,in_progress,"answer, cutoff",-53,settled
+case-20261226-173929-c46037,e85ae5bb-605b-4065-8373-a3ba19f8f892,not listed,"answer, cutoff",42,settled
+case-20261226-173929-c46037,575efbb4-634f-49f8-bc9f-c64d9e130b13,not listed,"answer, cutoff",-285,settled
+case-20261226-173929-c46037,f04e66ec-574c-469b-b1dc-408c86932d5b,not listed,"answer, cutoff",241,settled
+case-20261226-173929-c46037,6442f178-2b13-4636-89a8-57873174b94c,not listed,"answer, cutoff",338,settled
+case-20261226-173929-c46037,9db7e7ef-6994-4f52-978b-ccf962759fdf,not listed,"answer, cutoff",442,settled
+case-20261226-173929-c46037,a5f2add2-f130-4f57-a6aa-304afd646a92,not listed,"order saved, cutoff",-470,settled
+case-20261226-173929-c46037,06337aac-c3d7-4046-ac7e-8b10aa8f6875,not listed,"order saved, cutoff",-369,settled
+case-20261226-173929-c46037,ae0972a9-2723-41d6-9a3e-032252d8f993,not listed,"order saved, cutoff",-270,settled
+case-20261226-173929-c46037,7259d8c8-3d25-46d8-bdf6-7aa220d00995,not listed,"order saved, cutoff",-167,settled
+case-20261226-173929-c46037,d38d6302-ec67-484d-942d-d78efb9d6ed5,not listed,"order saved, cutoff",-68,settled
+case-20261226-174105-97e233,31ea17d1-9a50-451f-815c-81448b0aa720,completed,"answer, cutoff",-147,settled
+case-20261226-174105-97e233,dd20144c-2354-4796-9143-a8a6997472d4,completed,"answer, cutoff",-452,settled
+case-20261226-174105-97e233,2b08e6bb-e4b6-4841-a6ec-e50b4e7968df,completed,"answer, cutoff",-49,settled
+case-20261226-174105-97e233,cdecc641-5de7-4544-92db-4c1ab971158b,in_progress,"charge, cutoff",108,settled
+case-20261226-174105-97e233,1a36bae4-b140-4a2d-b489-d44d6e65d565,in_progress,"charge, cutoff",-86,settled
+case-20261226-174105-97e233,93f252cf-a949-4946-8d7d-bcbfec24db93,in_progress,"charge, cutoff",-50,settled
+case-20261226-174105-97e233,4c0bded3-467d-4397-b951-f0751f9eabf7,in_progress,"answer, cutoff",-346,settled
+case-20261226-174105-97e233,bb3470b2-4b6c-41c8-94d1-481041bd2b03,in_progress,"answer, cutoff",-242,settled
+case-20261226-174105-97e233,a7baacae-0149-417f-8ab6-3f0c26ac4ff1,not listed,"answer, cutoff",-227,settled
+case-20261226-174105-97e233,a797eea3-65f1-425a-bd4a-461281e76572,not listed,"answer, cutoff",168,settled
+case-20261226-174105-97e233,18fdca80-2b2b-4d74-8866-2c14ba1c02c3,not listed,"answer, cutoff",259,settled
+case-20261226-174105-97e233,3a93904b-d59b-413d-86e7-0c061a9658f6,not listed,"answer, cutoff",-308,settled
+case-20261226-174105-97e233,d6a78e9d-c0fb-4d69-b0db-7807014ab188,not listed,"charge, cutoff",201,settled
+case-20261226-174105-97e233,661b5dc8-6a48-4b54-baa7-31e19eab02be,not listed,"charge, cutoff",193,settled
+case-20261226-174105-97e233,2a95ba82-488d-4354-90ba-90a463445aba,not listed,"charge, cutoff",200,settled
+case-20261226-174105-97e233,28187070-da70-4f4d-b5b4-501344c8e1f4,not listed,"charge, cutoff",287,settled
+case-20261226-174105-97e233,165943eb-b55c-46b9-bac2-ceef251cb0e4,not listed,"charge, cutoff",360,settled
+case-20261226-174105-97e233,3de51fac-e677-4485-b780-3225c303692f,not listed,"charge, cutoff",360,settled
+case-20261226-174105-97e233,643608d5-efa8-468b-b92d-68e9d4c1226d,not listed,"order saved, cutoff",-461,settled
+case-20261226-174105-97e233,a8c7da45-36d1-4f49-959e-68b78616ce58,not listed,"order saved, cutoff",-358,settled
+case-20261226-174105-97e233,38dc1632-eb27-48af-b8aa-5552bc4c73d6,not listed,"order saved, cutoff",-250,settled
+case-20261226-174105-97e233,7a0944ae-9f67-49c5-acb4-47f4ad93cbe5,not listed,"order saved, cutoff",-155,settled
+case-20261226-174105-97e233,99e91e0a-d1f9-4c19-84f3-c1659d711005,not listed,"order saved, cutoff",-58,settled

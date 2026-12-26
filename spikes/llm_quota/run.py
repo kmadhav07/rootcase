@@ -7,7 +7,7 @@ It uses the client, settings, limits and tools of the M0 trial, with three chang
 were decided from sizes and definitions, before any answer was seen:
 - the impact tool gives counts and no order IDs, and logs have no trace ID,
 - the answer names the change that began the fault, so that evals.score can read it,
-- the verdicts are defined as in labels/development/README.md.
+- the verdicts are defined as in labels/development-v1/README.md.
 
 Loop 2 came after three cases, whose tool runs are in docs/m2/quota/loop-1. It repairs the
 protocol and no answer: a garbled tool name is understood, and the model is told how many
@@ -287,7 +287,7 @@ def run(order, output, send, sleep=time.sleep):
     """Go through the cases in order. Return why it ended."""
     output.mkdir(parents=True, exist_ok=True)
     for case_id in order.read_text().split():
-        case = load_case(Path("cases/development") / case_id)
+        case = load_case(Path("cases/development-v1") / case_id)
         for method in ("single", "tools"):
             path = output / f"{case_id}-{method}.json"
             if path.exists():  # Never replace a bad run with a better one.

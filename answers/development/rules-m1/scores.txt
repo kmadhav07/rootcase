@@ -1,0 +1,22 @@
+no valid answer                               0 of 20
+verdict right                                11 of 20
+false alarms on healthy cases                 0 of 4
+faults called healthy                         3 of 12
+causes claimed without enough evidence        0 of 4
+cause right, known faults                     3 of 12
+trigger right                                 3 of 12
+cited IDs that do not exist                   0 of 108
+reference evidence cited                     65 of 144
+harmed orders missed                          0 of 4334
+orders wrongly listed as harmed               0 of 4421
+
+What was wrong
+  case-20261226-171345-fee057: expected diagnosed, but the answer is insufficient_evidence
+  case-20261226-171644-ca7a64: expected diagnosed, but the answer is insufficient_evidence
+  case-20261226-172000-75aecc: expected diagnosed, but the answer is insufficient_evidence
+  case-20261226-172527-a8ea32: expected diagnosed, but the answer is healthy
+  case-20261226-172847-2a9e0b: expected diagnosed, but the answer is insufficient_evidence
+  case-20261226-173042-49c682: expected diagnosed, but the answer is healthy
+  case-20261226-173354-46507d: expected diagnosed, but the answer is insufficient_evidence
+  case-20261226-173459-3a4270: expected diagnosed, but the answer is insufficient_evidence
+  case-20261226-173833-85d2e4: expected diagnosed, but the answer is healthy
