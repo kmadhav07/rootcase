@@ -37,10 +37,11 @@ Four of the twenty cases, one for each fault, picked and ordered by chance. Writ
 
 ## case-20261226-173929-c46037
 
-- Verdict:
-- What went wrong, in my own words:
-- The change that began it (evidence ID):
-- The records that convinced me (evidence IDs):
-- What speaks against it, or what I could not explain:
-- Help I had:
+- Verdict: Diagnosed — provider timeout.
+- What went wrong, in my own words: Payments started performing fraud reviews before charging customers. This increased processing time beyond Orders' 2-second deadline, causing HTTP 504s.
+- The change that began it (evidence ID): ev-03120 at 17:40:26.522, Payments r26 to r27. fraud.review changed from after_answer to before_charge.
+- The records that convinced me (evidence IDs): ev-03116: Before deployment, Payments took 10 ms. ev-03131: Fraud review took 2,267 ms out of 2,285 ms, exceeding the caller's deadline. ev-03236: Orders explicitly reported a 2,000 ms timeout. ev-03130: A shorter fraud review completed successfully. ev-17573: Payments p95 reached 2,919 ms despite reporting zero errors.
+- What speaks against it, or what I could not explain: The Orders deployment ev-04831 occurred after the first timeout, ruling it out as the initial trigger. Database operations remained fast. The exact reason individual fraud reviews take so long remains unclear.
+- Customer impact: 692 harmed orders, including 649 completed, 25 declined and 18 still in progress, based on the retrospective impact calculation.
+- Help I had: AI-assisted investigation using ChatGPT. Claude showed the evidence as tables and gave no hints.
 - After opening the label:
