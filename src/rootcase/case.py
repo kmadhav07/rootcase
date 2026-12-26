@@ -68,6 +68,13 @@ class Impact(StrictModel):
     counts: dict[OrderState, dict[Currency, NonNegativeInt]]
 
 
+class NotMeasured(StrictModel):
+    """Nobody counted the affected orders. That is not the same as zero of them."""
+
+    status: Literal["not_measured"]
+    reason: Text
+
+
 class Case(StrictModel):
     manifest: Manifest
     evidence: list[Evidence]
@@ -80,3 +87,7 @@ class Case(StrictModel):
         if repeated:
             raise ValueError(f"duplicate evidence IDs: {', '.join(repeated)}")
         return self
+
+
+class UnmeasuredCase(Case):
+    impact: NotMeasured

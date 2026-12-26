@@ -40,7 +40,16 @@ uv run python -m shop.capture
 uv run python -m shop.capture --revision pay-r3 --at 60
 ```
 
-Each command starts a shop of its own, sends 10 checkouts a second for 150 seconds and removes the shop again, also after Ctrl-C. The second one switches Payments to another revision after 60 seconds. The result is a folder in `captures/`. It cannot be sealed as a case yet.
+Each command starts a shop of its own, sends 10 checkouts a second for 150 seconds and removes the shop again, also after Ctrl-C. The second one switches Payments to another revision after 60 seconds. The result is a folder in `captures/`.
+
+Seal it as a case, and then replay it:
+
+```sh
+uv run python -m rootcase.seal captures/capture-...
+uv run rootcase replay cases/case-...
+```
+
+A capture that lost a record is rejected, with the reason in `captures/rejected.jsonl`. The orders are not counted yet, so the case says "Impact: not measured".
 
 ## Run the checks
 
