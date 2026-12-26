@@ -4,6 +4,7 @@ uv run uvicorn shop.payments:app --port 8002
 """
 
 import os
+import random
 import time
 from contextlib import asynccontextmanager
 from uuid import UUID
@@ -14,6 +15,7 @@ from pydantic import Field
 
 from shop import database
 from shop.money import Payment
+from shop.revisions import REVISIONS, allow_switching
 from shop.telemetry import Telemetry, observe
 
 telemetry = Telemetry("payments", os.environ.get("SHOP_REVISION", "pay-r1"))
@@ -34,6 +36,7 @@ async def life(app: FastAPI):
 
 app = FastAPI(lifespan=life)
 observe(app, telemetry, trusts_caller=True)  # Only Orders calls it.
+allow_switching(app, telemetry)
 
 
 @app.get("/health")
@@ -42,6 +45,12 @@ def health(response: Response) -> dict[str, str]:
     if not available:
         response.status_code = 503
     return {"service": "payments", "database": "ok" if available else "unavailable"}
+
+
+def review() -> None:
+    """A simulated fraud review of one charge. It takes one to three seconds."""
+    with telemetry.span("wait: fraud review"):
+        time.sleep(random.uniform(1, 3))
 
 
 def add_event(connection: Connection, charge: Charge, kind: str) -> bool:
@@ -99,10 +108,15 @@ def create_charge(charge: Charge) -> dict:
     with app.state.database.connection() as connection:
         # Saved before anything else, so a crash leaves a pending operation behind.
         add_event(connection, charge, "requested")
-        asked, _ = find(connection, charge.operation_id)
+        asked, answer = find(connection, charge.operation_id)
         if asked != charge:
             raise HTTPException(409, "this operation ID has a different payload")
 
+    settings = REVISIONS["payments"][telemetry.revision_now()]
+    if answer["status"] == "pending" and settings["fraud.review"] == "before_charge":
+        review()  # No database connection is held while it waits.
+
+    with app.state.database.connection() as connection:
         outcome = "charged" if charge.card == "test_ok" else "declined"
         with connection.transaction():
             if add_event(connection, charge, outcome) and outcome == "charged":
