@@ -146,19 +146,21 @@ class Window:
         return self.p95_ms is not None and self.p95_ms >= MAX_P95_MS
 
     @property
+    def hanging(self) -> bool:
+        return self.answered < MIN_ANSWERED * self.started
+
+    @property
+    def hurting(self) -> bool:
+        return self.failing or self.refusing or self.slow or self.hanging
+
+    @property
     def healthy(self) -> bool:
-        return (
-            self.answered > 0
-            and self.answered >= MIN_ANSWERED * self.started
-            and not self.failing
-            and not self.refusing
-            and self.p95_ms is not None
-            and self.p95_ms < MAX_P95_MS
-        )
+        """Not the opposite of hurting: a window can also say nothing."""
+        return self.answered > 0 and self.p95_ms is not None and not self.hurting
 
     @property
     def summary(self) -> str:
-        if self.answered < MIN_ANSWERED * self.started or not self.answered:
+        if self.hanging or not self.answered:
             return f"only {self.answered} of {self.started} checkouts were answered."
         speed = "unknown" if self.p95_ms is None else f"{self.p95_ms:g} ms"
         refused = f", {self.refused} were refused" if self.refused else ""
@@ -628,6 +630,15 @@ def validation_regression(case: Case, windows: list[Window]) -> Cause | str:
 RULES = (provider_timeout, pool_starvation, slow_query, validation_regression)
 
 
+def missing_metrics(case: Case, windows: list[Window]) -> list[str]:
+    if not windows:
+        return ["There are no request metrics for Orders."]
+    if hole := uncovered(case, windows):
+        seconds = f"{hole.total_seconds():g}"
+        return [f"The request metrics do not cover {seconds} s of the window."]
+    return []
+
+
 def cite(windows: list[Window]) -> list[Citation]:
     return [
         Citation(
@@ -641,13 +652,7 @@ def cite(windows: list[Window]) -> list[Citation]:
 
 def investigate(case: Case) -> Diagnosis:
     windows = read_windows(case)
-    missing = []
-    if not windows:
-        missing.append("There are no request metrics for Orders.")
-    elif hole := uncovered(case, windows):
-        seconds = f"{hole.total_seconds():g}"
-        missing.append(f"The request metrics do not cover {seconds} s of the window.")
-
+    missing = missing_metrics(case, windows)
     bad = [window for window in windows if not window.healthy]
     if not missing and not bad:
         return Diagnosis(
