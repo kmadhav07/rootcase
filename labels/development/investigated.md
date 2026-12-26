@@ -4,23 +4,23 @@ Four of the twenty cases, one for each fault, in an order that says nothing. Wri
 
 ## case-20261226-131329-786ab8
 
-- Verdict:
-- What went wrong, in my own words:
-- The change that began it (evidence ID):
-- The records that convinced me (evidence IDs):
-- What speaks against it, or what I could not explain:
-- Help I had:
-- After opening the label, same or different:
+- Verdict: Diagnosed (provider timeout).
+- What went wrong, in my own words: Payments started performing fraud reviews before processing the charge. This increased response time beyond Orders' 2-second deadline, causing HTTP 504 errors.
+- The change that began it (evidence ID): ev-04203 at 13:14:44, Payments r15 to r17, where fraud.review changed from after_answer to before_charge.
+- The records that convinced me (evidence IDs): ev-04223: fraud review took 2,417 ms out of 2,431 ms of payment processing, exceeding the deadline. ev-04324: Orders explicitly reports a 2,000 ms timeout. ev-11121 and ev-11123: Payments latency increased significantly despite reporting zero errors. ev-10988: a shorter fraud review completed within the deadline and checkout succeeded.
+- What speaks against it, or what I could not explain: The Orders deployment ev-04385 happened at 13:14:47, after the first recorded timeout at 13:14:46. Database operations also remained fast, making database issues unlikely. We cannot confirm whether the customer in ev-04223 was charged. The payment processing finished after the timeout, but the trace alone doesn't establish whether the charge was successful or declined. I would verify the operation against the authoritative payment ledger.
+- Help I had: AI-assisted guidance from ChatGPT. Claude showed the evidence as tables and gave no hints.
+- After opening the label, same. The label says provider_timeout, begun by ev-04203. The customer of ev-04223 was charged once: ev-04362, a log of Payments with the same trace, says so, and the ledger agrees. Claude's tables had left that log out, so it could not be seen from them.
 
 ## case-20261226-131329-be53fc
 
-- Verdict:
-- What went wrong, in my own words:
-- The change that began it (evidence ID):
-- The records that convinced me (evidence IDs):
-- What speaks against it, or what I could not explain:
-- Help I had:
-- After opening the label, same or different:
+- Verdict: Diagnosed: database connection pool starvation.
+- What went wrong, in my own words: Orders appears to be holding database connections while sending receipts. This keeps connections occupied longer than necessary, eventually exhausting the pool and causing HTTP 503 errors.
+- The change that began it (evidence ID): ev-03837 at 13:14:37, Orders r27 to r28, where receipt.send changed from in_batches to with_confirmation.
+- The records that convinced me (evidence IDs): ev-04200: all 10 connections were occupied, with 20 requests waiting. ev-11476: saving the order took 1,582 ms, of which 1,579 ms was waiting; actual database work took 3 ms. ev-11476: sending the receipt took 1,434 ms inside the save-outcome operation. ev-04155 and ev-11913: database connection timeouts during different checkout stages.
+- What speaks against it, or what I could not explain: Payments remained fast and reported zero errors. The earlier deployments were followed by healthy checkout metrics, making them less likely causes. This differs from the first case, which had a slow query taking 1,603 ms of actual work. Here the save-outcome step took 3,309 ms, including 1,874 ms waiting and 1,434 ms sending the receipt, leaving approximately 1 ms for other work.
+- Help I had: AI-assisted guidance from ChatGPT. Claude showed the evidence as tables and gave no hints for this case, but asked whether it is the same fault as the first one, which also ended with PoolTimeout.
+- After opening the label, same. The label says pool_starvation, begun by ev-03837.
 
 ## case-20261226-131608-2ef032
 
