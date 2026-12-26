@@ -1,6 +1,6 @@
 # AI failures to test against in M3
 
-These failures happened in M2-12 with `openai/gpt-oss-120b` on Groq. Every one is saved as it came, so M3 can play it back without a key or a network. **Nothing here is fixed for the Investigator yet, because it does not exist.** Loop 2 of the M2 experiment handles two of the six.
+These failures happened in M2-12 with `openai/gpt-oss-120b` on Groq. Every one is saved as it came, so M3 can play it back without a key or a network. **Nothing here is fixed for the Investigator yet, because it does not exist.** Loop 2 of the M2 experiment handles two of the first six. R7 is a mistake of ours, not of the model.
 
 These are development cases of version 1, in `cases/development-v1`. Passing them shows that a known mistake does not come back. It does not show that the Investigator is good, and the prompt must not be fitted to them.
 
@@ -23,6 +23,14 @@ The model may behave differently on Amazon Bedrock. That has not been tried.
 | R6 | `132107-4b9db0`, tool loop: `pool_starvation`, begun by `ev-00840` at 13:21:26. The single call named the right release, `ev-03308`, but the same wrong cause | The window `ev-09730`, which ended 16 seconds after that release, has no error and a p95 of 34 ms. The first slow statement, `ev-03341`, came within a second after `ev-03308` at 13:22:07. The statement itself takes over a second, so the cause is `slow_query` | Not accept a release that was followed by healthy windows. Tell a slow statement from a connection that is kept during other work |
 
 Both can be checked by plain code after the model has answered, because the rules in `src/rootcase/rules.py` already ask these questions: was it healthy before, did it begin right after, and did the first sign come later than the release? An answer that fails the check should be shown as not confirmed. It must not lead to a rollback proposal.
+
+## Later knowledge in the input
+
+| No. | What happened | How it was found | What M3 must do |
+|---|---|---|---|
+| R7 | The model was given the impact and the notes about late records and unsent checkouts. All need records from after the cutoff | The user asked why the impact says 143 and the metrics 142 | Pass every case through `as_known_at_cutoff` before anything is sent, also in the MCP server. Keep `tests/test_known_at_cutoff.py` and add the Investigator to it |
+
+If the Investigator needs a customer count, it has to be a second one, made only from what had arrived by the cutoff. PLAN.md section 5 still lists the impact as one of its tools.
 
 ## How to use them
 

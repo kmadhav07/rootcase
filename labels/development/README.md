@@ -14,7 +14,7 @@ It cannot promise everything. The four harmful values, such as `before_charge`, 
 
 ## Who wrote the labels
 
-The program that creates the fault, `evals.development`, also writes the label. That was the user's decision for these 20 cases. The user investigates four of them, one for each fault, before seeing the answer. The result goes into `investigated.md`, also where it differs.
+The program that creates the fault, `evals.development`, also writes the label. That was the user's decision for these 20 cases. The user investigated four of them, one for each fault, before seeing the answer. The result is in `investigated.md`, also where it differs.
 
 ## What is here
 

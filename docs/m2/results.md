@@ -4,7 +4,7 @@
 
 **If you still want to investigate cases yourself: this page names no answer beside a case ID, but `labels/` and the `scores.txt` files do.**
 
-**Result: everything that a program can check passes. M2 is still open,** because the user has not yet investigated four cases of version 2 (M2-10).
+**Result: every acceptance criterion of M2 is met on this Mac.** Six orders near a limit stay unresolved, the token figures are provisional, and GitHub Actions has not run yet.
 
 ## The label leak, and the second set of cases
 
@@ -139,6 +139,32 @@ Still accepted by the check, because k6 and the ledger cannot decide it:
 - An order near a limit that is left out of the list, if the other side of the limit allows that (37 of 87).
 - Rejected requests called "not confirmed saved" (7 of 10 cases), and one request more or less near the cutoff.
 
+## The user's four investigations
+
+One case for each fault, picked by chance. Every answer was committed before its label was opened, and all four are the same as the label: verdict, cause and release. The user had help from ChatGPT in all four, so this does not show what a person finds alone. The answers and the comparisons are in `labels/development/investigated.md`.
+
+These investigations found two things that no test had:
+
+| Question of the user | What it showed |
+|---|---|
+| Why does the impact say 143 refusals and the metrics 142? | The impact uses all records, the metrics only those that had arrived by the cutoff. That is intended, but the report did not say it. Now it does |
+| Can later data reach an AI method? | **Yes, it could.** See the next section |
+
+## Later knowledge in the AI input
+
+The evidence was always right: logs, traces and metrics come only from what had arrived by the cutoff, and the rules use nothing else. But both AI methods of M2-12 were also given the impact and two notes about gaps, which need records from after the cutoff.
+
+| | Version 1 | Version 2 |
+|---|---:|---:|
+| Harmed orders, from all records | 4,225 | 4,421 |
+| Harmed orders, from records that had arrived by the cutoff | 4,213 | 4,414 |
+| Known only from later records | 12 | 7 |
+| Cases where the number of requests without an order differs | 10 | 9 |
+
+**Fixed.** `as_known_at_cutoff` in `src/rootcase/known.py` takes away the impact and every gap note that is not on a short list of allowed ones. Both AI programs use it. A test gives one capture two different futures: the reports differ, and what is sent to the model is the same. In all 40 cases, the evidence and the notes a model may see can be made again from the bytes before the cutoff alone.
+
+**The saved AI runs had this input** and stay as they are. All single calls got the impact at once, and 5 of the 7 tool loops asked for it. No saved answer names a number from it. But in one run, the tool loop on `131329-be53fc`, the model's thoughts use it as a sign that customers were hurt. A count made at the cutoff would have shown the same there (389 harmed orders instead of 390). For the other runs, no influence was seen, and none can be ruled out. New runs cannot be added to the same folder. The first message is now 363 to 510 characters shorter.
+
 ## Rules on the new cases
 
 `rules.py` has not changed since `011b6ca`, before these cases existed. The M1 rules came from the git history.
@@ -153,7 +179,7 @@ Still accepted by the check, because k6 and the ledger cannot decide it:
 
 This is better evidence than version 1, because the rules had never seen these cases. It is still weak: the same shop, the same four faults and the same author. M5 measures quality.
 
-**AI methods** ran on 7 cases of version 1 only: 6 of 7 verdicts right for the single call and 5 of 7 for the tool loop, against 7 of 7 for the rules. The leak could have helped them. We found no sign of it: no saved reply mentions the number of releases or changes. **The token figures are provisional.** They were measured on 7 cases of version 1. The first message has the same size in version 2 (at most 11,043 characters, against 11,103), so a similar cost is expected, but no tokens were counted on version 2. Nothing is known about their accuracy on version 2.
+**AI methods** ran on 7 cases of version 1 only: 6 of 7 verdicts right for the single call and 5 of 7 for the tool loop, against 7 of 7 for the rules. The leak could have helped them. We found no sign of it: no saved reply mentions the number of releases or changes. **The token figures are provisional.** They were measured on 7 cases of version 1. The first message had the same size in version 2 (at most 11,043 characters, against 11,103; now 10,534 and 10,593 without later knowledge), so a similar cost is expected, but no tokens were counted on version 2. Nothing is known about their accuracy on version 2.
 
 ## The timing failure
 
@@ -174,13 +200,13 @@ It could not be made to fail again, and other tests at the same time did not mak
 |---|---|
 | M2-01 to M2-09 | No. They test the shop, the counter, the format and the scorer, and run in the full suite |
 | M2-05 | The check got stricter. Repeated: 0 differences in both versions |
-| M2-10 | Yes. Cases, labels, harmed lists and the search for hints were repeated. **The user's four investigations have to be done again**, so this item is open |
+| M2-10 | Yes. Cases, labels, harmed lists and the search for hints were repeated. The user's four investigations were done again: four of four are the same as the label |
 | M2-11 | Yes. Both versions of the rules were scored again, unchanged |
-| M2-12 | Tokens: kept as provisional, not measured again. Choice of the provider: no. Accuracy of the AI methods: not measured on version 2 |
+| M2-12 | Tokens: kept as provisional, not measured again. Choice of the provider: no. Accuracy of the AI methods: not measured on version 2. The saved runs had later knowledge in their input |
 
 ## In a clean clone
 
-Commit `367f7ca`, cloned into a new folder, without `.env` and without recordings. The commands ran with an empty environment and with the network blocked by macOS.
+Commit `f8f7768`, cloned into a new folder, without `.env` and without recordings. The commands ran with an empty environment and with the network blocked by macOS.
 
 | Step | Result |
 |---|---|
@@ -193,7 +219,7 @@ Commit `367f7ca`, cloned into a new folder, without `.env` and without recording
 
 The shop itself was not started in the clone. The full suite starts it many times, in the normal folder.
 
-**Full suite** at the same commit, on the Mac: 1,042 tests passed, none failed, Ruff clean. GitHub Actions has not run yet, because nothing is pushed.
+**Full suite** at the same commit, on the Mac: 1,090 tests passed, none failed, Ruff clean. GitHub Actions has not run yet, because nothing is pushed.
 
 ## Known limits
 
