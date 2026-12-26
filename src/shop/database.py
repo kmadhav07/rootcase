@@ -28,11 +28,19 @@ def apply_schema(address: str) -> None:
 
 
 def pool(service: str, role: str) -> ConnectionPool:
-    """Connections for one service. They open when the pool is entered."""
-    who = {"user": role, "application_name": service, "connect_timeout": 2}
+    """Connections for one service. They open when the pool is entered.
+
+    Each statement is saved at once. Use connection.transaction() to save several together.
+    """
+    options = {
+        "user": role,
+        "application_name": service,
+        "connect_timeout": 2,
+        "autocommit": True,
+    }
     return ConnectionPool(
         server(),
-        kwargs=who,
+        kwargs=options,
         min_size=1,
         max_size=10,
         open=False,
