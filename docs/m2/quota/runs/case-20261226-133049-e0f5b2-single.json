@@ -1,0 +1,85 @@
+{
+ "case_id": "case-20261226-133049-e0f5b2",
+ "method": "single",
+ "loop": null,
+ "date": "2026-12-26",
+ "settings": {
+  "model": "openai/gpt-oss-120b",
+  "temperature": 0,
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 3000
+ },
+ "instructions_sha256": "2f95ec3a06f2c265358aa3a02561c7e67759660cc18d5155362a3238aa962660",
+ "first_message_chars": 8915,
+ "totals": {
+  "requests": 1,
+  "rate_limited": 0,
+  "input": 4100,
+  "cached": 0,
+  "output": 338,
+  "uncached": 4438,
+  "api_seconds": 0.83,
+  "waited_seconds": 0.0
+ },
+ "answer": {
+  "verdict": "healthy",
+  "causes": [],
+  "evidence": [
+   {
+    "evidence_id": "ev-17756",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-17758",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-01920",
+    "kind": "direct"
+   }
+  ],
+  "missing_checks": [],
+  "next_step": "No technical fault detected; continue normal operation and monitor for any future anomalies."
+ },
+ "problem": null,
+ "unknown_evidence_ids": [],
+ "raw_answer": "{\n  \"verdict\": \"healthy\",\n  \"causes\": [],\n  \"evidence\": [\n    {\"evidence_id\": \"ev-17756\", \"kind\": \"direct\"},\n    {\"evidence_id\": \"ev-17758\", \"kind\": \"direct\"},\n    {\"evidence_id\": \"ev-01920\", \"kind\": \"direct\"}\n  ],\n  \"missing_checks\": [],\n  \"next_step\": \"No technical fault detected; continue normal operation and monitor for any future anomalies.\"\n}",
+ "tool_outputs": [],
+ "requests": [
+  {
+   "sent_at": "2026-12-26T16:15:51.387+00:00",
+   "waited_s": 0.0,
+   "latency_s": 0.833,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "stop",
+   "message": {
+    "role": "assistant",
+    "content": "{\n  \"verdict\": \"healthy\",\n  \"causes\": [],\n  \"evidence\": [\n    {\"evidence_id\": \"ev-17756\", \"kind\": \"direct\"},\n    {\"evidence_id\": \"ev-17758\", \"kind\": \"direct\"},\n    {\"evidence_id\": \"ev-01920\", \"kind\": \"direct\"}\n  ],\n  \"missing_checks\": [],\n  \"next_step\": \"No technical fault detected; continue normal operation and monitor for any future anomalies.\"\n}",
+    "reasoning": "We need to decide verdict. Evidence shows metrics: checkout_requests for ord-r16 and ord-r17. For ord-r16, status_201 287, status_402 12. For ord-r17, status_201 288, status_402 7. So many successful checkouts. No errors. No technical fault indicated. Deployments: one deployment ord-r17 at 13:31:25.789. No errors. No evidence of failures. The impact says no orders without order. So likely healthy. No technical fault. So verdict healthy. Since no diagnosed cause, causes array empty. evidence list should include evidence IDs we saw? Probably include some representative evidence. But spec: \"Reply with only this JSON object\". For healthy, we can omit causes? It says give at most three causes, none unless verdict is diagnosed. So causes empty array. evidence array should list evidence IDs we have seen (maybe a few). Could include ev-17756 etc. Provide missing_checks maybe empty. next_step maybe \"continue monitoring\". Provide missing_checks list maybe empty. Let's craft JSON.\n\n"
+   },
+   "usage": {
+    "queue_time": 0.159290516,
+    "prompt_tokens": 4100,
+    "prompt_time": 0.099159732,
+    "completion_tokens": 338,
+    "completion_time": 0.500070928,
+    "total_tokens": 4438,
+    "total_time": 0.59923066,
+    "completion_tokens_details": {
+     "reasoning_tokens": 224
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "20",
+    "x-ratelimit-remaining-tokens": "2134",
+    "x-ratelimit-reset-requests": "19h12m0s",
+    "x-ratelimit-reset-tokens": "43.995s"
+   },
+   "error": null
+  }
+ ]
+}

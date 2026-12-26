@@ -1,0 +1,28 @@
+{
+  "case_id": "case-20261226-131601-5d405f",
+  "answer": {
+    "verdict": "healthy",
+    "causes": [],
+    "evidence": [
+      {
+        "evidence_id": "ev-14244",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-14245",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-00360",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-03723",
+        "kind": "direct"
+      }
+    ],
+    "missing_checks": [],
+    "next_step": "Continue normal monitoring; no rollback or remediation needed."
+  },
+  "harmed": []
+}

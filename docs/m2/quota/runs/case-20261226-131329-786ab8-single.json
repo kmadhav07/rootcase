@@ -1,0 +1,147 @@
+{
+ "case_id": "case-20261226-131329-786ab8",
+ "method": "single",
+ "loop": null,
+ "date": "2026-12-26",
+ "settings": {
+  "model": "openai/gpt-oss-120b",
+  "temperature": 0,
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 3000
+ },
+ "instructions_sha256": "2f95ec3a06f2c265358aa3a02561c7e67759660cc18d5155362a3238aa962660",
+ "first_message_chars": 11037,
+ "totals": {
+  "requests": 2,
+  "rate_limited": 1,
+  "input": 4834,
+  "cached": 0,
+  "output": 761,
+  "uncached": 5595,
+  "api_seconds": 1.48,
+  "waited_seconds": 20.0
+ },
+ "answer": {
+  "verdict": "diagnosed",
+  "causes": [
+   {
+    "name": "provider_timeout",
+    "description": "Orders service expects a payment response within 2000\u202fms. After deployment pay\u2011r17 the fraud review step was moved before the charge, causing payments to take >2\u202fs (e.g., 2417\u202fms) and orders to hit a deadline_exceeded, resulting in 504 errors and high latency.",
+    "trigger": "ev-04203",
+    "evidence_for": [
+     {
+      "evidence_id": "ev-04223",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-04324",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-11120",
+      "kind": "direct"
+     }
+    ],
+    "evidence_against": [
+     {
+      "evidence_id": "ev-00365",
+      "kind": "circumstantial"
+     }
+    ]
+   }
+  ],
+  "evidence": [
+   {
+    "evidence_id": "ev-04223",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-04324",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-11120",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-04203",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-04385",
+    "kind": "circumstantial"
+   }
+  ],
+  "missing_checks": [
+   "Validate that payment service latency stays below orders timeout after fraud\u2011review changes",
+   "Load\u2011test provider timeout boundaries when altering payment workflow"
+  ],
+  "next_step": "Rollback or adjust the pay\u2011r17 deployment to move fraud review back after charge, or increase the orders service timeout to accommodate the longer payment processing time, and add monitoring for payment latency."
+ },
+ "problem": null,
+ "unknown_evidence_ids": [],
+ "raw_answer": "{\n  \"verdict\": \"diagnosed\",\n  \"causes\": [\n    {\n      \"name\": \"provider_timeout\",\n      \"description\": \"Orders service expects a payment response within 2000\u202fms. After deployment pay\u2011r17 the fraud review step was moved before the charge, causing payments to take >2\u202fs (e.g., 2417\u202fms) and orders to hit a deadline_exceeded, resulting in 504 errors and high latency.\",\n      \"trigger\": \"ev-04203\",\n      \"evidence_for\": [\n        { \"evidence_id\": \"ev-04223\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-04324\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-11120\", \"kind\": \"direct\" }\n      ],\n      \"evidence_against\": [\n        { \"evidence_id\": \"ev-00365\", \"kind\": \"circumstantial\" }\n      ]\n    }\n  ],\n  \"evidence\": [\n    { \"evidence_id\": \"ev-04223\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-04324\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-11120\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-04203\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-04385\", \"kind\": \"circumstantial\" }\n  ],\n  \"missing_checks\": [\n    \"Validate that payment service latency stays below orders timeout after fraud\u2011review changes\",\n    \"Load\u2011test provider timeout boundaries when altering payment workflow\"\n  ],\n  \"next_step\": \"Rollback or adjust the pay\u2011r17 deployment to move fraud review back after charge, or increase the orders service timeout to accommodate the longer payment processing time, and add monitoring for payment latency.\"\n}",
+ "tool_outputs": [],
+ "requests": [
+  {
+   "sent_at": "2026-12-26T16:05:45.706+00:00",
+   "waited_s": 0.0,
+   "latency_s": 0.083,
+   "status": 429,
+   "model": null,
+   "service_tier": null,
+   "finish_reason": null,
+   "message": null,
+   "usage": null,
+   "limits": {
+    "retry-after": "20",
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "49",
+    "x-ratelimit-remaining-tokens": "3034",
+    "x-ratelimit-reset-requests": "12h14m24s",
+    "x-ratelimit-reset-tokens": "37.245s"
+   },
+   "error": {
+    "message": "Rate limit reached for model `openai/gpt-oss-120b` in organization `[account]` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 4966, Requested 5638. Please try again in 19.53s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing",
+    "type": "tokens",
+    "code": "rate_limit_exceeded"
+   }
+  },
+  {
+   "sent_at": "2026-12-26T16:06:05.794+00:00",
+   "waited_s": 20.0,
+   "latency_s": 1.397,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "stop",
+   "message": {
+    "role": "assistant",
+    "content": "{\n  \"verdict\": \"diagnosed\",\n  \"causes\": [\n    {\n      \"name\": \"provider_timeout\",\n      \"description\": \"Orders service expects a payment response within 2000\u202fms. After deployment pay\u2011r17 the fraud review step was moved before the charge, causing payments to take >2\u202fs (e.g., 2417\u202fms) and orders to hit a deadline_exceeded, resulting in 504 errors and high latency.\",\n      \"trigger\": \"ev-04203\",\n      \"evidence_for\": [\n        { \"evidence_id\": \"ev-04223\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-04324\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-11120\", \"kind\": \"direct\" }\n      ],\n      \"evidence_against\": [\n        { \"evidence_id\": \"ev-00365\", \"kind\": \"circumstantial\" }\n      ]\n    }\n  ],\n  \"evidence\": [\n    { \"evidence_id\": \"ev-04223\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-04324\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-11120\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-04203\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-04385\", \"kind\": \"circumstantial\" }\n  ],\n  \"missing_checks\": [\n    \"Validate that payment service latency stays below orders timeout after fraud\u2011review changes\",\n    \"Load\u2011test provider timeout boundaries when altering payment workflow\"\n  ],\n  \"next_step\": \"Rollback or adjust the pay\u2011r17 deployment to move fraud review back after charge, or increase the orders service timeout to accommodate the longer payment processing time, and add monitoring for payment latency.\"\n}",
+    "reasoning": "We need to decide verdict. Evidence shows technical fault: many 504 errors and errors \"call payments: no response within 2000 ms\". Metrics show increase in errors and high latency (p95 up to 2018ms, 1583ms, 1514ms). Deployments: orders ord-r36 introduced changes at 13:14:47.211. Also payments pay-r17 changed at 13:14:44.219, moving fraud.review before charge, maybe causing longer wait. The errors appear after those deployments. The cause likely provider_timeout (payments answers later than orders wait). Evidence: orders error logs \"call payments: no response within 2000 ms\" and traces show orders call payments with deadline_exceeded after 2003ms (ev-04223) and long wait times (payments wait: fraud review 2417ms). So provider_timeout is cause. Trigger is deployment ev-04203 (payments pay-r17) or ev-04385 (orders ord-r36) which changed fraud review timing causing delay. The direct cause is provider_timeout due to payments taking >2000ms. So verdict diagnosed. Provide cause name provider_timeout with description. Trigger evidence ID ev-04203 (payments deployment) maybe also ev-04385. Choose one trigger: ev-04203 introduced fraud.review before charge causing delay. Provide evidence_for: ev-04223 (trace with deadline_exceeded), ev-11120 metrics errors, ev-04324 error log. evidence_against maybe ev-00365 earlier deployment not causing. missing_checks: maybe \"check that payments timeout config matches provider latency\". next_step: monitor payments latency, adjust timeout or revert change.\n\nConstruct JSON."
+   },
+   "usage": {
+    "queue_time": 0.159634801,
+    "prompt_tokens": 4834,
+    "prompt_time": 0.11973779,
+    "completion_tokens": 761,
+    "completion_time": 1.042130773,
+    "total_tokens": 5595,
+    "total_time": 1.161868563,
+    "completion_tokens_details": {
+     "reasoning_tokens": 348
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "48",
+    "x-ratelimit-remaining-tokens": "39",
+    "x-ratelimit-reset-requests": "12h28m48s",
+    "x-ratelimit-reset-tokens": "59.707s"
+   },
+   "error": null
+  }
+ ]
+}

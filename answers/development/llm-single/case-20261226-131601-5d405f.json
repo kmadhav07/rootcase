@@ -1,0 +1,11 @@
+{
+  "case_id": "case-20261226-131601-5d405f",
+  "answer": {
+    "verdict": "healthy",
+    "causes": [],
+    "evidence": [],
+    "missing_checks": [],
+    "next_step": "No technical fault detected; deployments appear stable. Continue normal operation and monitoring."
+  },
+  "harmed": []
+}

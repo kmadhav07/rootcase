@@ -301,6 +301,8 @@ def test_text_of_an_answer_cannot_draw_on_the_terminal(world):
 # What the rules said at the end of M1. These answers are history and never change.
 SAVED = "answers/practice/rules-m1"
 DEVELOPMENT = ("--labels", "labels/development", "--cases", "cases/development")
+# The free quota ended this run, so only the cases that were asked count.
+ASKED = (*DEVELOPMENT, "--only", "answers/development/llm-single/asked.txt")
 
 
 def command(*arguments):
@@ -330,6 +332,8 @@ def test_the_saved_answers_still_give_the_saved_scores():
         ("answers/development/rules-m1", DEVELOPMENT),
         ("answers/development/rules-m2-try1", DEVELOPMENT),
         ("answers/development/rules-m2", DEVELOPMENT),
+        ("answers/development/llm-single", ASKED),
+        ("answers/development/llm-tools", ASKED),
     ],
 )
 def test_every_saved_try_still_gives_its_saved_score(saved, options):
