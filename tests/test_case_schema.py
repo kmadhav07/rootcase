@@ -5,7 +5,7 @@ import pytest
 from pydantic import ValidationError
 
 from evals.label import Label
-from rootcase.case import Case
+from rootcase.case import Case, CaseV2
 
 VALID_CASE = {
     "manifest": {
@@ -103,7 +103,7 @@ def test_every_field_is_required(path):
 @pytest.mark.parametrize(
     ("path", "bad_value", "message"),
     [
-        (("manifest", "schema_version"), 2, "Input should be 1"),
+        (("manifest", "schema_version"), 3, "Input should be 1 or 2"),
         (("manifest", "case_id"), 7, "valid string"),
         (("manifest", "start"), "yesterday", "valid datetime"),
         (("manifest", "start"), "2026-01-05T10:00:00", "timezone"),
@@ -241,3 +241,119 @@ def test_blank_label_text_is_rejected(field, blank):
     error = error_for(Label, changed(VALID_LABEL, (field,), blank))
 
     assert error.startswith(field)
+
+
+# --- Version 2 lists every harmed order
+
+VALID_V2 = VALID_CASE | {
+    "manifest": VALID_CASE["manifest"] | {"schema_version": 2},
+    "impact": {
+        "status": "measured",
+        "cohort_rule": "orders that met a technical failure or missed the deadline",
+        "as_of": "2026-01-05T10:02:00Z",
+        "counts": {"completed": {"INR": 1, "USD": 1}, "stuck": {"INR": 1}},
+        "harmed": [
+            {
+                "order_id": "order-1",
+                "state": "completed",
+                "amount_minor": 49900,
+                "currency": "INR",
+            },
+            {
+                "order_id": "order-2",
+                "state": "completed",
+                "amount_minor": 1999,
+                "currency": "USD",
+            },
+            {
+                "order_id": "order-3",
+                "state": "stuck",
+                "amount_minor": 100,
+                "currency": "INR",
+            },
+        ],
+        "requests_without_order": {"not_confirmed_saved": 2, "rejected": 1},
+    },
+}
+
+
+def test_a_version_2_case_is_accepted():
+    case = CaseV2.model_validate_json(json.dumps(VALID_V2))
+
+    assert [order.order_id for order in case.impact.harmed] == [
+        "order-1",
+        "order-2",
+        "order-3",
+    ]
+
+
+@pytest.mark.parametrize(
+    "path",
+    [("impact", field) for field in VALID_V2["impact"]]
+    + [("impact", "harmed", 0, field) for field in VALID_V2["impact"]["harmed"][0]]
+    + [
+        ("impact", "requests_without_order", field)
+        for field in VALID_V2["impact"]["requests_without_order"]
+    ],
+    ids=lambda path: ".".join(map(str, path)),
+)
+def test_every_field_of_version_2_is_required(path):
+    where = ".".join(map(str, path))
+
+    error = error_for(CaseV2, changed(VALID_V2, path, MISSING))
+
+    assert error == f"{where}: Field required"
+
+
+@pytest.mark.parametrize(
+    "counts",
+    [
+        {"completed": {"INR": 2, "USD": 1}, "stuck": {"INR": 1}},
+        {"completed": {"INR": 1, "USD": 1}},
+        {"completed": {"INR": 2}, "stuck": {"INR": 1}},
+        {"completed": {"INR": 1, "USD": 1}, "failed": {"INR": 1}},
+        {"completed": {"INR": 1, "USD": 1}, "stuck": {"INR": 1, "USD": 0}},
+        {},
+    ],
+    ids=["one more", "one less", "other currency", "other state", "a zero", "nothing"],
+)
+def test_the_counts_must_match_the_list(counts):
+    error = error_for(CaseV2, changed(VALID_V2, ("impact", "counts"), counts))
+
+    assert "the counts do not match the list of harmed orders" in error
+
+
+def test_an_order_is_listed_once():
+    path = ("impact", "harmed", 1, "order_id")
+
+    error = error_for(CaseV2, changed(VALID_V2, path, "order-1"))
+
+    assert "orders listed more than once: order-1" in error
+
+
+def test_the_impact_is_the_one_at_the_cutoff():
+    path = ("impact", "as_of")
+
+    error = error_for(CaseV2, changed(VALID_V2, path, "2026-01-05T10:02:01Z"))
+
+    assert "impact must be as of the cutoff" in error
+
+
+@pytest.mark.parametrize(
+    ("field", "bad"),
+    [("amount_minor", 0), ("amount_minor", 1.5), ("order_id", " "), ("state", "ok")],
+)
+def test_a_harmed_order_with_a_wrong_value_is_refused(field, bad):
+    path = ("impact", "harmed", 0, field)
+
+    error = error_for(CaseV2, changed(VALID_V2, path, bad))
+
+    assert error.startswith(f"impact.harmed.0.{field}: ")
+
+
+def test_a_customer_cannot_be_named_in_the_list():
+    path = ("impact", "harmed", 0, "customer_id")
+
+    error = error_for(CaseV2, changed(VALID_V2, path, "customer-1"))
+
+    assert "Extra inputs are not permitted" in error
