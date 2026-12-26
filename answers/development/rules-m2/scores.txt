@@ -1,0 +1,14 @@
+no valid answer                               0 of 20
+verdict right                                20 of 20
+false alarms on healthy cases                 0 of 4
+faults called healthy                         0 of 12
+causes claimed without enough evidence        0 of 4
+cause right, known faults                    12 of 12
+trigger right                                12 of 12
+cited IDs that do not exist                   0 of 145
+reference evidence cited                     95 of 144
+harmed orders missed                          0 of 4152
+orders wrongly listed as harmed               0 of 4225
+
+What was wrong
+  nothing

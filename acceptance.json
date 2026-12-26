@@ -159,8 +159,8 @@
         "The scores say that they are from cases the rules were built on, so they are not a measure of quality"
       ],
       "verify": "uv run pytest tests/test_rules.py, then read docs/m2/rules.md",
-      "passes": false,
-      "evidence": null
+      "passes": true,
+      "evidence": "26 December 2026: 'uv run pytest tests/test_rules.py' passed, and so did all 865 tests of the project. Before any rule was changed, the unchanged M1 rules were scored on all 20 cases and that score was committed on its own (96f1272): 11 of 20 verdicts and 3 of 12 causes right, no false alarm on the 4 healthy cases, 2 faults called healthy. Then slow_query, pool_starvation and validation_regression were added. Every fact cites a record, and tests take the facts away one at a time and see that the rule does not fire. Every try is in docs/m2/rules.md, with its answers and scores in answers/development: the first (11 of 12 causes) was dropped because a request was taken for work inside its own first step; the second has 20 of 20 verdicts, 12 of 12 causes and triggers, and no false alarm. This is not a measure of quality: the rules were built on these cases by someone who knew the labels, and the document says so. The one new limit, 500 ms, was chosen with the cases known; 100 to 1,000 ms give the same scores, and 1,100 ms loses three causes. Nine deliberate faults are caught; two of them only after tests were added. A tenth showed that a check was not needed, and it was removed. The M1 answers stay frozen; the verdicts on the three practice cases did not change. Limits: the faults are simulated waits of one to two seconds, and the rules name the release, not the setting."
     },
     {
       "id": "M2-12",

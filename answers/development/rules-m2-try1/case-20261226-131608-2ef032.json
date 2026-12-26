@@ -1,0 +1,64 @@
+{
+  "case_id": "case-20261226-131608-2ef032",
+  "answer": {
+    "verdict": "diagnosed",
+    "causes": [
+      {
+        "name": "validation_regression",
+        "description": "Orders refuses checkouts that it accepted before.",
+        "trigger": "ev-03061",
+        "evidence_for": [
+          {
+            "evidence_id": "ev-03100",
+            "fact": "Orders refused a checkout: currency USD.",
+            "kind": "direct"
+          },
+          {
+            "evidence_id": "ev-03061",
+            "fact": "Orders went from ord-r21 to ord-r24 before the first refusal.",
+            "kind": "circumstantial"
+          },
+          {
+            "evidence_id": "ev-07858",
+            "fact": "Just before that change, 0 of 298 checkouts failed, p95 37 ms.",
+            "kind": "circumstantial"
+          },
+          {
+            "evidence_id": "ev-07860",
+            "fact": "Just after that change, 0 of 300 checkouts failed, 12 were refused, p95 42 ms.",
+            "kind": "circumstantial"
+          }
+        ],
+        "evidence_against": []
+      }
+    ],
+    "evidence": [
+      {
+        "evidence_id": "ev-07860",
+        "fact": "0 of 300 checkouts failed, 12 were refused, p95 42 ms.",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-07862",
+        "fact": "0 of 300 checkouts failed, 43 were refused, p95 30 ms.",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-07864",
+        "fact": "0 of 300 checkouts failed, 43 were refused, p95 25 ms.",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-07866",
+        "fact": "0 of 148 checkouts failed, 21 were refused, p95 23 ms.",
+        "kind": "direct"
+      }
+    ],
+    "missing_checks": [
+      "Which of the changed settings does this.",
+      "Whether it ends when the change is taken back."
+    ],
+    "next_step": "Look at the changes in ev-03061 and decide whether to take them back. This case describes the past: check the shop as it is now first."
+  },
+  "harmed": []
+}
