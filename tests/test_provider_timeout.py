@@ -4,18 +4,15 @@ import time
 import uuid
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
 from itertools import count, pairwise
 
 import pytest
 from shop_tools import (
     call,
-    health,
     new_database,
     run_as,
     running_collector,
-    start,
-    stop,
+    running_shop,
 )
 
 from rootcase.telemetry import find_gaps, read_records
@@ -23,24 +20,6 @@ from shop import database
 from shop.revisions import REVISIONS, diff
 
 RATE, SECONDS = 10, 60  # Checkouts a second, and for how long.
-
-
-@contextmanager
-def running_shop(database_address, collector):
-    """Return the addresses of Orders and Payments."""
-    payments, payments_health = start(
-        "payments", database_address, collector=collector.address
-    )
-    payments_address = payments_health.removesuffix("/health")
-    orders, orders_health = start(
-        "orders", database_address, payments_address, collector=collector.address
-    )
-    try:
-        health(payments, payments_health)
-        health(orders, orders_health)
-        yield orders_health.removesuffix("/health"), payments_address
-    finally:
-        stop([orders, payments])
 
 
 def deploy(address, revision):
@@ -51,13 +30,13 @@ def deploy(address, revision):
 
 
 def test_a_diff_lists_exactly_what_changed():
-    old = {"same": "a", "changed": "a", "removed": "a"}
-    new = {"same": "a", "changed": "b", "added": "c"}
+    old = {"same": "a", "second": "a", "first": "a"}
+    new = {"same": "a", "second": "b", "first": "c"}
 
-    assert diff(old, new) == ["added: added c", "changed: a -> b", "removed: removed"]
+    assert diff(old, new) == ["first: a -> c", "second: a -> b"]
 
 
-def test_every_new_revision_changes_something_harmless_too():
+def test_every_new_revision_changes_more_than_one_setting():
     for revisions in REVISIONS.values():
         settings = list(revisions.values())
         for old, new in pairwise(settings):
@@ -99,7 +78,10 @@ def test_a_switch_is_recorded_and_old_work_keeps_its_revision(tmp_path):
 
 
 def send_steadily(url, amounts):
-    """Start RATE checkouts a second, however long the earlier ones take."""
+    """Start RATE checkouts a second, however long the earlier ones take.
+
+    Like a real customer, send the same checkout again after a 504. Return both answers.
+    """
 
     def send(number):
         time.sleep(max(0.0, began + number / RATE - time.monotonic()))
@@ -110,7 +92,8 @@ def send_steadily(url, amounts):
             "currency": "INR",
             "card": "test_ok",
         }
-        return call(url, body)[0]
+        first = call(url, body)[0]
+        return first, call(url, body)[0] if first == 504 else None
 
     began = time.monotonic()
     with ThreadPoolExecutor(RATE * 6) as threads:
@@ -118,7 +101,7 @@ def send_steadily(url, amounts):
 
 
 def run_shop(folder, late):
-    """One shop of its own. Return the statuses, the ledger and the captured file."""
+    """One shop of its own. Return the answers, the ledger and the captured file."""
     folder.mkdir()
     with new_database() as address, running_collector(folder) as collector:
         database.apply_schema(address)
@@ -127,14 +110,14 @@ def run_shop(folder, late):
             deploy(payments, "pay-r2")
             if late:
                 deploy(payments, "pay-r3")
-            statuses = send_steadily(f"{orders}/checkout", count(1000))
+            answers = send_steadily(f"{orders}/checkout", count(1000))
         collector.stop()
         ledger = run_as(
             address,
             "payments_app",
             "SELECT operation_id::text, amount_minor FROM payments.ledger",
         )
-        return Counter(statuses), ledger, collector.file.read_bytes()
+        return answers, ledger, collector.file.read_bytes()
 
 
 @pytest.fixture(scope="module")
@@ -148,15 +131,23 @@ def runs(tmp_path_factory):
 
 
 def test_the_normal_revision_gives_no_504(runs):
-    assert runs["normal"][0] == {201: RATE * SECONDS}
+    assert Counter(runs["normal"][0]) == {(201, None): RATE * SECONDS}
 
 
 def test_the_late_revision_gives_many_504(runs):
-    statuses = runs["late"][0]
+    statuses = Counter(first for first, _ in runs["late"][0])
 
     assert set(statuses) <= {201, 504}
     assert statuses.total() == RATE * SECONDS
     assert statuses[504] >= 0.2 * RATE * SECONDS
+
+
+def test_customers_really_tried_again(runs):
+    retries = Counter(second for first, second in runs["late"][0] if first == 504)
+
+    assert retries.total() >= 0.2 * RATE * SECONDS
+    assert set(retries) <= {201, 504}
+    assert retries[201] > 0
 
 
 @pytest.mark.parametrize("run", ["normal", "late"])

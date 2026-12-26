@@ -2,7 +2,6 @@
 
 import json
 import os
-import socket
 import subprocess
 import sys
 import time
@@ -19,6 +18,7 @@ import pytest
 from psycopg import sql
 
 from shop import database
+from shop.capture import free_port
 
 ROOT = Path(__file__).parents[1]
 NOWHERE = "http://127.0.0.1:1"  # Nothing listens there.
@@ -54,12 +54,6 @@ def run_as(address, role, statement):
     with psycopg.connect(address, user=role) as connection:
         cursor = connection.execute(statement)
         return cursor.fetchall() if cursor.description else cursor.rowcount
-
-
-def free_port():
-    with socket.socket() as probe:
-        probe.bind(("127.0.0.1", 0))
-        return probe.getsockname()[1]
 
 
 def start(service, address, payments=NOWHERE, output=None, collector=NOWHERE):
@@ -141,6 +135,24 @@ def running_collector(folder):
         yield collector
     finally:
         collector.compose("down", "-v")
+
+
+@contextmanager
+def running_shop(database_address, collector):
+    """Orders and Payments. They have stopped, and said so, when this ends."""
+    payments, payments_health = start(
+        "payments", database_address, collector=collector.address
+    )
+    payments_address = payments_health.removesuffix("/health")
+    orders, orders_health = start(
+        "orders", database_address, payments_address, collector=collector.address
+    )
+    try:
+        health(payments, payments_health)
+        health(orders, orders_health)
+        yield orders_health.removesuffix("/health"), payments_address
+    finally:
+        stop([orders, payments])
 
 
 def health(process, url):

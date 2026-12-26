@@ -1,16 +1,22 @@
 """M1-07: one command captures a shop under load, and leaves nothing behind."""
 
 import json
+import os
+import shutil
 import signal
 import subprocess
 import sys
+import time
 from collections import Counter
 from datetime import datetime
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
 
 import pytest
 from shop_tools import ROOT
 
 from rootcase.telemetry import find_gaps, read_records
+from shop import capture
 
 SECONDS, RATE = 12, 10
 COMMAND = [sys.executable, "-m", "shop.capture"]
@@ -125,6 +131,7 @@ def test_the_statuses_agree_too(facts, records):
         if record.name == "POST /checkout"
     )
 
+    # Status 0 would be a request that k6 counted but Orders never saw.
     assert spans == Counter(facts["load"]["statuses"])
 
 
@@ -189,6 +196,101 @@ def test_an_interrupted_capture_cleans_up(tmp_path, moment, sent):
     assert left_behind(environment) == []
     assert running(environment) == []
     assert list(tmp_path.iterdir()) == []
+
+
+def capture_with(folder, **programs):
+    """Run a capture for which some programs are replaced by a shell script."""
+    tools = folder / "tools"
+    tools.mkdir()
+    for name, script in programs.items():
+        (tools / name).write_text(f"#!/bin/sh\n{script}\n")
+        (tools / name).chmod(0o755)
+    captures = folder / "captures"
+    done = subprocess.run(
+        [*COMMAND, "--seconds", "8", "--at", "3", "--folder", str(captures)],
+        cwd=ROOT,
+        env=os.environ | {"PATH": f"{tools}:{os.environ['PATH']}"},
+        capture_output=True,
+        text=True,
+        timeout=100,
+        check=False,
+    )
+    return done, list(captures.iterdir())
+
+
+def test_without_docker_the_first_error_is_shown_and_nothing_is_left(tmp_path):
+    done, left = capture_with(tmp_path, docker='echo "docker is off" >&2; exit 1')
+
+    assert done.returncode == 1
+    assert "error: docker compose up: docker is off" in done.stderr
+    assert left == []
+
+
+def test_a_capture_without_memory_figures_is_refused(tmp_path):
+    real = shutil.which("docker")
+    script = f'[ "$1" = stats ] && exit 1; exec {real} "$@"'
+
+    done, left = capture_with(tmp_path, docker=script)
+
+    assert done.returncode == 1
+    assert "memory was not measured: collector, postgres" in done.stderr
+    assert left == []
+
+
+def test_a_length_that_was_read_too_late_is_refused(tmp_path):
+    # Otherwise evidence that arrived after the cutoff would count as known.
+    file = tmp_path / "telemetry.jsonl"
+    file.write_bytes(b"12345")
+
+    assert capture.length_at(time.time() + 0.1, file) == 5
+    with pytest.raises(RuntimeError, match="after the cutoff"):
+        capture.length_at(time.time() - 2, file)
+
+
+def test_a_service_that_crashes_says_why(tmp_path):
+    shop = capture.Shop("shop-test", tmp_path)
+    shop.run("orders", [sys.executable, "-c", "raise SystemExit('the real reason')"])
+
+    with pytest.raises(RuntimeError, match="the real reason"):
+        shop.wait_until_healthy("orders")
+
+
+def test_a_program_that_hangs_is_an_error_and_not_a_traceback(monkeypatch, capsys):
+    def hang(*_):
+        raise subprocess.TimeoutExpired("k6", 60)
+
+    monkeypatch.setattr(capture, "capture", hang)
+    monkeypatch.setattr(sys, "argv", ["shop.capture"])
+
+    assert capture.main() == 1
+    assert capsys.readouterr().err.startswith("error: ")
+
+
+def test_checkouts_that_k6_cannot_send_are_counted(tmp_path):
+    """Nobody answers, so after ten seconds k6 has no free user left."""
+
+    class Silent(BaseHTTPRequestHandler):
+        def do_POST(self):
+            time.sleep(13)
+
+        def log_message(self, *_):
+            pass
+
+    rate, seconds = 5, 13
+    with ThreadingHTTPServer(("127.0.0.1", 0), Silent) as server:
+        Thread(target=server.serve_forever, daemon=True).start()
+        summary = tmp_path / "k6.json"
+        address = f"http://127.0.0.1:{server.server_port}"
+        cutoff = time.time() + seconds
+        command = capture.load_command(address, rate, seconds, cutoff, summary)
+        subprocess.run(command, check=True, capture_output=True)
+        server.shutdown()
+
+    load = json.loads(summary.read_text())
+    assert load["dropped"] > 5
+    sent = load["finished"] + load["open_at_cutoff"]
+    planned = sent + load["dropped"] + load["not_sent"]
+    assert planned == pytest.approx(rate * seconds, abs=1)
 
 
 def test_an_unknown_revision_is_refused_before_anything_starts(tmp_path):

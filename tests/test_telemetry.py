@@ -5,12 +5,18 @@ import urllib.error
 import urllib.request
 import uuid
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager, suppress
+from contextlib import suppress
 
 import pytest
-from shop_tools import call, free_port, health, running_collector, start, stop
+from shop_tools import (
+    call,
+    free_port,
+    running_collector,
+    running_shop,
+)
 
 from rootcase.telemetry import find_gaps, read_records
+from shop import telemetry
 
 
 def new_checkout():
@@ -21,26 +27,6 @@ def new_checkout():
         "currency": "INR",
         "card": "test_ok",
     }
-
-
-@contextmanager
-def running_shop(database_address, collector):
-    """Both real services. They have stopped, and said so, when this ends."""
-    payments, payments_health = start(
-        "payments", database_address, collector=collector.address
-    )
-    orders, orders_health = start(
-        "orders",
-        database_address,
-        payments_health.removesuffix("/health"),
-        collector=collector.address,
-    )
-    try:
-        health(payments, payments_health)
-        health(orders, orders_health)
-        yield orders_health.removesuffix("/health")
-    finally:
-        stop([orders, payments])
 
 
 # --- One ordinary run
@@ -55,7 +41,7 @@ def body():
 def raw(test_database, tmp_path_factory, body):
     """The whole file after one checkout and a clean stop."""
     with running_collector(tmp_path_factory.mktemp("telemetry")) as collector:
-        with running_shop(test_database, collector) as orders:
+        with running_shop(test_database, collector) as (orders, _):
             assert call(f"{orders}/checkout", body)[0] == 201
         collector.stop()
         return collector.file.read_bytes()
@@ -150,7 +136,7 @@ def test_no_private_value_is_written(test_database, tmp_path):
     ]
     trace = uuid.uuid4().hex
     with running_collector(tmp_path) as collector:
-        with running_shop(test_database, collector) as orders:
+        with running_shop(test_database, collector) as (orders, _):
             assert call(f"{orders}/checkout", body)[0] == 201
             assert call(f"{orders}/checkout", body | {"amount_minor": 1})[0] == 409
             assert call(f"{orders}/checkout", refused)[0] == 422
@@ -177,7 +163,7 @@ def test_no_database_address_is_written(tmp_path):
     port = free_port()
     nowhere = f"host=127.0.0.1 port={port} dbname=the_secret_database"
     with running_collector(tmp_path) as collector:
-        with running_shop(nowhere, collector) as orders:
+        with running_shop(nowhere, collector) as (orders, _):
             assert call(f"{orders}/checkout", new_checkout())[0] == 503
         collector.stop()
         text = collector.file.read_text()
@@ -197,7 +183,7 @@ def test_no_database_address_is_written(tmp_path):
 
 def test_checkouts_do_not_need_the_collector(test_database, tmp_path):
     with running_collector(tmp_path) as collector:
-        with running_shop(test_database, collector) as orders:
+        with running_shop(test_database, collector) as (orders, _):
             assert call(f"{orders}/checkout", new_checkout())[0] == 201
             collector.stop()
             with ThreadPoolExecutor(10) as threads:
@@ -214,6 +200,21 @@ def test_checkouts_do_not_need_the_collector(test_database, tmp_path):
     gaps = find_gaps(records, {"orders", "payments"})
     assert len(gaps) == 2
     assert all("missing" in gap for gap in gaps)
+
+
+def test_a_full_queue_loses_records_but_not_their_numbers(monkeypatch):
+    monkeypatch.setattr(telemetry, "WAITING", 2)
+    service = telemetry.Telemetry("orders", "ord-r1")
+    for _ in range(4):
+        service.log("something happened")
+
+    kept = [service.waiting.get() for _ in range(2)]
+    service.log("something happened")
+    kept.append(service.waiting.get())
+
+    # Numbers 3 and 4 are lost, and the hole shows it.
+    numbers = [telemetry.attributes({"sequence": number})[0] for number in (1, 2, 5)]
+    assert [record["attributes"][0] for _, record in kept] == numbers
 
 
 # --- Reading the file

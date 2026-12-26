@@ -3,7 +3,6 @@
 uv run uvicorn shop.payments:app --port 8002
 """
 
-import os
 import random
 import time
 from contextlib import asynccontextmanager
@@ -18,7 +17,7 @@ from shop.money import Payment
 from shop.revisions import REVISIONS, allow_switching
 from shop.telemetry import Telemetry, observe
 
-telemetry = Telemetry("payments", os.environ.get("SHOP_REVISION", "pay-r1"))
+telemetry = Telemetry("payments", "pay-r1")
 
 
 class Charge(Payment):

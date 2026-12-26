@@ -25,7 +25,7 @@ Name = Annotated[str, Field(pattern=r"^[A-Za-z0-9_-]{1,64}$")]
 STATES = {"charged": "confirmed", "declined": "declined"}
 PATIENCE = 2  # Seconds to wait for Payments.
 
-telemetry = Telemetry("orders", os.environ.get("SHOP_REVISION", "ord-r1"))
+telemetry = Telemetry("orders", "ord-r1")
 
 
 class Checkout(Payment):
@@ -45,7 +45,13 @@ async def life(app: FastAPI):
     address = os.environ.get("SHOP_PAYMENTS", "http://127.0.0.1:8002")
     with (
         database.pool("orders", role="orders_app") as app.state.database,
-        httpx.Client(base_url=address, timeout=PATIENCE) as app.state.payments,
+        # Payments closes a connection that was idle for five seconds. Stop using it well
+        # before that, or a request can get lost at that very moment.
+        httpx.Client(
+            base_url=address,
+            timeout=PATIENCE,
+            limits=httpx.Limits(keepalive_expiry=2),
+        ) as app.state.payments,
         telemetry.sending(),
     ):
         yield

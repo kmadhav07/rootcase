@@ -9,7 +9,10 @@ import os
 import re
 import subprocess
 import sys
+import time
 import urllib.request
+import uuid
+from concurrent.futures import ThreadPoolExecutor
 from importlib.util import resolve_name
 from pathlib import Path
 
@@ -281,6 +284,28 @@ def test_applying_the_schema_twice_changes_nothing(test_database):
     database.apply_schema(test_database)
 
     assert snapshot(test_database) == before
+
+
+def test_two_first_starts_at_the_same_time_both_work(test_database):
+    """Roles belong to the whole server, so two databases can create them together."""
+    role = f"test_{uuid.uuid4().hex}"
+    schema = database.SCHEMA.read_text()
+    block = schema[schema.index("DO $$") :].split("END $$;")[0] + "END $$;"
+    block = block.replace("orders_app", role)
+    assert f"CREATE ROLE {role}" in block
+
+    with psycopg.connect(test_database, user=database.ADMIN) as first:
+        try:
+            first.execute(block)
+            with ThreadPoolExecutor(1) as thread:
+                second = thread.submit(run_as, test_database, database.ADMIN, block)
+                time.sleep(0.5)
+                assert not second.done()  # It waits for the first one.
+                first.commit()
+                second.result(timeout=5)
+        finally:
+            first.rollback()
+            first.execute(f"DROP ROLE IF EXISTS {role}")
 
 
 def test_the_schema_command_works(test_database):
