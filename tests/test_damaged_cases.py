@@ -11,7 +11,7 @@ import pytest
 from test_case_schema import VALID_CASE, changed
 from test_replay import CASE_IDS, ROOT, update_manifest, write_case
 
-from rootcase.replay import main
+from rootcase.cli import main
 
 # The replay output at the end of M0, before anything checked the checksums.
 OUTPUT_AT_M0 = {
