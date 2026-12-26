@@ -18,10 +18,12 @@ jobs:
           - tests/test_provider_timeout.py
           - tests/test_lost_responses.py
           - tests/test_capture.py
+          - tests/test_retries.py
           - >-
             --ignore=tests/test_provider_timeout.py
             --ignore=tests/test_lost_responses.py
             --ignore=tests/test_capture.py
+            --ignore=tests/test_retries.py
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

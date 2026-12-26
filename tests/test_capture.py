@@ -119,8 +119,12 @@ def test_telemetry_and_k6_count_the_same_requests(facts, records):
     assert len(started) == load["finished"] + load["open_at_cutoff"]
     assert load["open_at_cutoff"] > 0  # Some were waiting for the late revision.
     assert load["dropped"] == 0
+    # Each customer has one order, however often they press "Pay".
+    names = Counter(record.name for record in records)
+    assert names["order saved"] == load["customers"]
+    assert names["order found"] == len(started) - load["customers"] > 0
     # k6 may start late on a busy computer. What it did not send must be recorded.
-    planned = len(started) + load["not_sent"]
+    planned = load["customers"] + load["not_sent"]
     assert planned == pytest.approx(SECONDS * RATE, abs=1)
 
 
@@ -146,10 +150,10 @@ def test_the_ledger_is_kept_for_an_independent_check(folder, facts):
     lines = (folder / "ledger.jsonl").read_text().splitlines()
     amounts = [json.loads(line)["amount_minor"] for line in lines]
 
-    sent = facts["load"]["finished"] + facts["load"]["open_at_cutoff"]
-    # Each checkout has its own amount, and load.js gives every 25th a card that is
+    customers = facts["load"]["customers"]
+    # Each customer has their own amount, and load.js gives every 25th a card that is
     # declined. So the ledger must hold exactly these amounts, each of them once.
-    assert sorted(amounts) == [1000 + n for n in range(sent) if n % 25 != 12]
+    assert sorted(amounts) == [1000 + n for n in range(customers) if n % 25 != 12]
 
 
 def test_nothing_is_left_behind(folder, facts):
@@ -267,7 +271,7 @@ def test_a_program_that_hangs_is_an_error_and_not_a_traceback(monkeypatch, capsy
 
 
 def test_checkouts_that_k6_cannot_send_are_counted(tmp_path):
-    """Nobody answers, so after ten seconds k6 has no free user left."""
+    """Nobody answers, so k6 soon has no free user left."""
 
     class Silent(BaseHTTPRequestHandler):
         def do_POST(self):
@@ -283,13 +287,14 @@ def test_checkouts_that_k6_cannot_send_are_counted(tmp_path):
         address = f"http://127.0.0.1:{server.server_port}"
         cutoff = time.time() + seconds
         command = capture.load_command(address, rate, seconds, cutoff, summary)
+        # Fewer users than normal, or this test would need 35 seconds.
+        command[-1:-1] = ["-e", "USERS=50"]
         subprocess.run(command, check=True, capture_output=True)
         server.shutdown()
 
     load = json.loads(summary.read_text())
     assert load["dropped"] > 5
-    sent = load["finished"] + load["open_at_cutoff"]
-    planned = sent + load["dropped"] + load["not_sent"]
+    planned = load["customers"] + load["dropped"] + load["not_sent"]
     assert planned == pytest.approx(rate * seconds, abs=1)
 
 

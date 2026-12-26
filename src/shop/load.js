@@ -1,9 +1,26 @@
-// Sends checkouts at a constant rate, however slow the answers are. capture.py runs it.
+// New customers arrive at a constant rate, however slow the answers are, and however many
+// others try again. capture.py runs it.
+import { sleep } from 'k6';
 import http from 'k6/http';
 import { Counter } from 'k6/metrics';
 import { scenario } from 'k6/execution';
 
+// These numbers are assumptions about people, not measurements.
+const ATTEMPTS = 3; // Most people give up after a few errors, and the load stays limited.
+// Seconds to read the message and press "Pay" again. Everybody takes their own time, so
+// an outage does not end in one big wave.
+const SHORTEST_PAUSE = 2;
+const LONGEST_PAUSE = 5;
+// Orders can wait 2 s for each of four things: the database twice, the charge, the lookup.
+const SLOWEST_ANSWER = 8;
+const LONGEST_VISIT = ATTEMPTS * SLOWEST_ANSWER + (ATTEMPTS - 1) * LONGEST_PAUSE;
+
+const rate = Number(__ENV.RATE);
+// Each customer keeps one k6 user busy. With fewer users, new customers would not arrive.
+const users = Number(__ENV.USERS) || rate * (LONGEST_VISIT + 1);
 const cutoff = Number(__ENV.CUTOFF_MS);
+const customers = new Counter('customers');
+// These two count attempts, not customers.
 const finished = new Counter('finished');
 const open = new Counter('open_at_cutoff');
 const notSent = new Counter('not_sent');
@@ -20,11 +37,10 @@ export const options = {
   scenarios: {
     checkouts: {
       executor: 'constant-arrival-rate',
-      rate: Number(__ENV.RATE),
+      rate,
       timeUnit: '1s',
       duration: `${__ENV.SECONDS}s`,
-      preAllocatedVUs: Number(__ENV.RATE) * 5,
-      maxVUs: Number(__ENV.RATE) * 10,
+      preAllocatedVUs: users,
       gracefulStop: '15s', // Requests that are open at the cutoff may still finish.
     },
   },
@@ -43,11 +59,24 @@ export default function () {
     currency: number % 7 === 3 ? 'USD' : 'INR',
     card: number % 25 === 12 ? 'test_declined' : 'test_ok',
   };
+  customers.add(1);
+  for (let attempt = 1; ; attempt += 1) {
+    const status = pay(checkout);
+    // Paid, declined and "this input is wrong" are answers. Status 0 is no answer.
+    const isError = status === 0 || status >= 500;
+    if (!isError || attempt === ATTEMPTS) return;
+    sleep(SHORTEST_PAUSE + Math.random() * (LONGEST_PAUSE - SHORTEST_PAUSE));
+    if (Date.now() >= cutoff) return;
+  }
+}
+
+function pay(checkout) {
   const answer = http.post(`${__ENV.ORDERS}/checkout`, JSON.stringify(checkout), {
     headers: { 'Content-Type': 'application/json' },
   });
   (Date.now() < cutoff ? finished : open).add(1);
   (statuses[answer.status] || other).add(1);
+  return answer.status;
 }
 
 export function handleSummary(data) {
@@ -57,6 +86,7 @@ export function handleSummary(data) {
     if (name.startsWith('status_') && count(name)) seen[name.slice(7)] = count(name);
   }
   const summary = {
+    customers: count('customers'),
     finished: count('finished'),
     open_at_cutoff: count('open_at_cutoff'),
     dropped: count('dropped_iterations'),
