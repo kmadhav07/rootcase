@@ -1,0 +1,19 @@
+{
+  "case_id": "case-20261226-133717-4b684c",
+  "answer": {
+    "verdict": "insufficient_evidence",
+    "causes": [],
+    "evidence": [
+      {
+        "evidence_id": "ev-10667",
+        "fact": "Only 26 of 29 checkouts were answered.",
+        "kind": "direct"
+      }
+    ],
+    "missing_checks": [
+      "No trace shows Orders giving up on Payments."
+    ],
+    "next_step": "Ask a person to investigate. The rules know only provider_timeout."
+  },
+  "harmed": []
+}
