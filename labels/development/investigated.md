@@ -33,7 +33,7 @@ Four of the twenty cases, one for each fault, picked and ordered by chance. Writ
 - What speaks against it, or what I could not explain: Payments remained healthy, with zero errors and low latency. The earlier deployments were followed by successful checkouts. However, sampled logs alone cannot prove that every rejected request used USD.
 - Customer impact: 143 requests were rejected before order creation. The 142 versus 143 discrepancy is explained by the late-arriving record. Please ensure the impact report distinguishes cutoff-visible data from retrospective ground truth.
 - Help I had: AI-assisted investigation using ChatGPT. Claude showed the evidence as tables and gave no hints.
-- After opening the label:
+- After opening the label, same. The label says validation_regression, begun by ev-05043. The open question can be settled with the raw recording, which is not in the case: all 143 refusals were about USD, and all came from r27. The report now says which records the impact uses and which the metrics use.
 
 ## case-20261226-173929-c46037
 
