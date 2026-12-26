@@ -430,6 +430,42 @@ def test_a_kill_at_any_step_leaves_a_complete_case_or_none(capture, tmp_path):
     assert [read(case) for case in found] == [whole]
 
 
+SLOW = """
+import sys, time
+from pathlib import Path
+from rootcase import seal
+
+def wait_in_the_middle(event, details):
+    if event == "open" and str(details[0]).endswith("impact.json"):
+        print("in the middle", flush=True)
+        time.sleep(1)
+
+sys.addaudithook(wait_in_the_middle)
+seal.seal(Path(sys.argv[1]), Path(sys.argv[2]))
+"""
+
+
+def test_two_sealers_at_the_same_time_cannot_mix_their_files(capture, tmp_path):
+    """Found by the M1 review: one published the half-written folder of the other."""
+    capture.checkout(1, "a")
+    folder = capture.save()
+    whole = read(seal(folder, tmp_path / "whole"))
+    cases = tmp_path / "cases"
+
+    first = subprocess.Popen(
+        [sys.executable, "-c", SLOW, str(folder), str(cases)],
+        stdout=subprocess.PIPE,
+        text=True,
+    )
+    with first:
+        assert first.stdout.readline() == "in the middle\n"
+        with pytest.raises(FileExistsError):
+            seal(folder, cases)
+
+    assert first.returncode == 0
+    assert [read(case) for case in cases.iterdir()] == [whole]
+
+
 # --- A real capture
 
 

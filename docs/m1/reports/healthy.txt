@@ -1,0 +1,33 @@
+Report for case-20261226-101642-b5e27d, environment shop-20261226-101642-b5e27d
+Window: 2026-12-26T10:16:47.150Z to 2026-12-26T10:19:17.150Z (150 s)
+Made by fixed rules. No AI was used.
+
+Verdict: healthy
+
+How the checkouts went
+  ev-06001 direct          0 of 298 checkouts failed, p95 31 ms.
+  ev-06003 direct          0 of 300 checkouts failed, p95 30 ms.
+  ev-06005 direct          0 of 300 checkouts failed, p95 30 ms.
+  ev-06007 direct          0 of 300 checkouts failed, p95 33 ms.
+  ev-06009 direct          0 of 298 checkouts failed, p95 30 ms.
+
+Missing checks
+  none
+
+Next step: Nothing to repair in this window.
+
+Impact: not measured. This version seals the evidence only. Nobody counted the orders.
+
+Known gaps
+  - 17 records arrived too late and were left out. 11 of them are about something that happened before the cutoff.
+  - The last line was only half written at the cutoff. It is left out.
+  - 2 checkout requests had no end yet at the cutoff.
+  - 2 planned checkouts were never sent by the load generator.
+  - Affected orders were not counted.
+
+Cited records
+  ev-06001 2026-12-26T10:17:17.150Z  metric      orders    ord-r2   {"name": "checkout_requests", "window_s": 30.0, "started": 299, "per_second": 9.97, "finished": 298, "errors": 0, "status_201": 286, "status_402": 12, "p50_ms": 24, "p95_ms": 31}
+  ev-06003 2026-12-26T10:17:47.150Z  metric      orders    ord-r2   {"name": "checkout_requests", "window_s": 30.0, "started": 300, "per_second": 10.0, "finished": 300, "errors": 0, "status_201": 288, "status_402": 12, "p50_ms": 23, "p95_ms": 30}
+  ev-06005 2026-12-26T10:18:17.150Z  metric      orders    ord-r2   {"name": "checkout_requests", "window_s": 30.0, "started": 300, "per_second": 10.0, "finished": 300, "errors": 0, "status_201": 288, "status_402": 12, "p50_ms": 24, "p95_ms": 30}
+  ev-06007 2026-12-26T10:18:47.150Z  metric      orders    ord-r2   {"name": "checkout_requests", "window_s": 30.0, "started": 300, "per_second": 10.0, "finished": 300, "errors": 0, "status_201": 288, "status_402": 12, "p50_ms": 25, "p95_ms": 33}
+  ev-06009 2026-12-26T10:19:17.150Z  metric      orders    ord-r2   {"name": "checkout_requests", "window_s": 30.0, "started": 299, "per_second": 9.97, "finished": 298, "errors": 0, "status_201": 286, "status_402": 12, "p50_ms": 25, "p95_ms": 30}

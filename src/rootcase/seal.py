@@ -8,6 +8,7 @@ evidence, and everything, which only serves to check that nothing got lost.
 """
 
 import argparse
+import fcntl
 import hashlib
 import json
 import math
@@ -15,6 +16,8 @@ import os
 import shutil
 import sys
 from collections import Counter, defaultdict
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -244,6 +247,18 @@ def write(path: Path, data: bytes) -> None:
         os.fsync(file.fileno())
 
 
+@contextmanager
+def only_one_sealer(cases: Path) -> Iterator[None]:
+    """Wait for any other sealer. The system frees the lock when a process dies."""
+    cases.mkdir(parents=True, exist_ok=True)
+    lock = os.open(cases, os.O_RDONLY)
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+    finally:
+        os.close(lock)
+
+
 def seal(folder: Path, cases: Path) -> Path:
     """Write the case of this capture into `cases` and return its folder.
 
@@ -251,10 +266,6 @@ def seal(folder: Path, cases: Path) -> Path:
     """
     capture = Capture.model_validate_json((folder / "capture.json").read_bytes())
     case_id = folder.name.replace("capture-", "case-")
-    final, partial = cases / case_id, cases / f".partial-{case_id}"
-    if final.exists():
-        raise FileExistsError(f"{final} exists. A sealed case is never replaced")
-
     raw = (folder / "telemetry.jsonl").read_bytes()
     try:
         everything = check_complete(raw, capture)
@@ -296,14 +307,18 @@ def seal(folder: Path, cases: Path) -> Path:
     }
     files["manifest.json"] = as_json(manifest).encode()
 
-    # Nobody sees the case before it is complete: the rename is a single step.
-    if partial.exists():
-        shutil.rmtree(partial)  # Left behind by a sealer that was killed.
-    partial.mkdir(parents=True)
-    for name, data in files.items():
-        write(partial / name, data)
-    load_case(partial)
-    return partial.rename(final)
+    final, partial = cases / case_id, cases / f".partial-{case_id}"
+    with only_one_sealer(cases):
+        if final.exists():
+            raise FileExistsError(f"{final} exists. A sealed case is never replaced")
+        if partial.exists():
+            shutil.rmtree(partial)  # Left behind by a sealer that was killed.
+        partial.mkdir()
+        for name, data in files.items():
+            write(partial / name, data)
+        load_case(partial)
+        # Nobody sees the case before it is complete: the rename is a single step.
+        return partial.rename(final)
 
 
 def main() -> int:
