@@ -1,14 +1,17 @@
 """Replay a sealed case: show what was captured, without judging it."""
 
 import argparse
+import hashlib
 import json
+import math
 import sys
-from collections.abc import Callable
+from collections import Counter
+from collections.abc import Callable, Iterable
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
 from rootcase.case import (
     Case,
@@ -18,6 +21,8 @@ from rootcase.case import (
     NotMeasured,
     UnmeasuredCase,
 )
+
+FILES = {"manifest.json", "evidence.jsonl", "impact.json"}
 
 
 def check[T](where: str, validate: Callable[[Any], T], data: object) -> T:
@@ -29,31 +34,83 @@ def check[T](where: str, validate: Callable[[Any], T], data: object) -> T:
         field = "".join(f"{part}." for part in first["loc"]).rstrip(".")
         parts = [where, field, first["msg"]]
         raise ValueError(": ".join(part for part in parts if part)) from error
+    except (ValueError, RecursionError) as error:
+        raise ValueError(f"{where}: {error}") from error
 
 
-def has_status(data: bytes) -> bool:
-    """Only an impact that was not measured has a status."""
-    try:
-        return "status" in dict(json.loads(data))
-    except (ValueError, TypeError, RecursionError):
-        return False  # Not an object at all. Checking it as an Impact says so.
+def without_duplicates(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    names = Counter(name for name, _ in pairs)
+    if repeated := [name for name, count in names.items() if count > 1]:
+        raise ValueError(f"duplicate key {repeated[0]!r}")
+    return dict(pairs)
+
+
+def finite(number: str) -> float:
+    if not math.isfinite(value := float(number)):
+        raise ValueError(f"{number} is not a finite number")
+    return value
+
+
+def strict_json(data: bytes) -> Any:
+    """Refuse what two programs could read differently: duplicate keys, NaN, Infinity."""
+    return json.loads(
+        data,
+        object_pairs_hook=without_duplicates,
+        parse_constant=finite,
+        parse_float=finite,
+    )
+
+
+def read[T: BaseModel](where: str, kind: type[T], data: bytes) -> T:
+    check(where, strict_json, data)
+    return check(where, kind.model_validate_json, data)
+
+
+def check_names(where: str, names: Iterable[str], expected: Iterable[str]) -> None:
+    names, expected = set(names), set(expected)
+    problems = [f"{name!r} is missing" for name in sorted(expected - names)]
+    problems += [f"{name!r} does not belong here" for name in sorted(names - expected)]
+    if problems:
+        raise ValueError(f"{where}: {', '.join(problems)}")
 
 
 def load_case(folder: Path) -> Case:
-    """Read the three files of a case. Nothing else in or near the folder is opened."""
-    manifest = (folder / "manifest.json").read_bytes()
+    """Read a case, and refuse it if it is not exactly as it was sealed.
+
+    Nobody can check the manifest itself: whoever changes it can also change a checksum.
+    """
+    manifest = read("manifest.json", Manifest, (folder / "manifest.json").read_bytes())
+    check_names("case", (path.name for path in folder.iterdir()), FILES)
+    sealed = FILES - {"manifest.json"}
+    check_names("manifest.json: checksums", manifest.checksums, sealed)
+    check_names("manifest.json: item_counts", manifest.item_counts, ["evidence.jsonl"])
+
+    # Read each file once, so that what is checked is also what is used.
+    files = {name: (folder / name).read_bytes() for name in sorted(sealed)}
+    for name, data in files.items():
+        if hashlib.sha256(data).hexdigest() != manifest.checksums[name]:
+            raise ValueError(f"{name}: the checksum is wrong, so the file was changed")
+
     # Split bytes, not text: text would also split on characters inside a log message.
-    lines = (folder / "evidence.jsonl").read_bytes().splitlines()
-    impact = (folder / "impact.json").read_bytes()
-    kinds = (NotMeasured, UnmeasuredCase) if has_status(impact) else (Impact, Case)
-    impact_kind, case_kind = kinds
+    lines = files["evidence.jsonl"].splitlines()
+    if len(lines) != (count := manifest.item_counts["evidence.jsonl"]):
+        raise ValueError(
+            f"evidence.jsonl: it has {len(lines)} items, the manifest says {count}"
+        )
+    evidence = [
+        read(f"evidence.jsonl line {number}", Evidence, line)
+        for number, line in enumerate(lines, start=1)
+    ]
+    impact = check("impact.json", strict_json, files["impact.json"])
+    # Only an impact that was not measured has a status.
+    unmeasured = isinstance(impact, dict) and "status" in impact
+    impact_kind, case_kind = (
+        (NotMeasured, UnmeasuredCase) if unmeasured else (Impact, Case)
+    )
     parts = {
-        "manifest": check("manifest.json", Manifest.model_validate_json, manifest),
-        "evidence": [
-            check(f"evidence.jsonl line {number}", Evidence.model_validate_json, line)
-            for number, line in enumerate(lines, start=1)
-        ],
-        "impact": check("impact.json", impact_kind.model_validate_json, impact),
+        "manifest": manifest,
+        "evidence": evidence,
+        "impact": read("impact.json", impact_kind, files["impact.json"]),
     }
     return check("case", case_kind.model_validate, parts)
 

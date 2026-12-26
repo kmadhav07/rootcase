@@ -136,8 +136,8 @@
         "A known limit is stated: checksums catch damage, not someone who rewrites the manifest too"
       ],
       "verify": "uv run pytest tests/test_damaged_cases.py tests/test_replay.py",
-      "passes": false,
-      "evidence": null
+      "passes": true,
+      "evidence": "26 December 2026: 'uv run pytest tests/test_damaged_cases.py tests/test_replay.py' gives '63 passed', and the full suite has 433 passing tests. 28 of the new tests failed before the check existed. One test changes one bit in every single byte of evidence.jsonl and impact.json, one after the other, and each change is refused. The replay output of the three M0 cases is identical to the output of the code at the end of M0 (commit bfc351f), and its SHA-256 is now fixed in a test. Five deliberate faults in throwaway copies were each caught. Known limit, also in the README: checksums catch damage, not someone who rewrites the manifest too. For the same reason a changed byte in the manifest itself is only refused if it breaks a checksum, a count, a name or the format; a changed word in its known gaps is not noticed. An extra file is refused even if it is harmless, such as the .DS_Store that Finder can create."
     },
     {
       "id": "M1-10",
