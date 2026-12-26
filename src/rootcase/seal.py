@@ -263,10 +263,12 @@ def left_out(everything: list[dict], kept: list[dict]) -> list[str]:
         f"{before[source] - after[source]} of {before[source]} {source}s"
         for source in ("log", "trace")
     )
-    return [
+    text = (
         f"{logs} and {traces} were left out to keep the case small. "
-        + "The metrics and the impact cover all of them."
-    ]
+        "The metrics and the impact cover all of them. What is left is a mix of every "
+        "kind of answer, so rare ones look common: read shares from the metrics only."
+    )
+    return [text]
 
 
 def as_json(data: dict) -> str:

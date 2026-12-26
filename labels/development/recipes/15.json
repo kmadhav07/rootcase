@@ -1,0 +1,89 @@
+{
+  "number": 15,
+  "kind": "provider_timeout",
+  "why": "Payments reviews before it charges, longer than Orders waits.",
+  "happens_at": 63,
+  "seconds": 179,
+  "trigger": "pay-r25",
+  "revisions": {
+    "orders": {
+      "ord-r11": {
+        "receipt.title": "Thanks for your order",
+        "receipt.footer": "chat-and-phone",
+        "receipt.send": "after_answer",
+        "receipt.greeting": "same_for_all",
+        "checkout.rules": "rules-6",
+        "code.build": "orders-124",
+        "docs.runbook": "orders-9"
+      },
+      "ord-r13": {
+        "receipt.title": "Thanks for your order",
+        "receipt.footer": "help-centre",
+        "receipt.send": "after_answer",
+        "receipt.greeting": "same_for_all",
+        "checkout.rules": "rules-4",
+        "code.build": "orders-127",
+        "docs.runbook": "orders-9"
+      },
+      "ord-r14": {
+        "receipt.title": "Your order is on its way",
+        "receipt.footer": "help-centre",
+        "receipt.send": "after_answer",
+        "receipt.greeting": "by_time_of_day",
+        "checkout.rules": "rules-4",
+        "code.build": "orders-130",
+        "docs.runbook": "orders-9"
+      }
+    },
+    "payments": {
+      "pay-r20": {
+        "fraud.review": "next_morning",
+        "statement.text": "SHOP ONLINE",
+        "statement.language": "en",
+        "report.time": "03:30",
+        "code.build": "payments-110",
+        "docs.runbook": "payments-5"
+      },
+      "pay-r22": {
+        "fraud.review": "after_answer",
+        "statement.text": "SHOP ONLINE STORE",
+        "statement.language": "en-and-hi",
+        "report.time": "03:30",
+        "code.build": "payments-114",
+        "docs.runbook": "payments-5"
+      },
+      "pay-r25": {
+        "fraud.review": "before_charge",
+        "statement.text": "SHOP ONLINE",
+        "statement.language": "en",
+        "report.time": "05:00",
+        "code.build": "payments-117",
+        "docs.runbook": "payments-5"
+      }
+    }
+  },
+  "steps": [
+    {
+      "after": 31.0,
+      "service": "orders",
+      "revision": "ord-r13"
+    },
+    {
+      "after": 47.0,
+      "service": "payments",
+      "revision": "pay-r22"
+    },
+    {
+      "after": 57.0,
+      "service": "orders",
+      "revision": "ord-r14"
+    },
+    {
+      "after": 63.0,
+      "service": "payments",
+      "revision": "pay-r25"
+    }
+  ],
+  "spike": null,
+  "lock": null
+}

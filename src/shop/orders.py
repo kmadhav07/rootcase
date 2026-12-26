@@ -21,7 +21,7 @@ from pydantic import Field
 
 from shop import database
 from shop.money import Payment
-from shop.revisions import REVISIONS, allow_switching
+from shop.revisions import REVISIONS, allow_switching, first
 from shop.telemetry import Telemetry, observe, trace_header
 from shop.threads import allow_many
 
@@ -30,9 +30,13 @@ STATES = {"charged": "confirmed", "declined": "declined", "refused": "failed"}
 ANSWERS = {"confirmed": 201, "declined": 402, "failed": 502, "pending": 504}
 PATIENCE = 2  # Seconds to wait for Payments.
 POOL_USAGE = ("pool_size", "pool_available", "requests_waiting")
-CURRENCIES = {"rules-4": {"INR", "USD"}, "rules-5": {"INR"}}
+CURRENCIES = {
+    "rules-4": {"INR", "USD"},
+    "rules-5": {"INR"},
+    "rules-6": {"INR", "USD"},
+}
 
-telemetry = Telemetry("orders", "ord-r1")
+telemetry = Telemetry("orders", first("orders"))
 
 
 class Checkout(Payment):

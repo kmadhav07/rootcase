@@ -19,6 +19,8 @@ const rate = Number(__ENV.RATE);
 // Each customer keeps one k6 user busy. With fewer users, new customers would not arrive.
 const users = Number(__ENV.USERS) || rate * (LONGEST_VISIT + 1);
 const cutoff = Number(__ENV.CUTOFF_MS);
+// For some seconds, this many customers a second come on top.
+const spike = Number(__ENV.SPIKE_RATE || 0);
 const customers = new Counter('customers');
 // These two count attempts, not customers.
 const finished = new Counter('finished');
@@ -45,13 +47,23 @@ export const options = {
     },
   },
 };
+if (spike) {
+  options.scenarios.spike = {
+    ...options.scenarios.checkouts,
+    rate: spike,
+    startTime: `${__ENV.SPIKE_AFTER}s`,
+    duration: `${__ENV.SPIKE_SECONDS}s`,
+    preAllocatedVUs: spike * 5, // Only for a shop that answers quickly.
+  };
+}
 
 export default function () {
   if (Date.now() >= cutoff) {
     notSent.add(1); // k6 started late. The cutoff ends the window, not k6's own clock.
     return;
   }
-  const number = scenario.iterationInTest;
+  // Each scenario counts from 0, but every customer needs a number of their own.
+  const number = scenario.iterationInTest + (scenario.name === 'spike' ? 1000000 : 0);
   const checkout = {
     customer_id: `customer-${number}`,
     checkout_key: `checkout-${number}`,

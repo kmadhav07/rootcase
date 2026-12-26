@@ -8,6 +8,7 @@ import subprocess
 import sys
 import time
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
@@ -394,3 +395,34 @@ def test_an_unknown_revision_is_refused_before_anything_starts(tmp_path):
     assert done.returncode == 2
     assert "pay-r99" in done.stderr
     assert "starting" not in done.stdout
+
+
+def test_a_capture_in_a_thread_fails_before_anything_starts(tmp_path):
+    """Its cleaning needs signals, which only the main thread may change."""
+    with ThreadPoolExecutor(1) as threads:
+        failed = threads.submit(capture.capture, tmp_path, 1, 1, [])
+        with pytest.raises(RuntimeError, match="a program of its own"):
+            failed.result()
+
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_an_interruption_also_stops_the_helper_of_docker(tmp_path, monkeypatch):
+    """`docker compose` works in a child process, which once went on after Ctrl-C."""
+    docker = tmp_path / "docker"
+    docker.write_text(f"#!/bin/sh\nsleep 5 &\necho $! > {tmp_path}/helper\nwait\n")
+    docker.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tmp_path}:{os.environ['PATH']}")
+    shop = capture.Shop("shop-test", tmp_path)
+    before = signal.signal(signal.SIGALRM, capture.interrupt)
+    signal.setitimer(signal.ITIMER_REAL, 1)
+    try:
+        with pytest.raises(KeyboardInterrupt):
+            shop.compose("up")
+    finally:
+        signal.signal(signal.SIGALRM, before)
+
+    helper = int((tmp_path / "helper").read_text())
+    time.sleep(0.5)  # The system needs a moment to forget a process.
+    with pytest.raises(ProcessLookupError):
+        os.kill(helper, 0)

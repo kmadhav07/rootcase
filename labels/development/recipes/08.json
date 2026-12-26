@@ -1,0 +1,89 @@
+{
+  "number": 8,
+  "kind": "validation_regression",
+  "why": "The new rules refuse a currency that was accepted.",
+  "happens_at": 66,
+  "seconds": 200,
+  "trigger": "ord-r15",
+  "revisions": {
+    "orders": {
+      "ord-r10": {
+        "receipt.title": "Thanks for shopping with us",
+        "receipt.footer": "help-centre",
+        "receipt.send": "in_batches",
+        "receipt.greeting": "by_time_of_day",
+        "checkout.rules": "rules-6",
+        "code.build": "orders-105",
+        "docs.runbook": "orders-6"
+      },
+      "ord-r13": {
+        "receipt.title": "Your order is on its way",
+        "receipt.footer": "help-centre",
+        "receipt.send": "after_answer",
+        "receipt.greeting": "by_time_of_day",
+        "checkout.rules": "rules-6",
+        "code.build": "orders-106",
+        "docs.runbook": "orders-6"
+      },
+      "ord-r15": {
+        "receipt.title": "Thanks for shopping with us",
+        "receipt.footer": "chat-and-phone",
+        "receipt.send": "in_batches",
+        "receipt.greeting": "by_time_of_day",
+        "checkout.rules": "rules-5",
+        "code.build": "orders-110",
+        "docs.runbook": "orders-6"
+      }
+    },
+    "payments": {
+      "pay-r22": {
+        "fraud.review": "after_answer",
+        "statement.text": "SHOP ONLINE STORE",
+        "statement.language": "en-and-hi",
+        "report.time": "02:00",
+        "code.build": "payments-113",
+        "docs.runbook": "payments-1"
+      },
+      "pay-r23": {
+        "fraud.review": "next_morning",
+        "statement.text": "SHOP ONLINE",
+        "statement.language": "en-and-hi",
+        "report.time": "05:00",
+        "code.build": "payments-114",
+        "docs.runbook": "payments-1"
+      },
+      "pay-r24": {
+        "fraud.review": "after_answer",
+        "statement.text": "SHOP ONLINE",
+        "statement.language": "en",
+        "report.time": "03:30",
+        "code.build": "payments-118",
+        "docs.runbook": "payments-1"
+      }
+    }
+  },
+  "steps": [
+    {
+      "after": 15.0,
+      "service": "orders",
+      "revision": "ord-r13"
+    },
+    {
+      "after": 41.0,
+      "service": "payments",
+      "revision": "pay-r23"
+    },
+    {
+      "after": 62.0,
+      "service": "payments",
+      "revision": "pay-r24"
+    },
+    {
+      "after": 66.0,
+      "service": "orders",
+      "revision": "ord-r15"
+    }
+  ],
+  "spike": null,
+  "lock": null
+}

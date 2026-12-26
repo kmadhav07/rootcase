@@ -1,0 +1,34 @@
+{
+  "case_id": "case-20261226-133647-e63c7c",
+  "mechanism": null,
+  "trigger": null,
+  "expected_verdict": "insufficient_evidence",
+  "reference_evidence": [
+    "ev-10310",
+    "ev-10312",
+    "ev-10314",
+    "ev-10316",
+    "ev-10318",
+    "ev-10320"
+  ],
+  "trigger_evidence": null,
+  "harmed": [],
+  "harmed_unclear": [
+    "917481eb-ccdf-4c86-8e66-1aeb60e0cc05",
+    "c443c272-7a82-4232-bd41-d7d23585dff1",
+    "a84abd6c-4ea1-43ff-8944-8a050cb21554",
+    "82c0ed82-61d7-412b-9f34-ba8f4d0ed95e",
+    "924c3913-6110-4138-ac58-9493e2e534a4",
+    "40dc7195-e0c3-469f-a14c-7f03b8be31bc",
+    "1b4cf109-94bc-4c0c-9e00-77d5e0011aa0",
+    "dae2ae75-7504-4705-b9ea-964622736ef2",
+    "19b8ad40-a684-40a6-98d4-ea6285f64881",
+    "1246ef5f-9e9a-4314-a34f-584d92ffdd25",
+    "d4c4a117-eb46-4a80-8df0-9d84c7596dd8",
+    "bf60319c-90db-4587-b32d-047c0adfb304",
+    "bc0c447b-7c67-461c-9c58-ab5eecf269f4",
+    "2bf8bff4-ba0a-4093-8f57-3bd04d28c0b5",
+    "c971094d-348b-4396-8087-94aec6fa22d6",
+    "3a018b4f-e561-4620-9ab3-e67475d3f51c"
+  ]
+}

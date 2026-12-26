@@ -1,0 +1,789 @@
+{
+  "status": "measured",
+  "cohort_rule": "orders that met a technical error, had no final answer 30 s after the first attempt, or need reconciliation, between start and cutoff",
+  "as_of": "2026-12-26T13:31:31.523000Z",
+  "counts": {
+    "charged_but_unconfirmed": {
+      "INR": 83,
+      "USD": 16
+    },
+    "declined": {
+      "INR": 4
+    },
+    "completed": {
+      "INR": 10
+    },
+    "in_progress": {
+      "INR": 13,
+      "USD": 1
+    }
+  },
+  "harmed": [
+    {
+      "order_id": "1a6c2c5a-404c-4476-9bba-8d78c34c2644",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1681,
+      "currency": "INR"
+    },
+    {
+      "order_id": "a8ee10cd-a700-4c43-aa97-90a755922a8f",
+      "state": "declined",
+      "amount_minor": 1687,
+      "currency": "INR"
+    },
+    {
+      "order_id": "3025e483-744f-4769-893d-620b866f8d80",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1689,
+      "currency": "USD"
+    },
+    {
+      "order_id": "fa7c8f72-9dae-434e-b4a2-cfdc70c2c427",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1690,
+      "currency": "INR"
+    },
+    {
+      "order_id": "7021b5d2-3a99-46f9-9ca8-d48526f1924c",
+      "state": "completed",
+      "amount_minor": 1692,
+      "currency": "INR"
+    },
+    {
+      "order_id": "4013dfd3-8a44-44bf-af96-18a32b27af20",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1705,
+      "currency": "INR"
+    },
+    {
+      "order_id": "ce86a282-0caf-4786-a800-75c0f7e21675",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1709,
+      "currency": "INR"
+    },
+    {
+      "order_id": "bb8744aa-4088-44f4-a780-d3202fc649e9",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1707,
+      "currency": "INR"
+    },
+    {
+      "order_id": "ecd09262-02c4-4b31-ab48-d0d47846dce2",
+      "state": "declined",
+      "amount_minor": 1712,
+      "currency": "INR"
+    },
+    {
+      "order_id": "4ef4966b-517b-40ee-afdc-965a3dcf8eb1",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1711,
+      "currency": "INR"
+    },
+    {
+      "order_id": "525c6b0a-00b0-4a5a-9a11-c7ae75ee79ba",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1710,
+      "currency": "USD"
+    },
+    {
+      "order_id": "39c46ce7-9b57-4b47-b340-6e23c887812e",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1713,
+      "currency": "INR"
+    },
+    {
+      "order_id": "6989f5b1-d17c-4a3a-9836-6b4077fe18a9",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1715,
+      "currency": "INR"
+    },
+    {
+      "order_id": "f719d5c7-3672-4983-9d95-d9e21d5ceca7",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1714,
+      "currency": "INR"
+    },
+    {
+      "order_id": "b4e1b4c8-e6c7-4d2a-a629-bc99b38b1d6e",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1716,
+      "currency": "INR"
+    },
+    {
+      "order_id": "c8bc1364-d871-4b32-afb6-cdf5f2bb0a44",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1721,
+      "currency": "INR"
+    },
+    {
+      "order_id": "6954d6a0-ea37-44f2-9bbc-5184d55d07ed",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1744,
+      "currency": "INR"
+    },
+    {
+      "order_id": "fc7bb964-f0e0-477b-a75d-d33114d10010",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1763,
+      "currency": "INR"
+    },
+    {
+      "order_id": "dd1d8db5-c9cd-448e-af8a-e80e0eb5c35d",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1693,
+      "currency": "INR"
+    },
+    {
+      "order_id": "fdf73884-051f-4174-8f54-3a5202ed0c17",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1757,
+      "currency": "INR"
+    },
+    {
+      "order_id": "2ddc780e-c5f1-438c-9cdc-96473e2f8f99",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1756,
+      "currency": "INR"
+    },
+    {
+      "order_id": "7f528c16-d4de-42ac-b2db-554d086f4de5",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1766,
+      "currency": "USD"
+    },
+    {
+      "order_id": "be87f69e-ecd3-4ab1-b223-33029468f3d6",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1775,
+      "currency": "INR"
+    },
+    {
+      "order_id": "5b537ec3-e7fc-4447-aa0d-3282404f783d",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1718,
+      "currency": "INR"
+    },
+    {
+      "order_id": "d8940ae9-de71-49c3-8732-5271e4e6b09e",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1783,
+      "currency": "INR"
+    },
+    {
+      "order_id": "d8c06b11-b35d-44fc-a314-e1b9d61f3b06",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1789,
+      "currency": "INR"
+    },
+    {
+      "order_id": "975a6994-e2df-4943-b842-d0ac70dc482b",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1753,
+      "currency": "INR"
+    },
+    {
+      "order_id": "064a6880-f383-4c91-8937-d86a57e4fcc7",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1765,
+      "currency": "INR"
+    },
+    {
+      "order_id": "dfd76632-af8c-48a5-b3bb-500c0cb58123",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1850,
+      "currency": "USD"
+    },
+    {
+      "order_id": "13ad7852-b4d1-4b2a-be9a-e584575be0aa",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1730,
+      "currency": "INR"
+    },
+    {
+      "order_id": "b736da22-5e45-4b46-bc25-cc958f1a5eb9",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1858,
+      "currency": "INR"
+    },
+    {
+      "order_id": "b1a41a00-baf6-4694-91a2-d4ab6fa3840b",
+      "state": "completed",
+      "amount_minor": 1758,
+      "currency": "INR"
+    },
+    {
+      "order_id": "6f915e71-af7e-4545-99d4-295dfe524e25",
+      "state": "completed",
+      "amount_minor": 1804,
+      "currency": "INR"
+    },
+    {
+      "order_id": "5759ac68-70e7-43b2-9451-b95890436b12",
+      "state": "completed",
+      "amount_minor": 1772,
+      "currency": "INR"
+    },
+    {
+      "order_id": "054a53d1-238c-4661-9960-587b3221c4c2",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1901,
+      "currency": "INR"
+    },
+    {
+      "order_id": "a73cd30f-d796-467e-98db-39c714effd7c",
+      "state": "completed",
+      "amount_minor": 1844,
+      "currency": "INR"
+    },
+    {
+      "order_id": "904a7971-4e76-417f-8dda-480345ddd99d",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1841,
+      "currency": "INR"
+    },
+    {
+      "order_id": "c0b23af5-9030-4308-a15d-3d95100ad901",
+      "state": "completed",
+      "amount_minor": 1802,
+      "currency": "INR"
+    },
+    {
+      "order_id": "848bf6b6-9375-41be-9c04-409cbbc47ff8",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1868,
+      "currency": "INR"
+    },
+    {
+      "order_id": "0c6bcac5-56b5-41b7-b19c-f35fef09fb7f",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1827,
+      "currency": "INR"
+    },
+    {
+      "order_id": "e78057c0-0d39-4e3c-b9ea-b90686c36d81",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1925,
+      "currency": "INR"
+    },
+    {
+      "order_id": "697b86c4-347b-40fa-b9f5-4e163f45c33d",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1903,
+      "currency": "INR"
+    },
+    {
+      "order_id": "01057c97-fee4-4a33-89ad-2d78e484739e",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1870,
+      "currency": "INR"
+    },
+    {
+      "order_id": "40b03807-b59f-451d-86e6-b0e8f0ef6229",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1957,
+      "currency": "INR"
+    },
+    {
+      "order_id": "e335d67e-2e2a-495c-ae09-cd0e634855ae",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1899,
+      "currency": "USD"
+    },
+    {
+      "order_id": "5ca192d4-4055-4128-bee5-ca61f57ac607",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1926,
+      "currency": "INR"
+    },
+    {
+      "order_id": "1259e165-e335-4f39-a695-f46e15fb3713",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1990,
+      "currency": "USD"
+    },
+    {
+      "order_id": "7d786ae8-0eae-4cfc-990d-60ec8722d8f6",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1927,
+      "currency": "USD"
+    },
+    {
+      "order_id": "2ce1e4a2-364a-4507-ba67-ef39df892b8c",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1994,
+      "currency": "INR"
+    },
+    {
+      "order_id": "43d3f4af-42ca-4994-b4b2-7bf2c445d01d",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1860,
+      "currency": "INR"
+    },
+    {
+      "order_id": "ebf8303b-14e6-4782-b6fd-ca481435956c",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1902,
+      "currency": "INR"
+    },
+    {
+      "order_id": "f53731ba-adce-4a06-b500-3de82b3bef1f",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2027,
+      "currency": "INR"
+    },
+    {
+      "order_id": "30a4fd20-e2be-4e4d-a4cb-69c97b996bec",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2036,
+      "currency": "INR"
+    },
+    {
+      "order_id": "327eb372-f2c3-4e47-9e6e-9c8d6eb2a524",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2054,
+      "currency": "INR"
+    },
+    {
+      "order_id": "1f385ba9-2309-4702-afea-df1887138842",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2065,
+      "currency": "INR"
+    },
+    {
+      "order_id": "81e70e09-7c4f-436a-a751-85a4f76e6b33",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2070,
+      "currency": "INR"
+    },
+    {
+      "order_id": "df9b5f90-4ba8-4729-84dd-141b147e8b45",
+      "state": "completed",
+      "amount_minor": 1977,
+      "currency": "INR"
+    },
+    {
+      "order_id": "287ef048-0bef-4d56-ad2c-c08787deee99",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2081,
+      "currency": "USD"
+    },
+    {
+      "order_id": "05ea83ce-c098-43a9-ae81-79f7265d3471",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1935,
+      "currency": "INR"
+    },
+    {
+      "order_id": "ed6c32ac-de78-45b0-80e0-96aab4af25b8",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2083,
+      "currency": "INR"
+    },
+    {
+      "order_id": "90ebbdaf-f544-4f69-9d08-98b848335066",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1973,
+      "currency": "INR"
+    },
+    {
+      "order_id": "af69dfe5-ae01-4061-b919-d6c15daeb59b",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2028,
+      "currency": "INR"
+    },
+    {
+      "order_id": "dcc28907-a25d-4b8c-b8ec-ec3e3dc5290f",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1981,
+      "currency": "INR"
+    },
+    {
+      "order_id": "af22ff48-f284-477e-9ab2-58ea8ebd0f9b",
+      "state": "declined",
+      "amount_minor": 2112,
+      "currency": "INR"
+    },
+    {
+      "order_id": "c6029535-87ff-4060-9296-b4a5b3ed05e9",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2114,
+      "currency": "INR"
+    },
+    {
+      "order_id": "153d65c3-abb9-496c-a1c6-d267b6d945b0",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2115,
+      "currency": "INR"
+    },
+    {
+      "order_id": "943a733d-eae7-458d-800c-55e1ab30a717",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 1961,
+      "currency": "INR"
+    },
+    {
+      "order_id": "f51f7c29-1dc2-4a75-b29b-7bd607801677",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2142,
+      "currency": "INR"
+    },
+    {
+      "order_id": "1c957b9b-e6f8-46bf-a319-cea8483c7b5a",
+      "state": "completed",
+      "amount_minor": 2111,
+      "currency": "INR"
+    },
+    {
+      "order_id": "23d27b0e-d3f6-40fb-8f0f-e61af01e628b",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2164,
+      "currency": "INR"
+    },
+    {
+      "order_id": "58d8878e-509f-4c0f-9de1-dbea3fa29ddc",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2160,
+      "currency": "INR"
+    },
+    {
+      "order_id": "99974ea7-6cdc-4b71-86f0-66417958dd6d",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2021,
+      "currency": "INR"
+    },
+    {
+      "order_id": "585e5f99-1c5a-41bd-b6f1-5213a6729b39",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2060,
+      "currency": "USD"
+    },
+    {
+      "order_id": "a8de4eb7-5b69-4a8d-9170-6de097b7a8f0",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2189,
+      "currency": "INR"
+    },
+    {
+      "order_id": "d836fabc-0054-45d0-804b-c9133ef1f938",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2207,
+      "currency": "USD"
+    },
+    {
+      "order_id": "a5a700f6-b613-44a6-b6c1-83730aeafeb4",
+      "state": "completed",
+      "amount_minor": 2050,
+      "currency": "INR"
+    },
+    {
+      "order_id": "d4c95ef2-6369-4739-9c2b-f9618a9fce66",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2215,
+      "currency": "INR"
+    },
+    {
+      "order_id": "5a6f92a8-8dea-4e9d-88bd-3f771522c0d1",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2234,
+      "currency": "INR"
+    },
+    {
+      "order_id": "4320c6c8-72bf-4d08-9e68-fd3b8228f3c9",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2230,
+      "currency": "INR"
+    },
+    {
+      "order_id": "b46dbf2d-88b7-4814-91e5-f97c274287e0",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2205,
+      "currency": "INR"
+    },
+    {
+      "order_id": "2f8f1ea5-b7ad-45c6-b770-884765f878e9",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2152,
+      "currency": "INR"
+    },
+    {
+      "order_id": "6298a19f-af4c-4c0a-bf96-342ccfee397d",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2193,
+      "currency": "USD"
+    },
+    {
+      "order_id": "c183337a-e193-4037-8aef-73f8880a372b",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2302,
+      "currency": "INR"
+    },
+    {
+      "order_id": "35f18232-2c1f-47cf-a59e-307ffd9b06d1",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2251,
+      "currency": "INR"
+    },
+    {
+      "order_id": "6b8cf5fb-465a-45b3-af6d-2de2305f3269",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2323,
+      "currency": "INR"
+    },
+    {
+      "order_id": "f1a49cbe-99a3-47ee-8671-d5e4b1707aeb",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2275,
+      "currency": "INR"
+    },
+    {
+      "order_id": "264d3cc6-c46a-4e2a-abda-8d118fbde991",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2263,
+      "currency": "USD"
+    },
+    {
+      "order_id": "670218a6-34f5-4a80-80c7-2d8a66a4b7f9",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2340,
+      "currency": "USD"
+    },
+    {
+      "order_id": "abc912e4-8dc2-45d6-aa47-54637c243fe4",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2335,
+      "currency": "INR"
+    },
+    {
+      "order_id": "64445c3a-d72f-4ee9-a852-53569823fbde",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2342,
+      "currency": "INR"
+    },
+    {
+      "order_id": "2902554a-a6b6-40c4-b525-ef454b87021a",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2188,
+      "currency": "INR"
+    },
+    {
+      "order_id": "320e84d9-af08-40f1-bdd8-8a153bb39b91",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2244,
+      "currency": "INR"
+    },
+    {
+      "order_id": "e009fbb4-df69-4e91-9d8b-ef0e5e7ad9a1",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2351,
+      "currency": "INR"
+    },
+    {
+      "order_id": "5af9ee11-b6e6-4f6f-884c-0d713cee438f",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2317,
+      "currency": "INR"
+    },
+    {
+      "order_id": "d837aeed-876f-406e-93f5-916157b3044c",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2370,
+      "currency": "INR"
+    },
+    {
+      "order_id": "a930214b-0364-48a3-ab16-d4b3c47a2996",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2305,
+      "currency": "USD"
+    },
+    {
+      "order_id": "f464add9-9dfd-4189-a6b5-a4ee94cf8bab",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2320,
+      "currency": "INR"
+    },
+    {
+      "order_id": "a7794248-b247-4360-9b81-bd073f64ddca",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2402,
+      "currency": "INR"
+    },
+    {
+      "order_id": "8956a0bd-5000-4fe6-bd20-4b015fd9b8ea",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2334,
+      "currency": "INR"
+    },
+    {
+      "order_id": "e3bcb202-e57b-4985-9e9a-fd9510cd9c93",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2392,
+      "currency": "INR"
+    },
+    {
+      "order_id": "b33d11d8-c101-4767-8fa7-c4f001c5e044",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2389,
+      "currency": "USD"
+    },
+    {
+      "order_id": "35564d98-2509-4d13-8c58-55e8f1c12af8",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2403,
+      "currency": "USD"
+    },
+    {
+      "order_id": "1669848c-ef91-4dea-8f41-9ef3d35b7596",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2314,
+      "currency": "INR"
+    },
+    {
+      "order_id": "3ca4caad-6c87-463d-bc4b-ce4c554ef544",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2345,
+      "currency": "INR"
+    },
+    {
+      "order_id": "30d5a548-9b1f-4646-8381-45c83ead83c8",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2477,
+      "currency": "INR"
+    },
+    {
+      "order_id": "afb2c3ed-0322-48ba-adbe-3f22ba0e64b8",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2500,
+      "currency": "INR"
+    },
+    {
+      "order_id": "ce0e1c43-f4c3-4505-a184-815a113f6bc0",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2419,
+      "currency": "INR"
+    },
+    {
+      "order_id": "685b9839-22e6-492a-8464-4f4bc8718bef",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2406,
+      "currency": "INR"
+    },
+    {
+      "order_id": "bb69589e-b133-4859-9cdb-1fcf96c62877",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2357,
+      "currency": "INR"
+    },
+    {
+      "order_id": "2f6e0a9a-9269-4e7a-8668-cc5216c120e1",
+      "state": "in_progress",
+      "amount_minor": 2521,
+      "currency": "INR"
+    },
+    {
+      "order_id": "057f5787-dd66-4343-b529-be5b5c525d1f",
+      "state": "in_progress",
+      "amount_minor": 2531,
+      "currency": "INR"
+    },
+    {
+      "order_id": "eddbbf3a-bf3f-4a62-93dd-42416d5230fa",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2504,
+      "currency": "INR"
+    },
+    {
+      "order_id": "b4b9d4da-760c-4f2d-b711-5776a69f5a82",
+      "state": "charged_but_unconfirmed",
+      "amount_minor": 2517,
+      "currency": "INR"
+    },
+    {
+      "order_id": "7439292a-26dc-4d81-afd4-61017729b1d1",
+      "state": "in_progress",
+      "amount_minor": 2639,
+      "currency": "INR"
+    },
+    {
+      "order_id": "6f3a78dd-f8cf-4aa5-9095-e836801e3f17",
+      "state": "in_progress",
+      "amount_minor": 2534,
+      "currency": "INR"
+    },
+    {
+      "order_id": "376c3821-b09c-414a-a0a2-7b9f678a9758",
+      "state": "declined",
+      "amount_minor": 2587,
+      "currency": "INR"
+    },
+    {
+      "order_id": "097914c0-07be-45d5-b6b2-f7c7ebba3a9e",
+      "state": "in_progress",
+      "amount_minor": 2595,
+      "currency": "INR"
+    },
+    {
+      "order_id": "b85388a5-aa77-4bf8-8e79-f60882a4d0bb",
+      "state": "in_progress",
+      "amount_minor": 2602,
+      "currency": "INR"
+    },
+    {
+      "order_id": "2c842023-bb5e-44ce-99bb-785985d67331",
+      "state": "in_progress",
+      "amount_minor": 2618,
+      "currency": "INR"
+    },
+    {
+      "order_id": "2073920c-d7a6-49d9-80df-26059eaccbe8",
+      "state": "in_progress",
+      "amount_minor": 2625,
+      "currency": "INR"
+    },
+    {
+      "order_id": "e1ce6a01-14bf-48fa-8f0b-8db5c022c74e",
+      "state": "in_progress",
+      "amount_minor": 2657,
+      "currency": "INR"
+    },
+    {
+      "order_id": "453340a1-6ace-4350-82e3-acd0289768dc",
+      "state": "completed",
+      "amount_minor": 2650,
+      "currency": "INR"
+    },
+    {
+      "order_id": "8786703f-de90-4c78-b06c-15500eb16efa",
+      "state": "in_progress",
+      "amount_minor": 2585,
+      "currency": "USD"
+    },
+    {
+      "order_id": "47a9ae41-49cf-47a6-8448-f4026dd48f11",
+      "state": "in_progress",
+      "amount_minor": 2577,
+      "currency": "INR"
+    },
+    {
+      "order_id": "6ee9c384-d7a6-4cb8-ac6b-a0197f042d55",
+      "state": "in_progress",
+      "amount_minor": 2654,
+      "currency": "INR"
+    },
+    {
+      "order_id": "b33f7284-5b1a-45a1-9e7d-55c61e5467f2",
+      "state": "in_progress",
+      "amount_minor": 2646,
+      "currency": "INR"
+    },
+    {
+      "order_id": "48916535-e0db-431f-86c5-2902da985cd8",
+      "state": "in_progress",
+      "amount_minor": 2631,
+      "currency": "INR"
+    }
+  ],
+  "requests_without_order": {
+    "not_confirmed_saved": 88,
+    "rejected": 2677
+  }
+}

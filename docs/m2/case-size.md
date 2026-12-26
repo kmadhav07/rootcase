@@ -29,4 +29,6 @@ A real capture of 150 seconds gave 2,351,047 and 2,948,626 bytes in M1. That is 
 
 Customers are put into groups by two things only: the highest HTTP status they got, or none, and whether an answer took a second or longer. One customer is taken from each group in turn, until nothing more fits. Within a group the order is the first, the last, the middle, and then the middles of what is left. There is no chance in it, and no rule looks at a revision, a setting, a message or a span inside the request.
 
+**The mix is not the real one.** Every group gets its turn, so a rare kind of answer looks common: in one capture 3% of all answers were declined cards, but 38% of the sample. The metrics have the true shares, and the known gaps of each case say so.
+
 The known gaps of a case say how many logs and traces were left out. Evidence keeps the number it had among all records, so the numbers of a case have holes.
