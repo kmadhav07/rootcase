@@ -1,5 +1,6 @@
 """Replay shows a sealed case. It needs no network, no key and no labels."""
 
+import hashlib
 import json
 import subprocess
 import sys
@@ -56,6 +57,21 @@ def write_case(folder, data):
         (folder / f"{name}.json").write_text(json.dumps(data[name]), encoding="utf-8")
     lines = [json.dumps(item, ensure_ascii=False) + "\n" for item in data["evidence"]]
     (folder / "evidence.jsonl").write_text("".join(lines), encoding="utf-8")
+    update_manifest(folder)
+
+
+def update_manifest(folder):
+    """Make the checksums and the item count right for the files that are there now."""
+    path = folder / "manifest.json"
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    manifest["checksums"] = {
+        file.name: hashlib.sha256(file.read_bytes()).hexdigest()
+        for file in folder.iterdir()
+        if file != path
+    }
+    lines = len((folder / "evidence.jsonl").read_bytes().splitlines())
+    manifest["item_counts"] = {"evidence.jsonl": lines}
+    path.write_text(json.dumps(manifest), encoding="utf-8")
 
 
 def run_guarded(code, *arguments, env=None):
@@ -173,6 +189,7 @@ def test_half_written_evidence_line_is_refused(tmp_path, capsys):
     write_case(tmp_path, VALID_CASE)
     with (tmp_path / "evidence.jsonl").open("a") as file:
         file.write('{"id": "log-2", "sou')
+    update_manifest(tmp_path)
 
     assert main(["replay", str(tmp_path)]) == 1
     assert "evidence.jsonl line 3: " in capsys.readouterr().err

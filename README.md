@@ -16,6 +16,8 @@ uv run --no-default-groups rootcase replay cases/case-001
 
 It prints the time window, the evidence in the order it was captured, the affected orders and the known gaps. Try to find the cause yourself before you open `labels/`: the answers are there.
 
+A case that was changed after sealing is refused: a changed byte, a missing or extra file, a wrong item count. This catches damage, not fraud. Someone who also rewrites `manifest.json` is not caught, and neither is a changed word in the manifest's own text.
+
 ## Start the shop
 
 The shop is the small system that RootCase will investigate. So far it can take a checkout: Orders saves the order, then Payments charges a made-up card. If an answer gets lost or a service crashes, sending the same checkout again never charges twice. You need Docker.
