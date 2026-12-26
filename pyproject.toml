@@ -12,6 +12,7 @@ dependencies = [
 
 [project.scripts]
 rootcase = "rootcase.cli:main"
+rootcase-evidence = "rootcase.mcp_server:main"
 
 [dependency-groups]
 dev = [
@@ -30,9 +31,13 @@ memory-test = [
     "opentelemetry-exporter-otlp-proto-http>=1.46.2",
     "opentelemetry-sdk>=1.46.2",
 ]
+# What the evidence server needs. Replay must work without it too.
+mcp = [
+    "mcp>=2.4.1",
+]
 
 [tool.uv]
-default-groups = ["dev", "shop"]
+default-groups = ["dev", "mcp", "shop"]
 
 [build-system]
 requires = ["uv_build>=0.9.26,<0.10"]
