@@ -1,0 +1,49 @@
+{
+  "number": 16,
+  "kind": "healthy",
+  "why": "Nothing is wrong. One harmless release comes early.",
+  "happens_at": 73,
+  "seconds": 145,
+  "trigger": null,
+  "revisions": {
+    "orders": {
+      "ord-r13": {
+        "receipt.title": "Thanks for your order",
+        "receipt.footer": "chat-and-phone",
+        "receipt.send": "after_answer",
+        "receipt.greeting": "by_time_of_day",
+        "checkout.rules": "rules-4",
+        "code.build": "orders-177",
+        "docs.runbook": "orders-2"
+      },
+      "ord-r14": {
+        "receipt.title": "Thank you",
+        "receipt.footer": "chat-and-phone",
+        "receipt.send": "in_batches",
+        "receipt.greeting": "by_time_of_day",
+        "checkout.rules": "rules-6",
+        "code.build": "orders-179",
+        "docs.runbook": "orders-2"
+      }
+    },
+    "payments": {
+      "pay-r17": {
+        "fraud.review": "after_answer",
+        "statement.text": "SHOP",
+        "statement.language": "en",
+        "report.time": "03:30",
+        "code.build": "payments-158",
+        "docs.runbook": "payments-2"
+      }
+    }
+  },
+  "steps": [
+    {
+      "after": 22.0,
+      "service": "orders",
+      "revision": "ord-r14"
+    }
+  ],
+  "spike": null,
+  "lock": null
+}

@@ -1,0 +1,90 @@
+{
+  "number": 7,
+  "kind": "slow_query",
+  "why": "The greeting needs a statement that takes one to two seconds.",
+  "happens_at": 55,
+  "seconds": 116,
+  "trigger": "ord-r28",
+  "revisions": {
+    "orders": {
+      "ord-r22": {
+        "receipt.title": "Thank you",
+        "receipt.footer": "help-centre",
+        "receipt.send": "after_answer",
+        "receipt.greeting": "by_time_of_day",
+        "checkout.rules": "rules-6",
+        "code.build": "orders-166",
+        "docs.runbook": "orders-1"
+      },
+      "ord-r24": {
+        "receipt.title": "Thank you",
+        "receipt.footer": "help-centre",
+        "receipt.send": "after_answer",
+        "receipt.greeting": "same_for_all",
+        "checkout.rules": "rules-4",
+        "code.build": "orders-168",
+        "docs.runbook": "orders-1"
+      },
+      "ord-r27": {
+        "receipt.title": "Thank you",
+        "receipt.footer": "help-centre",
+        "receipt.send": "in_batches",
+        "receipt.greeting": "by_time_of_day",
+        "checkout.rules": "rules-6",
+        "code.build": "orders-169",
+        "docs.runbook": "orders-1"
+      },
+      "ord-r28": {
+        "receipt.title": "Thank you",
+        "receipt.footer": "chat-and-phone",
+        "receipt.send": "after_answer",
+        "receipt.greeting": "by_earlier_orders",
+        "checkout.rules": "rules-4",
+        "code.build": "orders-173",
+        "docs.runbook": "orders-1"
+      }
+    },
+    "payments": {
+      "pay-r18": {
+        "fraud.review": "after_answer",
+        "statement.text": "SHOP",
+        "statement.language": "en",
+        "report.time": "03:30",
+        "code.build": "payments-107",
+        "docs.runbook": "payments-5"
+      },
+      "pay-r19": {
+        "fraud.review": "next_morning",
+        "statement.text": "SHOP ONLINE STORE",
+        "statement.language": "en-and-hi",
+        "report.time": "03:30",
+        "code.build": "payments-110",
+        "docs.runbook": "payments-5"
+      }
+    }
+  },
+  "steps": [
+    {
+      "after": 14.0,
+      "service": "orders",
+      "revision": "ord-r24"
+    },
+    {
+      "after": 41.0,
+      "service": "orders",
+      "revision": "ord-r27"
+    },
+    {
+      "after": 48.0,
+      "service": "payments",
+      "revision": "pay-r19"
+    },
+    {
+      "after": 55.0,
+      "service": "orders",
+      "revision": "ord-r28"
+    }
+  ],
+  "spike": null,
+  "lock": null
+}

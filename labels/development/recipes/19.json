@@ -1,74 +1,62 @@
 {
   "number": 19,
-  "kind": "healthy",
-  "why": "Nothing is wrong. Both services get a harmless release.",
-  "happens_at": 47,
-  "seconds": 112,
-  "trigger": null,
+  "kind": "provider_timeout",
+  "why": "Payments reviews before it charges, longer than Orders waits.",
+  "happens_at": 52,
+  "seconds": 191,
+  "trigger": "pay-r27",
   "revisions": {
     "orders": {
-      "ord-r23": {
+      "ord-r15": {
         "receipt.title": "Thanks for shopping with us",
         "receipt.footer": "help-centre-and-returns",
+        "page.banner": "none",
         "receipt.send": "after_answer",
         "receipt.greeting": "same_for_all",
         "checkout.rules": "rules-4",
-        "code.build": "orders-161",
-        "docs.runbook": "orders-8"
+        "code.build": "orders-159",
+        "docs.runbook": "orders-2"
       },
-      "ord-r24": {
-        "receipt.title": "Thanks for your order",
+      "ord-r18": {
+        "receipt.title": "Thanks for shopping with us",
         "receipt.footer": "help-centre-and-returns",
+        "page.banner": "free-returns",
         "receipt.send": "after_answer",
-        "receipt.greeting": "by_time_of_day",
-        "checkout.rules": "rules-6",
-        "code.build": "orders-165",
-        "docs.runbook": "orders-8"
-      },
-      "ord-r27": {
-        "receipt.title": "Thanks for your order",
-        "receipt.footer": "help-centre-and-returns",
-        "receipt.send": "in_batches",
-        "receipt.greeting": "same_for_all",
+        "receipt.greeting": "by_language",
         "checkout.rules": "rules-4",
-        "code.build": "orders-168",
-        "docs.runbook": "orders-8"
+        "code.build": "orders-162",
+        "docs.runbook": "orders-2"
       }
     },
     "payments": {
-      "pay-r21": {
-        "fraud.review": "after_answer",
-        "statement.text": "SHOP ONLINE",
+      "pay-r26": {
+        "statement.text": "SHOP ONLINE STORE",
         "statement.language": "en",
         "report.time": "03:30",
-        "code.build": "payments-141",
-        "docs.runbook": "payments-4"
+        "fraud.review": "after_answer",
+        "code.build": "payments-176",
+        "docs.runbook": "payments-1"
       },
-      "pay-r22": {
-        "fraud.review": "next_morning",
-        "statement.text": "SHOP ONLINE",
+      "pay-r27": {
+        "statement.text": "SHOP ONLINE STORE",
         "statement.language": "en-and-hi",
-        "report.time": "05:00",
-        "code.build": "payments-143",
-        "docs.runbook": "payments-4"
+        "report.time": "03:30",
+        "fraud.review": "before_charge",
+        "code.build": "payments-179",
+        "docs.runbook": "payments-1"
       }
     }
   },
   "steps": [
     {
-      "after": 28.0,
-      "service": "orders",
-      "revision": "ord-r24"
-    },
-    {
-      "after": 47.0,
-      "service": "orders",
-      "revision": "ord-r27"
-    },
-    {
-      "after": 49.0,
+      "after": 52.0,
       "service": "payments",
-      "revision": "pay-r22"
+      "revision": "pay-r27"
+    },
+    {
+      "after": 70.0,
+      "service": "orders",
+      "revision": "ord-r18"
     }
   ],
   "spike": null,

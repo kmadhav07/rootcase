@@ -1,0 +1,89 @@
+{
+  "number": 4,
+  "kind": "validation_regression",
+  "why": "The new rules refuse a currency that was accepted.",
+  "happens_at": 51,
+  "seconds": 135,
+  "trigger": "ord-r24",
+  "revisions": {
+    "orders": {
+      "ord-r20": {
+        "receipt.title": "Thanks for shopping with us",
+        "receipt.footer": "help-centre-and-returns",
+        "receipt.send": "after_answer",
+        "receipt.greeting": "by_time_of_day",
+        "checkout.rules": "rules-4",
+        "code.build": "orders-175",
+        "docs.runbook": "orders-8"
+      },
+      "ord-r21": {
+        "receipt.title": "Thank you",
+        "receipt.footer": "chat-and-phone",
+        "receipt.send": "after_answer",
+        "receipt.greeting": "by_time_of_day",
+        "checkout.rules": "rules-4",
+        "code.build": "orders-176",
+        "docs.runbook": "orders-8"
+      },
+      "ord-r24": {
+        "receipt.title": "Thanks for your order",
+        "receipt.footer": "help-centre",
+        "receipt.send": "in_batches",
+        "receipt.greeting": "by_time_of_day",
+        "checkout.rules": "rules-5",
+        "code.build": "orders-177",
+        "docs.runbook": "orders-8"
+      }
+    },
+    "payments": {
+      "pay-r27": {
+        "fraud.review": "after_answer",
+        "statement.text": "SHOP ONLINE",
+        "statement.language": "en-and-hi",
+        "report.time": "02:00",
+        "code.build": "payments-178",
+        "docs.runbook": "payments-4"
+      },
+      "pay-r30": {
+        "fraud.review": "after_answer",
+        "statement.text": "SHOP",
+        "statement.language": "en",
+        "report.time": "05:00",
+        "code.build": "payments-179",
+        "docs.runbook": "payments-4"
+      },
+      "pay-r33": {
+        "fraud.review": "after_answer",
+        "statement.text": "SHOP ONLINE",
+        "statement.language": "en",
+        "report.time": "03:30",
+        "code.build": "payments-182",
+        "docs.runbook": "payments-4"
+      }
+    }
+  },
+  "steps": [
+    {
+      "after": 9.0,
+      "service": "orders",
+      "revision": "ord-r21"
+    },
+    {
+      "after": 13.0,
+      "service": "payments",
+      "revision": "pay-r30"
+    },
+    {
+      "after": 51.0,
+      "service": "orders",
+      "revision": "ord-r24"
+    },
+    {
+      "after": 57.0,
+      "service": "payments",
+      "revision": "pay-r33"
+    }
+  ],
+  "spike": null,
+  "lock": null
+}

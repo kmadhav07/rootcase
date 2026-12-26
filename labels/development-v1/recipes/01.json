@@ -1,0 +1,90 @@
+{
+  "number": 1,
+  "kind": "provider_timeout",
+  "why": "Payments reviews before it charges, longer than Orders waits.",
+  "happens_at": 70,
+  "seconds": 139,
+  "trigger": "pay-r17",
+  "revisions": {
+    "orders": {
+      "ord-r27": {
+        "receipt.title": "Thank you",
+        "receipt.footer": "help-centre-and-returns",
+        "receipt.send": "after_answer",
+        "receipt.greeting": "same_for_all",
+        "checkout.rules": "rules-4",
+        "code.build": "orders-128",
+        "docs.runbook": "orders-3"
+      },
+      "ord-r30": {
+        "receipt.title": "Thank you",
+        "receipt.footer": "chat-and-phone",
+        "receipt.send": "in_batches",
+        "receipt.greeting": "same_for_all",
+        "checkout.rules": "rules-4",
+        "code.build": "orders-131",
+        "docs.runbook": "orders-3"
+      },
+      "ord-r33": {
+        "receipt.title": "Thank you",
+        "receipt.footer": "chat-and-phone",
+        "receipt.send": "in_batches",
+        "receipt.greeting": "by_time_of_day",
+        "checkout.rules": "rules-6",
+        "code.build": "orders-135",
+        "docs.runbook": "orders-3"
+      },
+      "ord-r36": {
+        "receipt.title": "Thanks for your order",
+        "receipt.footer": "chat-and-phone",
+        "receipt.send": "after_answer",
+        "receipt.greeting": "by_time_of_day",
+        "checkout.rules": "rules-4",
+        "code.build": "orders-139",
+        "docs.runbook": "orders-3"
+      }
+    },
+    "payments": {
+      "pay-r15": {
+        "fraud.review": "after_answer",
+        "statement.text": "SHOP ONLINE STORE",
+        "statement.language": "en-and-hi",
+        "report.time": "02:00",
+        "code.build": "payments-101",
+        "docs.runbook": "payments-1"
+      },
+      "pay-r17": {
+        "fraud.review": "before_charge",
+        "statement.text": "SHOP ONLINE",
+        "statement.language": "en",
+        "report.time": "03:30",
+        "code.build": "payments-102",
+        "docs.runbook": "payments-1"
+      }
+    }
+  },
+  "steps": [
+    {
+      "after": 6.0,
+      "service": "orders",
+      "revision": "ord-r30"
+    },
+    {
+      "after": 40.0,
+      "service": "orders",
+      "revision": "ord-r33"
+    },
+    {
+      "after": 70.0,
+      "service": "payments",
+      "revision": "pay-r17"
+    },
+    {
+      "after": 73.0,
+      "service": "orders",
+      "revision": "ord-r36"
+    }
+  ],
+  "spike": null,
+  "lock": null
+}

@@ -2,86 +2,76 @@
   "number": 18,
   "kind": "validation_regression",
   "why": "The new rules refuse a currency that was accepted.",
-  "happens_at": 67,
-  "seconds": 183,
-  "trigger": "ord-r20",
+  "happens_at": 56,
+  "seconds": 143,
+  "trigger": "ord-r15",
   "revisions": {
     "orders": {
-      "ord-r17": {
-        "receipt.title": "Thanks for your order",
+      "ord-r13": {
+        "receipt.title": "Thank you",
         "receipt.footer": "help-centre",
-        "receipt.send": "after_answer",
+        "page.banner": "none",
+        "receipt.send": "with_statement",
         "receipt.greeting": "same_for_all",
         "checkout.rules": "rules-6",
-        "code.build": "orders-178",
-        "docs.runbook": "orders-8"
+        "code.build": "orders-106",
+        "docs.runbook": "orders-4"
       },
-      "ord-r19": {
-        "receipt.title": "Thank you",
+      "ord-r15": {
+        "receipt.title": "Your order is on its way",
         "receipt.footer": "help-centre",
-        "receipt.send": "after_answer",
-        "receipt.greeting": "by_time_of_day",
-        "checkout.rules": "rules-4",
-        "code.build": "orders-181",
-        "docs.runbook": "orders-8"
-      },
-      "ord-r20": {
-        "receipt.title": "Thank you",
-        "receipt.footer": "help-centre-and-returns",
-        "receipt.send": "after_answer",
+        "page.banner": "season-sale",
+        "receipt.send": "with_statement",
         "receipt.greeting": "same_for_all",
         "checkout.rules": "rules-5",
-        "code.build": "orders-184",
-        "docs.runbook": "orders-8"
+        "code.build": "orders-107",
+        "docs.runbook": "orders-4"
+      },
+      "ord-r17": {
+        "receipt.title": "Your order is on its way",
+        "receipt.footer": "chat-and-phone",
+        "page.banner": "none",
+        "receipt.send": "with_statement",
+        "receipt.greeting": "by_language",
+        "checkout.rules": "rules-5",
+        "code.build": "orders-111",
+        "docs.runbook": "orders-4"
       }
     },
     "payments": {
-      "pay-r12": {
-        "fraud.review": "next_morning",
-        "statement.text": "SHOP",
+      "pay-r10": {
+        "statement.text": "SHOP ONLINE STORE",
         "statement.language": "en-and-hi",
         "report.time": "02:00",
-        "code.build": "payments-174",
-        "docs.runbook": "payments-6"
+        "fraud.review": "next_morning",
+        "code.build": "payments-143",
+        "docs.runbook": "payments-8"
       },
-      "pay-r15": {
-        "fraud.review": "after_answer",
-        "statement.text": "SHOP",
+      "pay-r13": {
+        "statement.text": "SHOP ONLINE STORE",
         "statement.language": "en",
-        "report.time": "03:30",
-        "code.build": "payments-176",
-        "docs.runbook": "payments-6"
-      },
-      "pay-r18": {
+        "report.time": "02:00",
         "fraud.review": "after_answer",
-        "statement.text": "SHOP ONLINE",
-        "statement.language": "en-and-hi",
-        "report.time": "05:00",
-        "code.build": "payments-177",
-        "docs.runbook": "payments-6"
+        "code.build": "payments-146",
+        "docs.runbook": "payments-8"
       }
     }
   },
   "steps": [
     {
-      "after": 35.0,
-      "service": "payments",
-      "revision": "pay-r15"
-    },
-    {
-      "after": 36.0,
+      "after": 56.0,
       "service": "orders",
-      "revision": "ord-r19"
+      "revision": "ord-r15"
     },
     {
-      "after": 62.0,
+      "after": 70.0,
       "service": "payments",
-      "revision": "pay-r18"
+      "revision": "pay-r13"
     },
     {
-      "after": 67.0,
+      "after": 76.0,
       "service": "orders",
-      "revision": "ord-r20"
+      "revision": "ord-r17"
     }
   ],
   "spike": null,

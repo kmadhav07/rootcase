@@ -2,74 +2,63 @@
   "number": 2,
   "kind": "pool_starvation",
   "why": "Receipts are sent while a database connection is held.",
-  "happens_at": 64,
-  "seconds": 141,
-  "trigger": "ord-r28",
+  "happens_at": 58,
+  "seconds": 172,
+  "trigger": "ord-r14",
   "revisions": {
     "orders": {
-      "ord-r25": {
+      "ord-r11": {
         "receipt.title": "Thank you",
         "receipt.footer": "help-centre-and-returns",
-        "receipt.send": "after_answer",
+        "page.banner": "season-sale",
+        "receipt.send": "with_statement",
         "receipt.greeting": "by_time_of_day",
         "checkout.rules": "rules-6",
-        "code.build": "orders-177",
-        "docs.runbook": "orders-9"
+        "code.build": "orders-164",
+        "docs.runbook": "orders-4"
       },
-      "ord-r26": {
+      "ord-r12": {
         "receipt.title": "Thank you",
         "receipt.footer": "help-centre-and-returns",
-        "receipt.send": "after_answer",
-        "receipt.greeting": "same_for_all",
+        "page.banner": "free-returns",
+        "receipt.send": "with_statement",
+        "receipt.greeting": "by_time_of_day",
         "checkout.rules": "rules-4",
-        "code.build": "orders-181",
-        "docs.runbook": "orders-9"
+        "code.build": "orders-167",
+        "docs.runbook": "orders-4"
       },
-      "ord-r27": {
+      "ord-r14": {
         "receipt.title": "Thank you",
-        "receipt.footer": "help-centre-and-returns",
-        "receipt.send": "in_batches",
-        "receipt.greeting": "by_time_of_day",
-        "checkout.rules": "rules-6",
-        "code.build": "orders-184",
-        "docs.runbook": "orders-9"
-      },
-      "ord-r28": {
-        "receipt.title": "Thanks for shopping with us",
-        "receipt.footer": "help-centre-and-returns",
+        "receipt.footer": "chat-and-phone",
+        "page.banner": "free-returns",
         "receipt.send": "with_confirmation",
-        "receipt.greeting": "same_for_all",
+        "receipt.greeting": "by_time_of_day",
         "checkout.rules": "rules-4",
-        "code.build": "orders-185",
-        "docs.runbook": "orders-9"
+        "code.build": "orders-169",
+        "docs.runbook": "orders-4"
       }
     },
     "payments": {
-      "pay-r16": {
-        "fraud.review": "next_morning",
+      "pay-r29": {
         "statement.text": "SHOP",
         "statement.language": "en-and-hi",
         "report.time": "02:00",
-        "code.build": "payments-109",
-        "docs.runbook": "payments-1"
+        "fraud.review": "after_answer",
+        "code.build": "payments-113",
+        "docs.runbook": "payments-9"
       }
     }
   },
   "steps": [
     {
-      "after": 21.0,
+      "after": 45.0,
       "service": "orders",
-      "revision": "ord-r26"
+      "revision": "ord-r12"
     },
     {
-      "after": 23.0,
+      "after": 58.0,
       "service": "orders",
-      "revision": "ord-r27"
-    },
-    {
-      "after": 64.0,
-      "service": "orders",
-      "revision": "ord-r28"
+      "revision": "ord-r14"
     }
   ],
   "spike": null,

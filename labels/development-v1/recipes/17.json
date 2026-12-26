@@ -1,0 +1,54 @@
+{
+  "number": 17,
+  "kind": "insufficient_evidence",
+  "why": "Something outside the shop blocks the orders again and again. The records show that saving is slow, but not why.",
+  "happens_at": 67,
+  "seconds": 173,
+  "trigger": null,
+  "revisions": {
+    "orders": {
+      "ord-r22": {
+        "receipt.title": "Your order is on its way",
+        "receipt.footer": "help-centre",
+        "receipt.send": "after_answer",
+        "receipt.greeting": "by_time_of_day",
+        "checkout.rules": "rules-6",
+        "code.build": "orders-103",
+        "docs.runbook": "orders-6"
+      },
+      "ord-r23": {
+        "receipt.title": "Thanks for shopping with us",
+        "receipt.footer": "help-centre",
+        "receipt.send": "after_answer",
+        "receipt.greeting": "by_time_of_day",
+        "checkout.rules": "rules-4",
+        "code.build": "orders-106",
+        "docs.runbook": "orders-6"
+      }
+    },
+    "payments": {
+      "pay-r21": {
+        "fraud.review": "after_answer",
+        "statement.text": "SHOP ONLINE",
+        "statement.language": "en-and-hi",
+        "report.time": "02:00",
+        "code.build": "payments-151",
+        "docs.runbook": "payments-8"
+      }
+    }
+  },
+  "steps": [
+    {
+      "after": 10.0,
+      "service": "orders",
+      "revision": "ord-r23"
+    }
+  ],
+  "spike": null,
+  "lock": {
+    "after": 67.0,
+    "table": "orders.orders",
+    "held_s": 2.6,
+    "pause_s": 1.4
+  }
+}

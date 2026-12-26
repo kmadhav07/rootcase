@@ -1,87 +1,62 @@
 {
   "number": 8,
-  "kind": "validation_regression",
-  "why": "The new rules refuse a currency that was accepted.",
-  "happens_at": 66,
-  "seconds": 200,
-  "trigger": "ord-r15",
+  "kind": "provider_timeout",
+  "why": "Payments reviews before it charges, longer than Orders waits.",
+  "happens_at": 61,
+  "seconds": 131,
+  "trigger": "pay-r26",
   "revisions": {
     "orders": {
-      "ord-r10": {
-        "receipt.title": "Thanks for shopping with us",
-        "receipt.footer": "help-centre",
-        "receipt.send": "in_batches",
-        "receipt.greeting": "by_time_of_day",
-        "checkout.rules": "rules-6",
-        "code.build": "orders-105",
-        "docs.runbook": "orders-6"
-      },
-      "ord-r13": {
-        "receipt.title": "Your order is on its way",
-        "receipt.footer": "help-centre",
-        "receipt.send": "after_answer",
-        "receipt.greeting": "by_time_of_day",
-        "checkout.rules": "rules-6",
-        "code.build": "orders-106",
-        "docs.runbook": "orders-6"
-      },
-      "ord-r15": {
+      "ord-r21": {
         "receipt.title": "Thanks for shopping with us",
         "receipt.footer": "chat-and-phone",
-        "receipt.send": "in_batches",
+        "page.banner": "none",
+        "receipt.send": "with_statement",
         "receipt.greeting": "by_time_of_day",
-        "checkout.rules": "rules-5",
-        "code.build": "orders-110",
-        "docs.runbook": "orders-6"
+        "checkout.rules": "rules-4",
+        "code.build": "orders-147",
+        "docs.runbook": "orders-8"
+      },
+      "ord-r23": {
+        "receipt.title": "Thanks for shopping with us",
+        "receipt.footer": "chat-and-phone",
+        "page.banner": "season-sale",
+        "receipt.send": "after_answer",
+        "receipt.greeting": "by_time_of_day",
+        "checkout.rules": "rules-4",
+        "code.build": "orders-148",
+        "docs.runbook": "orders-8"
       }
     },
     "payments": {
-      "pay-r22": {
-        "fraud.review": "after_answer",
+      "pay-r24": {
         "statement.text": "SHOP ONLINE STORE",
         "statement.language": "en-and-hi",
-        "report.time": "02:00",
-        "code.build": "payments-113",
-        "docs.runbook": "payments-1"
+        "report.time": "03:30",
+        "fraud.review": "before_payout",
+        "code.build": "payments-153",
+        "docs.runbook": "payments-8"
       },
-      "pay-r23": {
-        "fraud.review": "next_morning",
-        "statement.text": "SHOP ONLINE",
-        "statement.language": "en-and-hi",
-        "report.time": "05:00",
-        "code.build": "payments-114",
-        "docs.runbook": "payments-1"
-      },
-      "pay-r24": {
-        "fraud.review": "after_answer",
-        "statement.text": "SHOP ONLINE",
+      "pay-r26": {
+        "statement.text": "SHOP ONLINE STORE",
         "statement.language": "en",
         "report.time": "03:30",
-        "code.build": "payments-118",
-        "docs.runbook": "payments-1"
+        "fraud.review": "before_charge",
+        "code.build": "payments-156",
+        "docs.runbook": "payments-8"
       }
     }
   },
   "steps": [
     {
-      "after": 15.0,
+      "after": 45.0,
       "service": "orders",
-      "revision": "ord-r13"
+      "revision": "ord-r23"
     },
     {
-      "after": 41.0,
+      "after": 61.0,
       "service": "payments",
-      "revision": "pay-r23"
-    },
-    {
-      "after": 62.0,
-      "service": "payments",
-      "revision": "pay-r24"
-    },
-    {
-      "after": 66.0,
-      "service": "orders",
-      "revision": "ord-r15"
+      "revision": "pay-r26"
     }
   ],
   "spike": null,

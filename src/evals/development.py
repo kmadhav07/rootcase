@@ -5,6 +5,11 @@ uv run python -m evals.development make labels/development/recipes/07.json
 
 A recipe says what happens and when. The same seed gives the same recipes. Making one
 again gives another case of the same kind, because every customer is a little different.
+
+The releases are drawn before anybody knows what the case will be: how many there are, when
+they come and how much each one changes. Only then does one of them get the fault, or not.
+Version 1 of these cases did it the other way round, and the size of a release gave the
+answer away. See labels/development-v1/README.md.
 """
 
 import argparse
@@ -19,13 +24,16 @@ from pydantic import BaseModel
 
 from evals.check_impact import PAID, compare, rows, seconds
 from evals.label import Label
+from evals.leaks import Finding, Release, Shape, find_leaks, number_of
 from evals.score import KNOWN
 from rootcase.case import Case
 from rootcase.replay import load_case
 from rootcase.seal import Rejected, seal
 from shop.capture import Lock, Spike, Step, capture, interrupt
+from shop.revisions import diff
 
-SEED = 20261226
+# Version 1 had 20261226. Counted up from 2: the first whose twenty plans give nothing away.
+SEED = 3
 LABELS = Path("labels/development")
 CASES = Path("cases/development")
 CAPTURES = Path("captures/development")
@@ -38,9 +46,17 @@ FAULTS = {
     "slow_query": ("orders", "receipt.greeting", "by_earlier_orders"),
     "validation_regression": ("orders", "checkout.rules", "rules-5"),
 }
-# Settings and their harmless values. Each fault hides among harmless changes of the same
-# setting in other cases.
-HARMLESS = {
+# The settings that can bring a fault, with values that do not. Every release changes
+# exactly one of them, whether it brings a fault or not.
+SUSPICIOUS = {
+    "fraud.review": ["after_answer", "next_morning", "before_payout"],
+    "receipt.send": ["after_answer", "in_batches", "with_statement"],
+    "receipt.greeting": ["same_for_all", "by_time_of_day", "by_language"],
+    "checkout.rules": ["rules-4", "rules-6"],
+}
+SERVICE_OF = {name: service for service, name, _ in FAULTS.values()}
+# Settings that can never hurt. A release also changes one or two of these.
+DULL = {
     "orders": {
         "receipt.title": [
             "Thank you",
@@ -49,12 +65,9 @@ HARMLESS = {
             "Thanks for shopping with us",
         ],
         "receipt.footer": ["help-centre", "help-centre-and-returns", "chat-and-phone"],
-        "receipt.send": ["after_answer", "in_batches"],
-        "receipt.greeting": ["same_for_all", "by_time_of_day"],
-        "checkout.rules": ["rules-4", "rules-6"],
+        "page.banner": ["none", "free-returns", "season-sale"],
     },
     "payments": {
-        "fraud.review": ["after_answer", "next_morning"],
         "statement.text": ["SHOP", "SHOP ONLINE", "SHOP ONLINE STORE"],
         "statement.language": ["en", "en-and-hi"],
         "report.time": ["02:00", "03:30", "05:00"],
@@ -104,10 +117,13 @@ class Fleet:
     def __init__(self, dice: random.Random, broken: str | None = None):
         """`broken` is a fault that is there from the start."""
         self.dice = dice
-        self.number = {name: dice.randint(10, 30) for name in HARMLESS}
-        self.table = {name: {} for name in HARMLESS}
-        for service, settings in HARMLESS.items():
-            first = {name: dice.choice(values) for name, values in settings.items()}
+        self.number = {service: dice.randint(10, 30) for service in DULL}
+        self.table = {service: {} for service in DULL}
+        for service, dull in DULL.items():
+            first = {name: dice.choice(values) for name, values in dull.items()}
+            for name, values in SUSPICIOUS.items():
+                if SERVICE_OF[name] == service:
+                    first[name] = dice.choice(values)
             first["code.build"] = f"{service}-{dice.randint(100, 180)}"
             first["docs.runbook"] = f"{service}-{dice.randint(1, 9)}"
             if broken and FAULTS[broken][0] == service:
@@ -118,24 +134,22 @@ class Fleet:
     def name(self, service: str) -> str:
         return f"{PREFIX[service]}{self.number[service]}"
 
-    def release(self, service: str, fault: str | None = None) -> str:
-        """Add a revision with two or three harmless changes, and maybe a fault."""
+    def release(self, suspicious: str, fault: str | None = None) -> str:
+        """Add a revision that changes this setting, harmlessly or not, and dull ones."""
+        service = SERVICE_OF[suspicious]
         settings = dict(self.table[service][self.name(service)])
-        own = FAULTS[fault][1] if fault else None
-        # A fault that is active stays, or a later release would repair it.
-        faults = {(name, value) for _, name, value in FAULTS.values()}
-        free = [
-            name
-            for name in HARMLESS[service]
-            if name != own and (name, settings[name]) not in faults
-        ]
-        for name in self.dice.sample(free, self.dice.randint(2, 3)):
-            others = [v for v in HARMLESS[service][name] if v != settings[name]]
+        dull = DULL[service]
+        changed = self.dice.sample(sorted(dull), self.dice.randint(1, 2))
+        for name, values in [
+            (suspicious, SUSPICIOUS[suspicious]),
+            *((name, dull[name]) for name in changed),
+        ]:
+            others = [value for value in values if value != settings[name]]
             settings[name] = self.dice.choice(others)
+        if fault:
+            settings[suspicious] = FAULTS[fault][2]
         build, number = settings["code.build"].split("-")
         settings["code.build"] = f"{build}-{int(number) + self.dice.randint(1, 4)}"
-        if fault:
-            settings[own] = FAULTS[fault][2]
         self.number[service] += self.dice.randint(1, 3)
         self.table[service][self.name(service)] = settings
         return self.name(service)
@@ -146,66 +160,72 @@ WHY = {
     "pool_starvation": "Receipts are sent while a database connection is held.",
     "slow_query": "The greeting needs a statement that takes one to two seconds.",
     "validation_regression": "The new rules refuse a currency that was accepted.",
-    "release": "Nothing is wrong. Both services get a harmless release.",
-    "quiet": "Nothing is wrong. One harmless release comes early.",
-    "spike": "Nothing is wrong. More customers come for a while.",
-    "spike and release": "Nothing is wrong. A release and more customers coincide.",
+    "quiet": "Nothing is wrong. All releases are harmless.",
+    "spike": "Nothing is wrong. More customers come just after a harmless release.",
     "before": "The fault was there when the recording began, so no change is recorded.",
     "orders.orders": "Something outside the shop blocks the orders again and again. "
-    "The records show that saving is slow, but not why.",
+    "just after a harmless release. The records show that saving is slow, but not why.",
     "payments.ledger": "Something outside the shop blocks the ledger again and again, "
-    "just after a harmless release of Payments. The records do not show why.",
+    "just after a harmless release. The records do not show why.",
 }
 
 
-def plan_one(dice: random.Random, what: str, broken: str | None) -> dict:
+# How many releases a case has, and which of them is the one that matters. Each number and
+# then each place comes equally often.
+TWO, THREE = [(2, 0), (2, 1)] * 3, [(3, 0), (3, 1), (3, 2)] * 2
+LOCK_WAITS = 2  # Seconds from the release to the first lock.
+
+
+def plan_one(
+    dice: random.Random, what: str, broken: str | None, place: tuple[int, int]
+) -> dict:
     """Everything about a case except its number."""
-    happens_at = dice.randint(45, 75)
-    seconds = happens_at + dice.randint(60, 150)
-    fleet, steps = Fleet(dice, broken), []
+    # First what is the same for every kind of case.
+    many, chosen = place
+    times = [dice.randint(45, 60)]
+    for _ in range(many - 1):
+        times.append(times[-1] + dice.randint(4, 20))
+    # Each release leaves 60 to 150 seconds until the cutoff, so each could be the one.
+    seconds = dice.randint(times[-1] + 60, times[0] + 150)
 
-    def deploy(after: float, service: str, fault: str | None = None) -> str:
-        revision = fleet.release(service, fault)
-        steps.append(PlannedStep(after=after, service=service, revision=revision))
-        return revision
-
-    kind, trigger, spike, lock = what, None, None, None
-    early = sorted(dice.sample(range(6, happens_at - 12), 2))
-    deploy(early[0], dice.choice(["orders", "payments"]))
+    # Then what this one is about.
+    touched = [name for name in SUSPICIOUS if not broken or name != FAULTS[broken][1]]
+    subjects = dice.sample(touched, many)
     if what in FAULTS:
-        service = FAULTS[what][0]
-        other = {"orders": "payments", "payments": "orders"}[service]
-        deploy(early[1], dice.choice(["orders", "payments"]))
-        near = dice.choice(
-            [-1, 0, 1]
-        )  # A harmless release just before, never, or after.
-        if near < 0:
-            deploy(happens_at - dice.randint(3, 8), other)
-        trigger = deploy(happens_at, service, what)
-        if near > 0:
-            deploy(happens_at + dice.randint(3, 8), other)
-    elif what in ("release", "spike and release"):
-        deploy(happens_at, "orders")
-        deploy(happens_at + dice.randint(2, 6), "payments")
-    elif what == "payments.ledger":
-        deploy(happens_at - 2, "payments")
-    if "spike" in what:
+        own = FAULTS[what][1]
+        if own in subjects:
+            subjects.remove(own)
+        subjects = subjects[: many - 1]
+        subjects.insert(chosen, own)
+    fleet = Fleet(dice, broken)
+    steps = [
+        PlannedStep(
+            after=after,
+            service=SERVICE_OF[subject],
+            revision=fleet.release(
+                subject, what if what in FAULTS and index == chosen else None
+            ),
+        )
+        for index, (after, subject) in enumerate(zip(times, subjects, strict=True))
+    ]
+    happens_at, kind, spike, lock = times[chosen], what, None, None
+    if what == "spike":
         spike = PlannedSpike(
             after=happens_at, seconds=dice.randint(25, 45), rate=dice.randint(15, 25)
         )
     if "." in what:
-        kind = "insufficient_evidence"
-        lock = PlannedLock(after=happens_at, table=what, held_s=2.6, pause_s=1.4)
-    elif what == "before":
-        kind = "insufficient_evidence"
-    elif what not in FAULTS:
-        kind = "healthy"
+        lock = PlannedLock(
+            after=happens_at + LOCK_WAITS, table=what, held_s=2.6, pause_s=1.4
+        )
+    if what not in FAULTS:
+        hurts = lock or what == "before"
+        kind = "insufficient_evidence" if hurts else "healthy"
     return {
         "kind": kind,
         "why": WHY[what],
         "happens_at": happens_at,
         "seconds": seconds,
-        "trigger": trigger,
+        "trigger": steps[chosen].revision if what in FAULTS else None,
         "revisions": fleet.table,
         "steps": steps,
         "spike": spike,
@@ -215,24 +235,55 @@ def plan_one(dice: random.Random, what: str, broken: str | None) -> dict:
 
 def recipes(seed: int) -> list[Recipe]:
     dice = random.Random(seed)
-    wanted = [(fault, None) for fault in FAULTS for _ in range(3)]
-    wanted += [(name, None) for name in ("quiet", "release")]
-    wanted += [(name, None) for name in ("spike", "spike and release")]
-    wanted += [("orders.orders", None), ("payments.ledger", None)]
-    wanted += [("before", fault) for fault in dice.sample(sorted(FAULTS), 2)]
+    known = [(fault, None) for fault in FAULTS for _ in range(3)]
+    others = [("quiet", None), ("quiet", None), ("spike", None), ("spike", None)]
+    others += [("orders.orders", None), ("payments.ledger", None)]
+    others += [("before", fault) for fault in dice.sample(sorted(FAULTS), 2)]
+    # In each verdict, half of the cases have two releases and half have three.
+    places = dice.sample(TWO + THREE, len(known))
+    for _ in ("healthy", "insufficient_evidence"):
+        places += dice.sample(dice.sample(TWO, 2) + dice.sample(THREE, 2), 4)
+    wanted = list(zip(known + others, places, strict=True))
     dice.shuffle(wanted)
     planned, used = [], set()
-    for number, (what, broken) in enumerate(wanted, start=1):
-        one = plan_one(dice, what, broken)
-        while (
-            one["trigger"],
-            what,
-        ) in used:  # A name may not mean the same fault twice.
-            one = plan_one(dice, what, broken)
+    for number, ((what, broken), place) in enumerate(wanted, start=1):
+        one = plan_one(dice, what, broken, place)
+        # A name may not mean the same fault twice.
+        while (one["trigger"], what) in used:
+            one = plan_one(dice, what, broken, place)
         if one["trigger"]:
             used.add((one["trigger"], what))
         planned.append(Recipe(number=number, **one))
     return planned
+
+
+def shape_of_recipe(recipe: Recipe) -> Shape:
+    """What a reader of the finished case will see around the evidence."""
+    releases = []
+    for step in recipe.steps:
+        table = recipe.revisions[step.service]
+        names = list(table)
+        previous = names[names.index(step.revision) - 1]
+        releases.append(
+            Release(
+                id=step.revision,
+                service=step.service,
+                after=step.after,
+                changes=tuple(diff(table[previous], table[step.revision])),
+                number=number_of(step.revision),
+                previous=number_of(previous),
+            )
+        )
+    return Shape(recipe.number, recipe.seconds, tuple(releases))
+
+
+def leaks_of(planned: list[Recipe], **options) -> list[Finding]:
+    return find_leaks(
+        [shape_of_recipe(recipe) for recipe in planned],
+        ["diagnosed" if r.kind in KNOWN else r.kind for r in planned],
+        [recipe.trigger for recipe in planned],
+        **options,
+    )
 
 
 # --- Making
@@ -361,9 +412,13 @@ def main() -> int:
     making.add_argument("--labels", type=Path, default=LABELS)
     options = parser.parse_args()
     if options.command == "plan":
+        planned = recipes(SEED)
+        if leaks := [found for found in leaks_of(planned) if found.is_leak]:
+            print(f"not written, the plan gives answers away: {leaks}", file=sys.stderr)
+            return 1
         folder = LABELS / "recipes"
         folder.mkdir(parents=True, exist_ok=True)
-        for recipe in recipes(SEED):
+        for recipe in planned:
             text = recipe.model_dump_json(indent=2) + "\n"
             (folder / f"{recipe.number:02}.json").write_text(text)
         return 0

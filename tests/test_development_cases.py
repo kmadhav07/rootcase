@@ -10,8 +10,18 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 from shop_tools import ROOT
 
-from evals.development import SEED, Recipe, recipes
+from evals.development import (
+    FAULTS,
+    SEED,
+    SERVICE_OF,
+    SUSPICIOUS,
+    Recipe,
+    leaks_of,
+    recipes,
+    shape_of_recipe,
+)
 from evals.label import Label
+from evals.leaks import check, shape_of
 from evals.score import KNOWN
 from rootcase.replay import load_case
 from rootcase.sample import LIMIT
@@ -78,6 +88,20 @@ def test_a_revision_name_never_means_the_same_fault_twice(planned):
     assert max(names.values()) > 1
 
 
+def test_a_finished_case_has_the_shape_of_its_recipe():
+    """So the check of the plan holds for what a reader gets."""
+    for number, case_id in sealed_cases().items():
+        recipe = Recipe.model_validate_json(
+            (LABELS / "recipes" / f"{number:02}.json").read_text()
+        )
+        planned = shape_of_recipe(recipe).releases
+        real = shape_of(load_case(CASES / case_id), 0).releases
+
+        assert [r.changes for r in real] == [r.changes for r in planned]
+        for one, other in zip(real, planned, strict=True):
+            assert one.after == pytest.approx(other.after, abs=2)
+
+
 def test_only_the_faulty_revision_brings_the_fault(planned):
     broken = {
         "provider_timeout": ("fraud.review", "before_charge"),
@@ -101,23 +125,70 @@ def test_only_the_faulty_revision_brings_the_fault(planned):
             assert len(found) == 1  # Active from the start, so no change is recorded.
 
 
-def test_each_kind_of_setting_also_changes_without_harm(planned):
-    """Otherwise the name of the changed setting would be the answer."""
-    harmless = set()
+def test_every_release_looks_the_same_from_outside(planned):
+    """One suspicious setting, one or two dull ones and the build number."""
     for recipe in planned:
-        for step in recipe.steps:
-            own = recipe.revisions[step.service]
-            names = list(own)
-            before = own[names[names.index(step.revision) - 1]]
-            if step.revision != recipe.trigger:
-                harmless |= {k for k, v in own[step.revision].items() if v != before[k]}
+        touched = []
+        assert len(recipe.steps) in (2, 3)
+        for release in shape_of_recipe(recipe).releases:
+            [suspicious] = release.settings & set(SUSPICIOUS)
+            assert SERVICE_OF[suspicious] == release.service
+            assert len(release.changes) in (3, 4)
+            assert 45 <= release.after <= recipe.seconds - 60
+            assert recipe.seconds - release.after <= 150
+            touched.append(suspicious)
+        assert len(set(touched)) == len(touched)
 
-    assert harmless >= {
-        "fraud.review",
-        "receipt.send",
-        "receipt.greeting",
-        "checkout.rules",
-    }
+
+def test_each_suspicious_setting_also_changes_without_harm(planned):
+    """Otherwise the name of the changed setting would be the answer."""
+    harmless = [
+        name
+        for recipe in planned
+        for release in shape_of_recipe(recipe).releases
+        if release.id != recipe.trigger
+        for name in release.settings & set(SUSPICIOUS)
+    ]
+
+    assert min(Counter(harmless)[name] for name in SUSPICIOUS) >= 3
+    bad = {value for _, _, value in FAULTS.values()}
+    assert not bad & {value for values in SUSPICIOUS.values() for value in values}
+
+
+# --- The shape of a case does not give its answer away
+
+
+def test_the_plan_gives_nothing_away(planned):
+    assert [found for found in leaks_of(planned) if found.is_leak] == []
+
+
+def test_the_generator_gives_nothing_away():
+    """Twenty cases are too few to show a small habit of the generator. 2,000 are not."""
+    many = [recipe for seed in range(1000, 1100) for recipe in recipes(seed)]
+
+    for found in leaks_of(many, shuffles=30):
+        assert found.strength < 0.1, found
+        assert not found.is_leak, found
+
+
+def test_the_twenty_cases_give_nothing_away():
+    findings = check(LABELS, CASES)
+
+    assert len(findings) == 4
+    assert [found for found in findings if found.is_leak] == []
+
+
+def test_the_check_finds_what_was_wrong_with_version_1():
+    """An independent reviewer found it: the faulty release was one change bigger."""
+    old = [folder.with_name("development-v1") for folder in (LABELS, CASES)]
+    findings = {found.question: found for found in check(*old)}
+
+    verdict = findings["is it diagnosed?"]
+    assert verdict.is_leak
+    assert verdict.strength == 1
+    release = findings["which release is to blame?"]
+    assert release.is_leak
+    assert release.sign == "changes: 5 to 5"
 
 
 # --- Two short recipes, really made
@@ -213,17 +284,22 @@ def label_of(case_id):
     return Label.model_validate_json((LABELS / f"{case_id}.json").read_text())
 
 
+def attempts():
+    lines = (LABELS / "attempts.jsonl").read_text().splitlines()
+    return [json.loads(line) for line in lines]
+
+
+def sealed_cases():
+    return {a["recipe"]: a["case"] for a in attempts() if a["result"] == "sealed"}
+
+
 def test_every_recipe_became_one_case():
-    attempts = [
-        json.loads(line)
-        for line in (LABELS / "attempts.jsonl").read_text().splitlines()
-    ]
-    sealed = {a["recipe"]: a["case"] for a in attempts if a["result"] == "sealed"}
+    sealed = sealed_cases()
 
     assert sorted(sealed) == list(range(1, 21))
     assert sorted(sealed.values()) == SAVED
     # What did not work is published with its reason.
-    assert all(a["reasons"] for a in attempts if a["result"] != "sealed")
+    assert all(a["reasons"] for a in attempts() if a["result"] != "sealed")
     for recipe in recipes(SEED):
         label = label_of(sealed[recipe.number])
         expected = "diagnosed" if recipe.kind in KNOWN else recipe.kind
