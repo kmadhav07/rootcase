@@ -7,11 +7,14 @@ It uses the client, settings, limits and tools of the M0 trial, with three chang
 were decided from sizes and definitions, before any answer was seen:
 - the impact tool gives counts and no order IDs, and logs have no trace ID,
 - the answer names the change that began the fault, so that evals.score can read it,
-- the verdicts are defined as in labels/development/README.md.
+- the verdicts are defined as in labels/development-v1/README.md.
 
 Loop 2 came after three cases, whose tool runs are in docs/m2/quota/loop-1. It repairs the
 protocol and no answer: a garbled tool name is understood, and the model is told how many
 calls are left. The instructions and the tools did not change.
+
+Since M2-13 the model gets no impact and no note about late records, because both need
+records from after the cutoff. The runs in docs/m2/quota are older and had them.
 
 It never opens a label. Run it again on the next day to go on where the quota ended.
 """
@@ -40,6 +43,7 @@ from llm_trial.trial import (
     send_to_groq,
 )
 
+from rootcase.known import as_known_at_cutoff
 from rootcase.replay import load_case
 
 LOOP = 2
@@ -232,6 +236,7 @@ def converse(case, method, client, messages, outputs):
 
 
 def investigate(case, method, client):
+    case = as_known_at_cutoff(case)
     message = first_message(case, method)
     messages = [
         {"role": "system", "content": SYSTEM},
@@ -255,6 +260,7 @@ def investigate(case, method, client):
         "settings": SETTINGS,
         "instructions_sha256": hashlib.sha256(SYSTEM.encode()).hexdigest(),
         "first_message_chars": len(message),
+        "known_at_cutoff_only": True,
         "totals": totals(client.requests),
         "answer": answer,
         "problem": problem,
@@ -286,8 +292,13 @@ def requests_left(client):
 def run(order, output, send, sleep=time.sleep):
     """Go through the cases in order. Return why it ended."""
     output.mkdir(parents=True, exist_ok=True)
+    for path in output.glob("*.json"):
+        if not json.loads(path.read_text()).get("known_at_cutoff_only"):
+            raise ValueError(
+                f"{path.name} was made with later knowledge: use a new folder"
+            )
     for case_id in order.read_text().split():
-        case = load_case(Path("cases/development") / case_id)
+        case = load_case(Path("cases/development-v1") / case_id)
         for method in ("single", "tools"):
             path = output / f"{case_id}-{method}.json"
             if path.exists():  # Never replace a bad run with a better one.

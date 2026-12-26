@@ -1,43 +1,47 @@
-# The user's own investigation
+# The user's own investigation, version 2
 
-Four of the twenty cases, one for each fault, in an order that says nothing. Written before the label was opened. A difference from the label is kept, not corrected.
+Four of the twenty cases, one for each fault, picked and ordered by chance. Written before the label is opened. A difference from the label is kept, not corrected. The four investigations of version 1 are in `labels/development-v1/investigated.md`.
 
-## case-20261226-131329-786ab8
+**Done on 26 December 2026: four of four are the same as the label.** All four were done with help from ChatGPT, so they do not show what the user can find alone. The commits show that each answer was saved before its label was opened.
 
-- Verdict: Diagnosed (provider timeout).
-- What went wrong, in my own words: Payments started performing fraud reviews before processing the charge. This increased response time beyond Orders' 2-second deadline, causing HTTP 504 errors.
-- The change that began it (evidence ID): ev-04203 at 13:14:44, Payments r15 to r17, where fraud.review changed from after_answer to before_charge.
-- The records that convinced me (evidence IDs): ev-04223: fraud review took 2,417 ms out of 2,431 ms of payment processing, exceeding the deadline. ev-04324: Orders explicitly reports a 2,000 ms timeout. ev-11121 and ev-11123: Payments latency increased significantly despite reporting zero errors. ev-10988: a shorter fraud review completed within the deadline and checkout succeeded.
-- What speaks against it, or what I could not explain: The Orders deployment ev-04385 happened at 13:14:47, after the first recorded timeout at 13:14:46. Database operations also remained fast, making database issues unlikely. We cannot confirm whether the customer in ev-04223 was charged. The payment processing finished after the timeout, but the trace alone doesn't establish whether the charge was successful or declined. I would verify the operation against the authoritative payment ledger.
-- Help I had: AI-assisted guidance from ChatGPT. Claude showed the evidence as tables and gave no hints.
-- After opening the label, same. The label says provider_timeout, begun by ev-04203. The customer of ev-04223 was charged once: ev-04362, a log of Payments with the same trace, says so, and the ledger agrees. Claude's tables had left that log out, so it could not be seen from them.
+## case-20261226-173354-46507d
 
-## case-20261226-131329-be53fc
+- Verdict: Diagnosed — slow query.
+- What went wrong, in my own words: Orders started counting previous orders to generate receipt greetings. This database operation took too long, occupied connections and eventually exhausted the connection pool, causing HTTP 503 errors.
+- The change that began it (evidence ID): ev-03421 at 17:34:55.948, Orders r27 to r28. receipt.greeting changed from by_time_of_day to by_earlier_orders.
+- The records that convinced me (evidence IDs): ev-03418: The previous revision completed in 28 ms. ev-03467: Counting earlier orders took 1,823 ms, with only 1 ms spent waiting for a connection. ev-03510: Saving the outcome failed with PoolTimeout. ev-03662: All 10 connections were occupied, with 41 requests waiting. ev-15828: Payments remained healthy with a 16 ms p95 latency and zero errors.
+- What speaks against it, or what I could not explain: Increased traffic could have worsened the problem, but the slow operation appeared immediately after the deployment. The 1,822 ms of non-waiting time in ev-03467 supports a slow query rather than connection starvation alone. The exact reason the query is slow still needs investigation.
+- Help I had: AI-assisted investigation using ChatGPT. Claude showed the evidence as tables and gave no hints.
+- After opening the label, same. The label says slow_query, begun by ev-03421. The question about traffic can be settled with the load generator's own record, which is not in the case: new customers came at the same rate all the time, 300 in 30 seconds. The extra requests were the same customers trying again, so they are a result of the fault and not its cause.
 
-- Verdict: Diagnosed: database connection pool starvation.
-- What went wrong, in my own words: Orders appears to be holding database connections while sending receipts. This keeps connections occupied longer than necessary, eventually exhausting the pool and causing HTTP 503 errors.
-- The change that began it (evidence ID): ev-03837 at 13:14:37, Orders r27 to r28, where receipt.send changed from in_batches to with_confirmation.
-- The records that convinced me (evidence IDs): ev-04200: all 10 connections were occupied, with 20 requests waiting. ev-11476: saving the order took 1,582 ms, of which 1,579 ms was waiting; actual database work took 3 ms. ev-11476: sending the receipt took 1,434 ms inside the save-outcome operation. ev-04155 and ev-11913: database connection timeouts during different checkout stages.
-- What speaks against it, or what I could not explain: Payments remained fast and reported zero errors. The earlier deployments were followed by healthy checkout metrics, making them less likely causes. This differs from the first case, which had a slow query taking 1,603 ms of actual work. Here the save-outcome step took 3,309 ms, including 1,874 ms waiting and 1,434 ms sending the receipt, leaving approximately 1 ms for other work.
-- Help I had: AI-assisted guidance from ChatGPT. Claude showed the evidence as tables and gave no hints for this case, but asked whether it is the same fault as the first one, which also ended with PoolTimeout.
-- After opening the label, same. The label says pool_starvation, begun by ev-03837.
+## case-20261226-171345-fee057
 
-## case-20261226-131608-2ef032
+- Verdict: Diagnosed — database connection pool starvation.
+- What went wrong, in my own words: Orders started sending receipts during order confirmation, apparently holding database connections while doing so. This exhausted the connection pool, causing requests to queue and eventually return HTTP 503 errors.
+- The change that began it (evidence ID): ev-03475 at 17:14:50.325, Orders r12 to r14. receipt.send changed from with_statement to with_confirmation.
+- The records that convinced me (evidence IDs): ev-03477: The previous revision completed in 22 ms. ev-03483: Saving the outcome took 1,573 ms, including 1,571 ms spent sending the receipt. ev-04268: Saving the order took 1,419 ms, of which 1,415 ms was spent waiting for a connection. ev-03958: All 10 connections were occupied, with 26 requests waiting. ev-12721: The request timed out before saving the order or calling Payments.
+- What speaks against it, or what I could not explain: A slow query could also cause pool exhaustion, but the traces show most of the delay came from waiting for connections and sending receipts. Payments remained fast with zero errors. The exact connection holding behavior should still be confirmed from the code.
+- Help I had: AI-assisted investigation using ChatGPT. Claude showed the evidence as tables and gave no hints.
+- After opening the label, same. The label says pool_starvation, begun by ev-03475. The code of the shop, which is not in the case, confirms the open question: send_receipt() is called inside the block that has the connection (save_outcome in src/shop/orders.py), so the connection is kept until the receipt is sent.
 
-- Verdict: Diagnosed.
-- What went wrong, in my own words: The new checkout validation rule appears to be incorrectly rejecting USD payments. Requests are returning 422 before an order is saved or Payments is called.
-- The change that began it (evidence ID): ev-03061 at 13:17:04, where Orders changed checkout.rules from rules-4 to rules-5.
-- The records that convinced me (evidence IDs): ev-03100 explicitly mentions USD currency rejection. ev-03104 and ev-07827 show 422 responses within 1 ms without executing any checkout steps. ev-07860 and ev-07862 show the increase in rejections.
-- What speaks against it, or what I could not explain: The Payments deployment ev-03411 is unlikely to be responsible because the first rejection occurred five seconds before it, and rejected requests never reached Payments. One discrepancy to verify: the displayed 422 counts add up to 119, whereas the impact summary reports 120 rejected requests.
-- Help I had: ChatGPT helped with the answer. Claude showed the evidence as tables and gave no hints.
-- After opening the label, same. The label says validation_regression, begun by ev-03061. The discrepancy was checked in the raw recording and is no mistake: one refused request ended 0.06 seconds before the cutoff, and its record arrived after it. The metrics hold what was known at the cutoff, the impact holds what really happened.
+## case-20261226-173042-49c682
 
-## case-20261226-132107-4b9db0
+- Verdict: Diagnosed — validation regression.
+- What went wrong, in my own words: The new checkout validation rule appears to be incorrectly rejecting USD transactions. Orders returns HTTP 422 before saving the order or calling Payments.
+- The change that began it (evidence ID): ev-05043 at 17:32:10.713, Orders r24 to r27. checkout.rules changed from rules-6 to rules-5.
+- The records that convinced me (evidence IDs): ev-05072: First sampled warning explicitly mentions checkout refusal due to the USD currency rule. ev-05074: Checkout returned 422 in 3 ms without saving an order or calling Payments. ev-10758 and ev-10760: Both windows recorded 43 refusals out of 300 requests. ev-05102: Other checkouts still succeeded on r27.
+- What speaks against it, or what I could not explain: Payments remained healthy, with zero errors and low latency. The earlier deployments were followed by successful checkouts. However, sampled logs alone cannot prove that every rejected request used USD.
+- Customer impact: 143 requests were rejected before order creation. The 142 versus 143 discrepancy is explained by the late-arriving record. Please ensure the impact report distinguishes cutoff-visible data from retrospective ground truth.
+- Help I had: AI-assisted investigation using ChatGPT. Claude showed the evidence as tables and gave no hints.
+- After opening the label, same. The label says validation_regression, begun by ev-05043. The open question can be settled with the raw recording, which is not in the case: all 143 refusals were about USD, and all came from r27. The report now says which records the impact uses and which the metrics use.
 
-- Verdict: not written out. A cause was named, so this counts as diagnosed.
-- What went wrong, in my own words: A slow database query. Counting earlier orders took 1,603 ms of actual work, while saving the order took 15 ms and saving the outcome took only 2 ms. The slow query occupied database connections for longer, eventually exhausting the connection pool.
-- The change that began it (evidence ID): ev-03308 at 13:22:07, which changed receipt.greeting to by_earlier_orders.
-- The records that convinced me (evidence IDs): The strongest is ev-07397, compared with ev-00019 before the deployment. ev-03548 also confirms PoolTimeout with zero available connections.
-- What speaks against it, or what I could not explain: not answered
-- Help I had: Claude showed the evidence as tables and gave two hints before this answer: to compare the errors with the deployments, and to subtract the waiting time from each step. ChatGPT helped with the answer.
-- After opening the label, same. The label says slow_query, begun by ev-03308. The label's list of proof does not name ev-07397, but that record shows the same thing: the list holds only the first six.
+## case-20261226-173929-c46037
+
+- Verdict: Diagnosed — provider timeout.
+- What went wrong, in my own words: Payments started performing fraud reviews before charging customers. This increased processing time beyond Orders' 2-second deadline, causing HTTP 504s.
+- The change that began it (evidence ID): ev-03120 at 17:40:26.522, Payments r26 to r27. fraud.review changed from after_answer to before_charge.
+- The records that convinced me (evidence IDs): ev-03116: Before deployment, Payments took 10 ms. ev-03131: Fraud review took 2,267 ms out of 2,285 ms, exceeding the caller's deadline. ev-03236: Orders explicitly reported a 2,000 ms timeout. ev-03130: A shorter fraud review completed successfully. ev-17573: Payments p95 reached 2,919 ms despite reporting zero errors.
+- What speaks against it, or what I could not explain: The Orders deployment ev-04831 occurred after the first timeout, ruling it out as the initial trigger. Database operations remained fast. The exact reason individual fraud reviews take so long remains unclear.
+- Customer impact: 692 harmed orders, including 649 completed, 25 declined and 18 still in progress, based on the retrospective impact calculation.
+- Help I had: AI-assisted investigation using ChatGPT. Claude showed the evidence as tables and gave no hints.
+- After opening the label, same. The label says provider_timeout, begun by ev-03120. The open question is answered by the code of the shop, which is not in the case: the simulated review takes one to three seconds by design (src/shop/payments.py), so some reviews end before Orders gives up after two seconds and some do not.

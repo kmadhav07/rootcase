@@ -1,0 +1,49 @@
+{
+  "number": 14,
+  "kind": "insufficient_evidence",
+  "why": "The fault was there when the recording began, so no change is recorded.",
+  "happens_at": 50,
+  "seconds": 128,
+  "trigger": null,
+  "revisions": {
+    "orders": {
+      "ord-r19": {
+        "receipt.title": "Thanks for your order",
+        "receipt.footer": "chat-and-phone",
+        "receipt.send": "after_answer",
+        "receipt.greeting": "by_earlier_orders",
+        "checkout.rules": "rules-4",
+        "code.build": "orders-177",
+        "docs.runbook": "orders-6"
+      },
+      "ord-r20": {
+        "receipt.title": "Thanks for your order",
+        "receipt.footer": "chat-and-phone",
+        "receipt.send": "in_batches",
+        "receipt.greeting": "by_earlier_orders",
+        "checkout.rules": "rules-6",
+        "code.build": "orders-181",
+        "docs.runbook": "orders-6"
+      }
+    },
+    "payments": {
+      "pay-r22": {
+        "fraud.review": "next_morning",
+        "statement.text": "SHOP ONLINE STORE",
+        "statement.language": "en",
+        "report.time": "05:00",
+        "code.build": "payments-108",
+        "docs.runbook": "payments-6"
+      }
+    }
+  },
+  "steps": [
+    {
+      "after": 10.0,
+      "service": "orders",
+      "revision": "ord-r20"
+    }
+  ],
+  "spike": null,
+  "lock": null
+}

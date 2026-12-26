@@ -301,9 +301,11 @@ def test_text_of_an_answer_cannot_draw_on_the_terminal(world):
 # What the rules said at the end of M1. These answers are history and never change.
 SAVED = "answers/practice/rules-m1"
 DEVELOPMENT = ("--labels", "labels/development", "--cases", "cases/development")
+# The first twenty cases gave their answers away. What was said about them is history.
+OLD = ("--labels", "labels/development-v1", "--cases", "cases/development-v1")
 # The free quota ended these runs, so only the cases that were asked count.
-ASKED = (*DEVELOPMENT, "--only", "answers/development/llm-single/asked.txt")
-LOOP_1 = (*DEVELOPMENT, "--only", "answers/development/llm-tools-loop-1/asked.txt")
+ASKED = (*OLD, "--only", "answers/development-v1/llm-single/asked.txt")
+LOOP_1 = (*OLD, "--only", "answers/development-v1/llm-tools-loop-1/asked.txt")
 
 
 def command(*arguments):
@@ -330,12 +332,14 @@ def test_the_saved_answers_still_give_the_saved_scores():
     ("saved", "options"),
     [
         ("answers/practice/rules-m2", ()),
+        ("answers/development-v1/rules-m1", OLD),
+        ("answers/development-v1/rules-m2-try1", OLD),
+        ("answers/development-v1/rules-m2", OLD),
+        ("answers/development-v1/llm-single", ASKED),
+        ("answers/development-v1/llm-tools", ASKED),
+        ("answers/development-v1/llm-tools-loop-1", LOOP_1),
         ("answers/development/rules-m1", DEVELOPMENT),
-        ("answers/development/rules-m2-try1", DEVELOPMENT),
         ("answers/development/rules-m2", DEVELOPMENT),
-        ("answers/development/llm-single", ASKED),
-        ("answers/development/llm-tools", ASKED),
-        ("answers/development/llm-tools-loop-1", LOOP_1),
     ],
 )
 def test_every_saved_try_still_gives_its_saved_score(saved, options):
@@ -348,6 +352,7 @@ def test_every_saved_try_still_gives_its_saved_score(saved, options):
     ("cases", "saved", "count"),
     [
         ("cases", "answers/practice/rules-m2", 3),
+        ("cases/development-v1", "answers/development-v1/rules-m2", 20),
         ("cases/development", "answers/development/rules-m2", 20),
     ],
 )

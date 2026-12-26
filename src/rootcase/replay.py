@@ -122,7 +122,11 @@ def load_case(folder: Path) -> Case:
 def render_harmed(impact: ImpactV2) -> list[str]:
     without = impact.requests_without_order
     missing = f"{without.not_confirmed_saved} not confirmed saved"
-    lines = [f"  Requests without an order: {missing}, {without.rejected} rejected"]
+    lines = [
+        "  Worked out from all records, also those that arrived after the cutoff.",
+        "  The metrics and the evidence have only what had arrived by then.",
+        f"  Requests without an order: {missing}, {without.rejected} rejected",
+    ]
     if not impact.harmed:
         return [*lines, "  Harmed orders: none"]
     unit = "Amounts are in the smallest unit, so 49900 INR is 499 rupees"

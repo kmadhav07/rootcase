@@ -1,6 +1,6 @@
 """Add up the saved runs, and write the answers down for evals.score.
 
-uv run python spikes/llm_quota/summary.py docs/m2/quota/runs answers/development
+uv run python spikes/llm_quota/summary.py docs/m2/quota/runs answers/development-v1
 
 It reads no label. Whether an answer is right is counted by evals.score alone.
 """
@@ -107,7 +107,7 @@ def main():
             folder.mkdir(parents=True, exist_ok=True)
             (folder / "asked.txt").write_text("\n".join(both) + "\n")
             for case_id, runs in both.items():
-                case = load_case(Path("cases/development") / case_id)
+                case = load_case(Path("cases/development-v1") / case_id)
                 if answer := for_the_scorer(case, runs[method]):
                     text = json.dumps(answer, indent=2) + "\n"
                     (folder / f"{case_id}.json").write_text(text)

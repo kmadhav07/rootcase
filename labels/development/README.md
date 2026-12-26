@@ -1,12 +1,20 @@
-# Answers of the 20 development cases
+# Answers of the 20 development cases, version 2
 
 **This folder holds the answers.** Investigate a case in `cases/development` before you open its label, its recipe or `attempts.jsonl` here. Never give this folder to an investigator, human or not.
 
 These cases are for building RootCase. They are public, so a good score on them proves little. The M5 benchmark uses other cases.
 
+Version 1 is kept in `labels/development-v1`, `cases/development-v1` and `answers/development-v1`. The number and the size of its releases gave the answers away. Never add up results of the two versions.
+
+## Nothing around the evidence gives the answer away
+
+Every case has two or three releases. Each changes exactly one of the four settings that can bring a fault, one or two dull ones and the build number. How many there are, when they come and which one matters is drawn before it is decided what the case is about. `uv run python -m evals.leaks labels/development cases/development` checks the finished cases for this, and the tests run it on every pull request.
+
+It cannot promise everything. The four harmful values, such as `before_charge`, appear only where they do harm, because in this shop they always do. Harmless values that sound alike, such as `before_payout`, appear too. A reader who has learnt the harmful values from other cases does not need the evidence.
+
 ## Who wrote the labels
 
-The program that creates the fault, `evals.development`, also writes the label. That was the user's decision for these 20 cases. The user investigates four of them, one for each fault, before seeing the answer. The result is in `investigated.md`, also where it differs.
+The program that creates the fault, `evals.development`, also writes the label. That was the user's decision for these 20 cases. The user investigated four of them, one for each fault, before seeing the answer. The result is in `investigated.md`, also where it differs.
 
 ## What is here
 
@@ -22,7 +30,7 @@ The program that creates the fault, `evals.development`, also writes the label. 
 uv run python -m evals.development make labels/development/recipes/07.json --cases /tmp/cases --labels /tmp/labels
 ```
 
-This gives another case of the same kind, not the same bytes: customers, pauses and waiting times differ. The time from the fault to the cutoff was drawn between 60 and 150 seconds and is saved in the recipe.
+This gives another case of the same kind, not the same bytes: customers, pauses and waiting times differ. The time from the fault to the cutoff was drawn between 60 and 150 seconds and is saved in the recipe. The seed is the first one, counted up from 2, whose plans pass the check above.
 
 ## What the verdicts mean
 

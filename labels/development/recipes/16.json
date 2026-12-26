@@ -1,47 +1,79 @@
 {
   "number": 16,
-  "kind": "healthy",
-  "why": "Nothing is wrong. One harmless release comes early.",
-  "happens_at": 73,
-  "seconds": 145,
-  "trigger": null,
+  "kind": "slow_query",
+  "why": "The greeting needs a statement that takes one to two seconds.",
+  "happens_at": 79,
+  "seconds": 199,
+  "trigger": "ord-r22",
   "revisions": {
     "orders": {
-      "ord-r13": {
-        "receipt.title": "Thanks for your order",
-        "receipt.footer": "chat-and-phone",
+      "ord-r19": {
+        "receipt.title": "Thanks for shopping with us",
+        "receipt.footer": "help-centre-and-returns",
+        "page.banner": "season-sale",
+        "receipt.send": "in_batches",
+        "receipt.greeting": "by_time_of_day",
+        "checkout.rules": "rules-4",
+        "code.build": "orders-158",
+        "docs.runbook": "orders-1"
+      },
+      "ord-r21": {
+        "receipt.title": "Thank you",
+        "receipt.footer": "help-centre",
+        "page.banner": "season-sale",
         "receipt.send": "after_answer",
         "receipt.greeting": "by_time_of_day",
         "checkout.rules": "rules-4",
-        "code.build": "orders-177",
-        "docs.runbook": "orders-2"
+        "code.build": "orders-161",
+        "docs.runbook": "orders-1"
       },
-      "ord-r14": {
+      "ord-r22": {
         "receipt.title": "Thank you",
-        "receipt.footer": "chat-and-phone",
-        "receipt.send": "in_batches",
-        "receipt.greeting": "by_time_of_day",
+        "receipt.footer": "help-centre-and-returns",
+        "page.banner": "season-sale",
+        "receipt.send": "after_answer",
+        "receipt.greeting": "by_earlier_orders",
+        "checkout.rules": "rules-4",
+        "code.build": "orders-163",
+        "docs.runbook": "orders-1"
+      },
+      "ord-r25": {
+        "receipt.title": "Thanks for shopping with us",
+        "receipt.footer": "help-centre-and-returns",
+        "page.banner": "season-sale",
+        "receipt.send": "after_answer",
+        "receipt.greeting": "by_earlier_orders",
         "checkout.rules": "rules-6",
-        "code.build": "orders-179",
-        "docs.runbook": "orders-2"
+        "code.build": "orders-165",
+        "docs.runbook": "orders-1"
       }
     },
     "payments": {
-      "pay-r17": {
-        "fraud.review": "after_answer",
-        "statement.text": "SHOP",
-        "statement.language": "en",
+      "pay-r10": {
+        "statement.text": "SHOP ONLINE STORE",
+        "statement.language": "en-and-hi",
         "report.time": "03:30",
-        "code.build": "payments-158",
-        "docs.runbook": "payments-2"
+        "fraud.review": "next_morning",
+        "code.build": "payments-157",
+        "docs.runbook": "payments-9"
       }
     }
   },
   "steps": [
     {
-      "after": 22.0,
+      "after": 60.0,
       "service": "orders",
-      "revision": "ord-r14"
+      "revision": "ord-r21"
+    },
+    {
+      "after": 79.0,
+      "service": "orders",
+      "revision": "ord-r22"
+    },
+    {
+      "after": 85.0,
+      "service": "orders",
+      "revision": "ord-r25"
     }
   ],
   "spike": null,

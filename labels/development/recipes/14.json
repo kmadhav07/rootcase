@@ -1,49 +1,84 @@
 {
   "number": 14,
   "kind": "insufficient_evidence",
-  "why": "The fault was there when the recording began, so no change is recorded.",
-  "happens_at": 50,
-  "seconds": 128,
+  "why": "Something outside the shop blocks the ledger again and again, just after a harmless release. The records do not show why.",
+  "happens_at": 63,
+  "seconds": 202,
   "trigger": null,
   "revisions": {
     "orders": {
-      "ord-r19": {
-        "receipt.title": "Thanks for your order",
-        "receipt.footer": "chat-and-phone",
-        "receipt.send": "after_answer",
-        "receipt.greeting": "by_earlier_orders",
-        "checkout.rules": "rules-4",
-        "code.build": "orders-177",
-        "docs.runbook": "orders-6"
-      },
-      "ord-r20": {
-        "receipt.title": "Thanks for your order",
-        "receipt.footer": "chat-and-phone",
+      "ord-r13": {
+        "receipt.title": "Thanks for shopping with us",
+        "receipt.footer": "help-centre-and-returns",
+        "page.banner": "none",
         "receipt.send": "in_batches",
-        "receipt.greeting": "by_earlier_orders",
+        "receipt.greeting": "by_time_of_day",
         "checkout.rules": "rules-6",
-        "code.build": "orders-181",
-        "docs.runbook": "orders-6"
+        "code.build": "orders-106",
+        "docs.runbook": "orders-3"
+      },
+      "ord-r14": {
+        "receipt.title": "Thanks for your order",
+        "receipt.footer": "help-centre",
+        "page.banner": "none",
+        "receipt.send": "in_batches",
+        "receipt.greeting": "by_language",
+        "checkout.rules": "rules-6",
+        "code.build": "orders-110",
+        "docs.runbook": "orders-3"
+      },
+      "ord-r17": {
+        "receipt.title": "Thanks for shopping with us",
+        "receipt.footer": "help-centre",
+        "page.banner": "none",
+        "receipt.send": "in_batches",
+        "receipt.greeting": "by_language",
+        "checkout.rules": "rules-4",
+        "code.build": "orders-114",
+        "docs.runbook": "orders-3"
       }
     },
     "payments": {
-      "pay-r22": {
+      "pay-r15": {
+        "statement.text": "SHOP",
+        "statement.language": "en-and-hi",
+        "report.time": "05:00",
         "fraud.review": "next_morning",
-        "statement.text": "SHOP ONLINE STORE",
+        "code.build": "payments-131",
+        "docs.runbook": "payments-9"
+      },
+      "pay-r16": {
+        "statement.text": "SHOP",
         "statement.language": "en",
         "report.time": "05:00",
-        "code.build": "payments-108",
-        "docs.runbook": "payments-6"
+        "fraud.review": "after_answer",
+        "code.build": "payments-132",
+        "docs.runbook": "payments-9"
       }
     }
   },
   "steps": [
     {
-      "after": 10.0,
+      "after": 54.0,
       "service": "orders",
-      "revision": "ord-r20"
+      "revision": "ord-r14"
+    },
+    {
+      "after": 63.0,
+      "service": "payments",
+      "revision": "pay-r16"
+    },
+    {
+      "after": 81.0,
+      "service": "orders",
+      "revision": "ord-r17"
     }
   ],
   "spike": null,
-  "lock": null
+  "lock": {
+    "after": 65.0,
+    "table": "payments.ledger",
+    "held_s": 2.6,
+    "pause_s": 1.4
+  }
 }

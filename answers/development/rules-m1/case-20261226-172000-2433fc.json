@@ -1,0 +1,34 @@
+{
+  "case_id": "case-20261226-172000-2433fc",
+  "answer": {
+    "verdict": "insufficient_evidence",
+    "causes": [],
+    "evidence": [
+      {
+        "evidence_id": "ev-10435",
+        "fact": "0 of 290 checkouts failed, p95 1990 ms.",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-10437",
+        "fact": "0 of 310 checkouts failed, p95 2551 ms.",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-10439",
+        "fact": "0 of 292 checkouts failed, p95 2505 ms.",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-10441",
+        "fact": "0 of 241 checkouts failed, p95 2515 ms.",
+        "kind": "direct"
+      }
+    ],
+    "missing_checks": [
+      "No trace shows Orders giving up on Payments."
+    ],
+    "next_step": "Ask a person to investigate. The rules know only provider_timeout."
+  },
+  "harmed": []
+}

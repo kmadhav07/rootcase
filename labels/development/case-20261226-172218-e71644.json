@@ -1,0 +1,22 @@
+{
+  "case_id": "case-20261226-172218-e71644",
+  "mechanism": null,
+  "trigger": null,
+  "expected_verdict": "healthy",
+  "reference_evidence": [
+    "ev-11616",
+    "ev-11618",
+    "ev-11620",
+    "ev-11622",
+    "ev-11624"
+  ],
+  "trigger_evidence": null,
+  "harmed": [],
+  "harmed_unclear": [
+    "b06e0060-1537-476c-ab4f-4660f454b04a",
+    "427f3809-3a50-4b2c-bd41-fe8268adcff0",
+    "26e6f159-a255-4a97-ae0a-5d99c1898691",
+    "ead168d8-e973-474c-85ef-8e8e4727d0c2",
+    "315baa4a-ba39-4169-a88a-c526ed752461"
+  ]
+}

@@ -1,87 +1,79 @@
 {
   "number": 20,
-  "kind": "pool_starvation",
-  "why": "Receipts are sent while a database connection is held.",
-  "happens_at": 48,
-  "seconds": 151,
-  "trigger": "ord-r20",
+  "kind": "insufficient_evidence",
+  "why": "The fault was there when the recording began, so no change is recorded.",
+  "happens_at": 54,
+  "seconds": 149,
+  "trigger": null,
   "revisions": {
     "orders": {
-      "ord-r15": {
-        "receipt.title": "Thank you",
-        "receipt.footer": "help-centre-and-returns",
-        "receipt.send": "in_batches",
-        "receipt.greeting": "same_for_all",
-        "checkout.rules": "rules-6",
-        "code.build": "orders-127",
-        "docs.runbook": "orders-6"
-      },
-      "ord-r18": {
-        "receipt.title": "Thanks for shopping with us",
+      "ord-r11": {
+        "receipt.title": "Thanks for your order",
         "receipt.footer": "chat-and-phone",
+        "page.banner": "none",
         "receipt.send": "after_answer",
         "receipt.greeting": "same_for_all",
         "checkout.rules": "rules-6",
-        "code.build": "orders-130",
-        "docs.runbook": "orders-6"
+        "code.build": "orders-126",
+        "docs.runbook": "orders-4"
       },
-      "ord-r20": {
-        "receipt.title": "Thank you",
-        "receipt.footer": "help-centre-and-returns",
-        "receipt.send": "with_confirmation",
+      "ord-r12": {
+        "receipt.title": "Thanks for your order",
+        "receipt.footer": "help-centre",
+        "page.banner": "none",
+        "receipt.send": "after_answer",
+        "receipt.greeting": "same_for_all",
+        "checkout.rules": "rules-4",
+        "code.build": "orders-127",
+        "docs.runbook": "orders-4"
+      },
+      "ord-r13": {
+        "receipt.title": "Thanks for your order",
+        "receipt.footer": "help-centre",
+        "page.banner": "season-sale",
+        "receipt.send": "in_batches",
+        "receipt.greeting": "same_for_all",
+        "checkout.rules": "rules-4",
+        "code.build": "orders-128",
+        "docs.runbook": "orders-4"
+      },
+      "ord-r16": {
+        "receipt.title": "Thanks for your order",
+        "receipt.footer": "chat-and-phone",
+        "page.banner": "free-returns",
+        "receipt.send": "in_batches",
         "receipt.greeting": "by_time_of_day",
-        "checkout.rules": "rules-6",
+        "checkout.rules": "rules-4",
         "code.build": "orders-132",
-        "docs.runbook": "orders-6"
+        "docs.runbook": "orders-4"
       }
     },
     "payments": {
-      "pay-r16": {
-        "fraud.review": "next_morning",
-        "statement.text": "SHOP ONLINE",
-        "statement.language": "en",
-        "report.time": "03:30",
-        "code.build": "payments-179",
-        "docs.runbook": "payments-2"
-      },
-      "pay-r19": {
-        "fraud.review": "after_answer",
-        "statement.text": "SHOP ONLINE",
-        "statement.language": "en-and-hi",
-        "report.time": "03:30",
-        "code.build": "payments-182",
-        "docs.runbook": "payments-2"
-      },
-      "pay-r22": {
-        "fraud.review": "next_morning",
-        "statement.text": "SHOP",
+      "pay-r14": {
+        "statement.text": "SHOP ONLINE STORE",
         "statement.language": "en-and-hi",
         "report.time": "05:00",
-        "code.build": "payments-184",
-        "docs.runbook": "payments-2"
+        "fraud.review": "before_charge",
+        "code.build": "payments-140",
+        "docs.runbook": "payments-9"
       }
     }
   },
   "steps": [
     {
-      "after": 13.0,
-      "service": "payments",
-      "revision": "pay-r19"
-    },
-    {
-      "after": 33.0,
+      "after": 54.0,
       "service": "orders",
-      "revision": "ord-r18"
+      "revision": "ord-r12"
     },
     {
-      "after": 42.0,
-      "service": "payments",
-      "revision": "pay-r22"
-    },
-    {
-      "after": 48.0,
+      "after": 61.0,
       "service": "orders",
-      "revision": "ord-r20"
+      "revision": "ord-r13"
+    },
+    {
+      "after": 79.0,
+      "service": "orders",
+      "revision": "ord-r16"
     }
   ],
   "spike": null,

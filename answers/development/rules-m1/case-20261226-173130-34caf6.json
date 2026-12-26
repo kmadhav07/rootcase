@@ -1,0 +1,39 @@
+{
+  "case_id": "case-20261226-173130-34caf6",
+  "answer": {
+    "verdict": "insufficient_evidence",
+    "causes": [],
+    "evidence": [
+      {
+        "evidence_id": "ev-12743",
+        "fact": "0 of 291 checkouts failed, p95 2434 ms.",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-12745",
+        "fact": "0 of 309 checkouts failed, p95 2462 ms.",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-12747",
+        "fact": "0 of 293 checkouts failed, p95 2437 ms.",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-12749",
+        "fact": "0 of 281 checkouts failed, p95 2439 ms.",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-12751",
+        "fact": "0 of 241 checkouts failed, p95 2492 ms.",
+        "kind": "direct"
+      }
+    ],
+    "missing_checks": [
+      "The request metrics do not show failed checkouts."
+    ],
+    "next_step": "Ask a person to investigate. The rules know only provider_timeout."
+  },
+  "harmed": []
+}

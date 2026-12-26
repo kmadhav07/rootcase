@@ -59,7 +59,7 @@ Sources are Anthropic's published engineering posts, two root-cause papers and P
 |---|---|
 | Start with the simplest design and direct API calls. Frameworks can hide prompts [4] | The Investigator and Fixer loops are written by hand, so every prompt is visible. LangGraph only connects the agents |
 | In a 90-case study, simple setups beat hand-designed RCA agents [5] | One investigator is the baseline. Extra roles stay only if they beat it in M5. The authors note they did not prove the cause |
-| Same study: agents used about 90K to over 2M tokens per case, mostly cached | Measured in M0: at most 21,397 per practice case, both methods. Real captures will be larger, so measure again in M2 |
+| Same study: agents used about 90K to over 2M tokens per case, mostly cached | Measured in M0: at most 21,397 per practice case, both methods. Measured again in M2 on real captures: up to 28,910 uncached, on 7 of 20 cases |
 | Same study: one weaker model scored 62%, 69% and 76% on three identical passes | One pass can mislead. Repeat the important cases |
 | Evals can start with 20–50 tasks. Each needs a reference solution. Include cases where the right answer is "nothing wrong" [6] | 52 cases are enough. Prove every case is solvable from its evidence |
 | Grade the result, not the exact steps. Read the transcripts [6] | No scoring of tool order. Read every failed run |
@@ -204,7 +204,8 @@ Changing a table means recreating the database (`docker compose down -v`), becau
 ### Investigation
 
 - Output: verdict (`diagnosed`, `healthy`, `insufficient_evidence`), up to three causes (known ID or `other` with a description), evidence for and against, direct or circumstantial, missing checks, next step.
-- Tools: metrics, traces, logs, deployments and diffs, runbooks, impact. No shell, SQL or URLs. Log text is data, never instructions.
+- Tools: metrics, traces, logs, deployments and diffs, runbooks, impact as known at the cutoff. No shell, SQL or URLs. Log text is data, never instructions.
+- **An investigator sees only what had arrived by the cutoff,** also through the MCP server. The harmed list of a sealed case also uses records that arrived later. It is counted by plain code, shown in the report, and never given to a model. Until there is a separate count made only from what had arrived by the cutoff, the impact tool answers, for a sealed case, "not measured". M2 found this: 7 of 4,421 harmed orders were known only from later records.
 - **Tools return summaries,** such as the top changes, not raw rows. This decides whether the free quota is enough.
 - Hard caps on calls, tokens, time and bytes. Unknown evidence IDs are rejected. If the LLM fails, show the rules result labelled as fallback.
 
@@ -314,7 +315,7 @@ Compare the full team with one Fixer given the raw logs, and the repair agent wi
 
 Never do this with held-out cases. The idea of changing one responsible part and testing it comes from MetaVideoAgent [22]; here a person decides, not a loop.
 
-### Quota decision, made with M0 measurements
+### Quota decision, measured in M0 and again in M2
 
 Published Groq limits are 100 requests, 200K tokens a day and 8K tokens a minute per listed model. Cached tokens do not count, but cache hits are not guaranteed [11].
 
@@ -326,7 +327,11 @@ Published Groq limits are 100 requests, 200K tokens a day and 8K tokens a minute
 
 The repeat set is 12 known plus all 12 unseen cases. Request counts must also fit: up to 10 calls per case-run (1 single call and 9 in the tool loop) gives at most 1,000 calls, or 10 daily quota windows. Collect everything with one model in one period, since Groq retired several models in 2026 [12].
 
-**Chosen in M0:** the first row, on the cautious figure of 21,397 tokens. See `docs/m0/quota.md`. It covers the single call and the Investigator only, so the Reviewer and the M4 agents do not fit in it. After the M2 measurement, choose one provider for the whole comparison: Groq's free plan, or Bedrock paid from the credits.
+**M0 chose the first row** from small practice cases (`docs/m0/quota.md`). **M2 measured real captures and moved it to the second row:** the highest case needs 28,910 uncached tokens for both methods, or 36,590 if nothing is cached. So M3 shrinks the tool output first and measures again. Only 7 of the 20 cases ran before the daily limit of 200,000 tokens, so the highest figure can still rise. See `docs/m2/quota.md`.
+
+**Provider for the whole comparison, chosen by the user on 26 December 2026: Amazon Bedrock with `gpt-oss-120b`.** On Groq's free plan the 100 case-runs would take 10 to 20 full days. At Bedrock's list price they cost an estimated $0.47 to $0.65, without the Reviewer and the M4 agents. The limits above are Groq's; development can stay on its free plan.
+
+**Not verified, because nothing has been called on Bedrock yet:** whether AWS credits cover this model, whether it answers and calls tools there as it does on Groq, its speed, and the real limits of the account. Check these with a few calls, approved by the user, before the freeze. If credits do not cover it, ask the user again.
 
 If rules win everywhere, publish that. If one agent does as well as the team, publish that and simplify.
 
@@ -468,12 +473,12 @@ Contract (you approve) → one worker, one feature → tests → verifier on ris
 
 ## 11. Still unproven
 
-- Tokens per case on real captures (M2). M0 measured small practice cases only.
+- Tokens per case after the tool output is shrunk (M3). M2 measured up to 28,910 uncached before that, on 7 of 20 cases of version 1.
 - Tokens and cost of the full agent team (M4).
 - Whether extra agents beat one, and whether the repair agent beats rules (M5).
 - Memory with the real services (M1).
 - Whether runner noise is acceptable (first tried in M2).
-- Whether AWS credits cover the chosen model (M3b).
+- Whether AWS credits cover `gpt-oss-120b` on Bedrock, and how it performs there (M3b). Nothing has been called yet.
 - All week estimates.
 
 - Whether shops really struggle with this problem. Only the interviews can say (section 13).

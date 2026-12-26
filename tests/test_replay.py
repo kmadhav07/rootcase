@@ -287,6 +287,8 @@ Impact as of 2026-01-05T10:02:00.000Z
   Counted: orders that met a technical failure or missed the deadline
   completed                1 INR, 1 USD
   stuck                    1 INR
+  Worked out from all records, also those that arrived after the cutoff.
+  The metrics and the evidence have only what had arrived by then.
   Requests without an order: 2 not confirmed saved, 1 rejected
   Harmed orders: 3. Amounts are in the smallest unit, so 49900 INR is 499 rupees
     order-1  completed                49900 INR

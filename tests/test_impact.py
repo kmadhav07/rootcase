@@ -509,9 +509,11 @@ class SmallCapture:
 
     def __init__(self, folder):
         self.folder = folder
-        self.files = {"presses": [], "ledger": [], "orders": [], "history": []}
+        self.files = {
+            name: [] for name in ("presses", "ledger", "orders", "history", "payments")
+        }
 
-    def customer(self, amount, *presses, saved=None):
+    def customer(self, amount, *presses, saved=None, charged=()):
         for began, ended, status in presses:
             press = {"amount_minor": amount, "status": status}
             now = CUTOFF.timestamp()
@@ -523,8 +525,24 @@ class SmallCapture:
             self.files["orders"].append(order | money)
             state = {"state": "pending", "since": at(saved).isoformat()}
             self.files["history"].append(order | state)
+        for moment in charged:
+            self.charge(f"order-{amount}", amount, moment)
 
-    def compare(self, *harmed, rejected=0):
+    def charge(self, order_id, amount, moment, currency="INR"):
+        row = {"order_id": order_id, "amount_minor": amount, "currency": currency}
+        self.files["ledger"].append(row | {"at": at(moment).isoformat()})
+
+    def outcome(self, amount, kind, moment):
+        row = {
+            "order_id": f"order-{amount}",
+            "kind": kind,
+            "at": at(moment).isoformat(),
+        }
+        self.files["payments"].append(row)
+
+    def compare(
+        self, *harmed, rejected=0, unsure=0, state="in_progress", currency="INR"
+    ):
         for name, rows in self.files.items():
             lines = "".join(json.dumps(row) + "\n" for row in rows)
             (self.folder / f"{name}.jsonl").write_text(lines)
@@ -532,14 +550,14 @@ class SmallCapture:
         (self.folder / "capture.json").write_text(facts)
         impact = World().impact()
         without = impact.requests_without_order.model_copy(
-            update={"rejected": rejected}
+            update={"rejected": rejected, "not_confirmed_saved": unsure}
         )
         orders = [
             HarmedOrder(
                 order_id=f"order-{amount}",
-                state="in_progress",
+                state=state,
                 amount_minor=amount,
-                currency="INR",
+                currency=currency,
             )
             for amount in harmed
         ]
@@ -570,9 +588,148 @@ def test_the_requests_without_an_order_are_compared_too(tmp_path, counted):
     small.customer(1000, (-9, -7, 503), (-3, -1, 503), (-0.2, 1, 0))
 
     assert small.compare(rejected=2).differences == []
-    assert small.compare(rejected=3).differences == []
+    # The third one was still open, so nobody can know that it was rejected.
+    assert small.compare(rejected=2, unsure=1).differences == []
     [difference] = small.compare(rejected=counted).differences
     assert f"the case has {counted} requests without an order" in difference
+
+
+# The review of M2 found that the check did not notice any of these.
+
+
+@pytest.mark.parametrize("began", [-40, -10])
+def test_completed_needs_a_confirmation_that_the_customer_saw(tmp_path, began):
+    small = SmallCapture(tmp_path)
+    small.customer(1000, (began, began + 2, 504), saved=began + 0.1, charged=[-5])
+    right = "charged_but_unconfirmed" if began == -40 else "in_progress"
+
+    assert small.compare(1000, state=right).differences == []
+    [difference] = small.compare(1000, state="completed").differences
+    assert "order-1000: completed, but k6 saw no confirmation" in difference
+
+
+def test_a_confirmation_may_reach_the_customer_just_after_the_cutoff(tmp_path):
+    """Orders had completed it, and its answer was on the way. 19 real orders did this."""
+    small = SmallCapture(tmp_path)
+    presses = (-10, -8, 503), (-3, 1.2, 201)
+    small.customer(1000, *presses, saved=-2.9, charged=[-2])
+
+    assert small.compare(1000, state="completed").differences == []
+
+
+def test_a_confirmation_without_a_charge_is_harm_after_the_deadline(tmp_path):
+    small = SmallCapture(tmp_path)
+    small.customer(1000, (-40, -39, 201), saved=-39.5)
+    small.customer(2000, (-10, -9, 201), saved=-9.5)  # A charge may still come.
+
+    assert small.compare(1000, state="needs_reconciliation").differences == []
+    [difference] = small.compare().differences
+    assert "order-1000: k6 saw a confirmation, but the ledger has no" in difference
+
+
+@pytest.mark.parametrize("harmed", [[], [1000]], ids=["not listed", "listed"])
+def test_a_declined_card_that_was_charged_is_noticed(tmp_path, harmed):
+    small = SmallCapture(tmp_path)
+    small.customer(1000, (-10, -9, 503), (-6, -5, 402), saved=-9.5, charged=[-5.5])
+
+    differences = small.compare(*harmed, state="declined").differences
+
+    assert any("declined, but the ledger has a charge" in d for d in differences)
+
+
+@pytest.mark.parametrize("money", [(999999, "INR"), (1000, "USD")], ids=str)
+def test_another_amount_in_the_ledger_is_noticed(tmp_path, money):
+    small = SmallCapture(tmp_path)
+    small.customer(1000, (-6, -5, 201), saved=-5.5)
+    small.charge("order-1000", money[0], -5.2, money[1])
+
+    [difference] = small.compare().differences
+    assert "order-1000: the ledger charged another amount or currency" in difference
+
+
+def test_a_charge_for_an_order_that_does_not_exist_is_noticed(tmp_path):
+    small = SmallCapture(tmp_path)
+    small.customer(1000, (-6, -5, 201), saved=-5.5, charged=[-5.2])
+    small.charge("order-nobody", 1000, -5)
+
+    [difference] = small.compare().differences
+    assert "order-nobody: the ledger has a charge, but there is no such" in difference
+
+
+# The second review found that orders near a limit were not looked at at all.
+
+
+def near_the_cutoff(tmp_path):
+    """Charged 0.2 s before the cutoff, so it may count as charged or not."""
+    small = SmallCapture(tmp_path)
+    small.customer(1000, (-40, -38, 504), saved=-39.9, charged=[-0.2])
+    return small
+
+
+@pytest.mark.parametrize("state", ["charged_but_unconfirmed", "stuck"])
+def test_near_a_limit_both_sides_are_accepted(tmp_path, state):
+    result = near_the_cutoff(tmp_path).compare(1000, state=state)
+
+    assert result.differences == []
+    assert result.too_close == ["order-1000"]
+
+
+@pytest.mark.parametrize(
+    "state", ["needs_reconciliation", "completed", "in_progress", "declined", "failed"]
+)
+def test_near_a_limit_a_state_that_fits_neither_side_is_noticed(tmp_path, state):
+    [difference] = near_the_cutoff(tmp_path).compare(1000, state=state).differences
+
+    assert f"order-1000: {state}" in difference
+
+
+def test_near_a_limit_the_amount_and_the_currency_still_count(tmp_path):
+    small = near_the_cutoff(tmp_path)
+
+    [difference] = small.compare(
+        1000, state="charged_but_unconfirmed", currency="USD"
+    ).differences
+    assert "another amount or currency" in difference
+
+
+def test_near_a_limit_a_harmed_order_may_not_be_left_out(tmp_path):
+    """The error came long before the cutoff. Only the charge is near it."""
+    [difference] = near_the_cutoff(tmp_path).compare().differences
+
+    assert "order-1000: k6 saw 1 errors, but it is not in the list" in difference
+
+
+def test_an_order_saved_just_after_the_cutoff_is_looked_at_too(tmp_path):
+    small = SmallCapture(tmp_path)
+    small.customer(1000, (-9, -7, 503), (0.1, 0.4, 201), saved=0.2, charged=[0.3])
+
+    assert small.compare(rejected=1).differences == []
+    assert small.compare(1000, state="in_progress", rejected=1).differences == []
+    [difference] = small.compare(1000, state="stuck", rejected=1).differences
+    assert "order-1000" in difference
+
+
+@pytest.mark.parametrize(
+    ("kind", "right"),
+    [("declined", "declined"), ("refused", "failed"), ("requested", "stuck")],
+)
+def test_without_an_answer_the_events_of_payments_decide(tmp_path, kind, right):
+    small = SmallCapture(tmp_path)
+    small.customer(1000, (-40, -38, 504), saved=-39.9)
+    small.outcome(1000, kind, -36)
+
+    for state in ("declined", "failed", "stuck", "needs_reconciliation"):
+        differences = small.compare(1000, state=state).differences
+        assert (differences == []) == (state == right), (state, differences)
+
+
+def test_more_rejected_requests_than_k6_got_answers_is_noticed(tmp_path):
+    small = SmallCapture(tmp_path)
+    small.customer(1000, (-9, -7, 503), (-3, 4, 0))  # The second one got no answer.
+
+    assert small.compare(rejected=1).differences == []
+    [difference] = small.compare(rejected=2).differences
+    assert "2 rejected requests, but k6 saw at most 1" in difference
 
 
 def test_the_check_does_not_use_the_code_that_it_checks():

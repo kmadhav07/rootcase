@@ -1,0 +1,37 @@
+{
+  "case_id": "case-20261226-173833-85d2e4",
+  "answer": {
+    "verdict": "healthy",
+    "causes": [],
+    "evidence": [
+      {
+        "evidence_id": "ev-08334",
+        "fact": "0 of 298 checkouts failed, p95 30 ms.",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-08336",
+        "fact": "0 of 300 checkouts failed, p95 29 ms.",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-08338",
+        "fact": "0 of 300 checkouts failed, p95 31 ms.",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-08340",
+        "fact": "0 of 300 checkouts failed, p95 30 ms.",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-08342",
+        "fact": "0 of 230 checkouts failed, p95 29 ms.",
+        "kind": "direct"
+      }
+    ],
+    "missing_checks": [],
+    "next_step": "Nothing to repair in this window."
+  },
+  "harmed": []
+}

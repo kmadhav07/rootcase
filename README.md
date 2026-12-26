@@ -2,7 +2,7 @@
 
 RootCase will turn an alert into a cited diagnosis and an honest count of affected customers.
 
-**It is still being built.** Today it can replay a recorded incident and report on it with fixed rules, which know one kind of fault. No AI is used yet. [docs/PLAN.md](docs/PLAN.md) is the full plan, and [acceptance.json](acceptance.json) shows what is done in the current milestone.
+**It is still being built.** Today it can replay a recorded incident, list every harmed order, and report on the cause with fixed rules, which know four kinds of fault. The report uses no AI. Two AI methods were only tried out, to measure their cost. [docs/PLAN.md](docs/PLAN.md) is the full plan, and [acceptance.json](acceptance.json) shows what is done in the current milestone.
 
 ## Replay an incident
 
@@ -22,7 +22,19 @@ uv run --no-default-groups rootcase report cases/case-001
 
 The report gives a verdict, the evidence for and against it, what is still unknown, and the records it rests on. If the evidence is not enough, it says so. `cases/case-003` is an example.
 
+`cases/development` has 20 recorded incidents of the simulated shop. `rootcase replay` and `rootcase report` work on each of them too, for example on `cases/development/case-20261226-171345-c950e8`.
+
 A case that was changed after sealing is refused: a changed byte, a missing or extra file, a wrong item count. This catches damage, not fraud. Someone who also rewrites `manifest.json` is not caught, and neither is a changed word in the manifest's own text.
+
+## Score the saved answers
+
+This needs no key either. It loads every development case, compares the saved answers of the rules with the labels, and prints counts:
+
+```
+uv run --no-default-groups python -m evals.score answers/development/rules-m2 --labels labels/development --cases cases/development
+```
+
+The rules did not see these cases before, but they come from the same shop with the same four faults, so the score does not show how good the rules are. The first 20 cases gave their answers away by accident. They are kept in the folders that end in `-v1`, together with the answers of two AI methods. [docs/m2/results.md](docs/m2/results.md) has the numbers, the failures and the limits.
 
 ## Start the shop
 
@@ -80,12 +92,13 @@ uv run ruff check . && uv run ruff format --check . && uv run pytest
 |---|---|
 | `src/shop` | The shop: Orders, Payments and the database schema |
 | `src/rootcase` | The investigator. It never imports the other two packages |
-| `src/evals` | The benchmark that will score diagnoses |
+| `src/evals` | The benchmark: makes faults, writes labels and scores answers |
 | `cases` | Recorded incidents |
-| `labels` | Answers to the practice incidents, kept away from the investigator |
+| `labels` | The right answers, kept away from the investigator |
+| `answers` | What the rules and two AI methods answered, with their scores |
 | `tests` | Automated tests |
 | `docs` | The plan and the results of each milestone |
-| `spikes` | Throwaway experiments from the first milestone, kept as evidence |
+| `spikes` | Throwaway experiments, kept as evidence |
 
 ## License
 

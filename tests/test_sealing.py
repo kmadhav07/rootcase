@@ -170,6 +170,17 @@ def test_a_half_written_last_line_is_left_out_and_noted(capture, cases):
     assert any("last line was only half written" in gap for gap in gaps)
 
 
+def test_a_whole_last_line_is_not_called_half_written(capture, cases):
+    """More came later. A note about it would tell what nobody knew at the cutoff."""
+    capture.checkout(1, "a")
+    capture.cut()
+    capture.log(2, "this line arrived later")
+
+    gaps = load_case(seal(capture.save(), cases)).manifest.known_gaps
+
+    assert not any("half written" in gap for gap in gaps)
+
+
 def test_requests_without_an_end_are_noted(capture, cases):
     capture.checkout(1, "a")
     capture.start_checkout(44, "b")

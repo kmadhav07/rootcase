@@ -1,0 +1,74 @@
+{
+  "case_id": "case-20261226-172527-a8ea32",
+  "answer": {
+    "verdict": "diagnosed",
+    "causes": [
+      {
+        "name": "validation_regression",
+        "description": "Orders refuses checkouts that it accepted before.",
+        "trigger": "ev-02761",
+        "evidence_for": [
+          {
+            "evidence_id": "ev-02800",
+            "fact": "Orders refused a checkout: currency USD.",
+            "kind": "direct"
+          },
+          {
+            "evidence_id": "ev-02761",
+            "fact": "Orders went from ord-r27 to ord-r30 before the first refusal.",
+            "kind": "circumstantial"
+          },
+          {
+            "evidence_id": "ev-11044",
+            "fact": "Just before that change, 0 of 299 checkouts failed, p95 30 ms.",
+            "kind": "circumstantial"
+          },
+          {
+            "evidence_id": "ev-11046",
+            "fact": "Just after that change, 0 of 300 checkouts failed, 20 were refused, p95 25 ms.",
+            "kind": "circumstantial"
+          }
+        ],
+        "evidence_against": []
+      }
+    ],
+    "evidence": [
+      {
+        "evidence_id": "ev-11046",
+        "fact": "0 of 300 checkouts failed, 20 were refused, p95 25 ms.",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-11048",
+        "fact": "0 of 300 checkouts failed, 42 were refused, p95 31 ms.",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-11050",
+        "fact": "0 of 300 checkouts failed, 43 were refused, p95 31 ms.",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-11052",
+        "fact": "0 of 300 checkouts failed, 43 were refused, p95 29 ms.",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-11054",
+        "fact": "0 of 300 checkouts failed, 43 were refused, p95 27 ms.",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-11056",
+        "fact": "0 of 108 checkouts failed, 15 were refused, p95 27 ms.",
+        "kind": "direct"
+      }
+    ],
+    "missing_checks": [
+      "Which of the changed settings does this.",
+      "Whether it ends when the change is taken back."
+    ],
+    "next_step": "Look at the changes in ev-02761 and decide whether to take them back. This case describes the past: check the shop as it is now first."
+  },
+  "harmed": []
+}
