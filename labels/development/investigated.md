@@ -2,7 +2,7 @@
 
 Four of the twenty cases, one for each fault, picked and ordered by chance. Written before the label is opened. A difference from the label is kept, not corrected. The four investigations of version 1 are in `labels/development-v1/investigated.md`.
 
-**Not done yet.**
+**Done on 26 December 2026: four of four are the same as the label.** All four were done with help from ChatGPT, so they do not show what the user can find alone. The commits show that each answer was saved before its label was opened.
 
 ## case-20261226-173354-46507d
 
@@ -44,4 +44,4 @@ Four of the twenty cases, one for each fault, picked and ordered by chance. Writ
 - What speaks against it, or what I could not explain: The Orders deployment ev-04831 occurred after the first timeout, ruling it out as the initial trigger. Database operations remained fast. The exact reason individual fraud reviews take so long remains unclear.
 - Customer impact: 692 harmed orders, including 649 completed, 25 declined and 18 still in progress, based on the retrospective impact calculation.
 - Help I had: AI-assisted investigation using ChatGPT. Claude showed the evidence as tables and gave no hints.
-- After opening the label:
+- After opening the label, same. The label says provider_timeout, begun by ev-03120. The open question is answered by the code of the shop, which is not in the case: the simulated review takes one to three seconds by design (src/shop/payments.py), so some reviews end before Orders gives up after two seconds and some do not.
