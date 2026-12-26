@@ -3,7 +3,7 @@
 Turns an alert into a cited diagnosis and an honest count of affected customers.
 `docs/PLAN.md` is the approved plan. `acceptance.json` says what "done" means for the current milestone.
 
-**Now: M1 only.** Do not build anything from later milestones. M0 is finished: see `docs/m0/`.
+**Now: M2 only.** Do not build anything from later milestones. M0 and M1 are finished: see `docs/m0/` and `docs/m1/`.
 
 ## How we work
 - One `acceptance.json` item at a time, in order. Stop after each one for the user's review.
@@ -25,6 +25,7 @@ Never discard uncommitted work, force push or do a destructive reset without per
 - Explain a concept when it comes up, at three levels: beginner, graduate, professional.
 - Finish each item with exercises, interview questions and honest limitations.
 - The user investigates each practice case and writes its label. Show the evidence, wait for their attempt, then give hints before answers. Never write the label or reveal the answer first. Record any AI assistance in `labels/README.md`; M5 reference evidence must be human-written.
+- Exception, decided by the user for the 20 development cases of M2: the program that creates a fault writes the label. The user investigates 4 of them, one per fault, before seeing the answer.
 
 ## Rules that must not break
 - Old evidence can explain a past incident. It can never authorise a present change.
