@@ -44,7 +44,7 @@ All 18 runs end as they should: 3 answered, 11 refused, 4 failed. **This is a te
 ## Limits
 
 - **The real Groq was not asked.** The connection was tested against a small server on this computer. The first real run is M3-07.
-- **A refused reply is expensive.** Groq does not say what it used, so the highest possible use stays counted: 10,270 to 17,084 of the 60,000 tokens in M2's replies. Two of them late in a run can end it. A tighter bound that is still safe would count 5,204 to 10,638. It is not built.
+- **A refused reply is expensive.** Groq does not say what it used, so the highest possible use stays counted: 10,270 to 16,885 of the 60,000 tokens in M2's replies. Two of them late in a run can end it. A tighter bound that is still safe would count 5,204 to 10,638. It is not built.
 - The free plan is recognised only by the limits that Groq sends with a reply, so the first request is already sent by then. If they differ, the run ends.
 - An accepted answer may still be wrong. It says "NOT checked: whether these records support it" until M3-06.
 - Runs are not repeatable: the same request can get another reply. Only the playback is.
