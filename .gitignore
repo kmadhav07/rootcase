@@ -6,6 +6,9 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 
+# Raw captures. They say what was done, so only sealed cases are shared.
+captures/
+
 # Secrets
 .env
 

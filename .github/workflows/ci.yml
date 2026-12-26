@@ -9,6 +9,18 @@ jobs:
   checks:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        # The slow files run beside each other. The last group is everything else, so a
+        # new test file is always included.
+        tests:
+          - tests/test_provider_timeout.py
+          - tests/test_lost_responses.py tests/test_capture.py
+          - >-
+            --ignore=tests/test_provider_timeout.py
+            --ignore=tests/test_lost_responses.py
+            --ignore=tests/test_capture.py
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -22,10 +34,11 @@ jobs:
         run: uv run ruff check .
       - name: Formatting
         run: uv run ruff format --check .
+      - uses: grafana/setup-k6-action@c47136d33d365efbeb9ae7266908b5dcf98cdece # v1.3.0
       - name: Start PostgreSQL and the collector
         run: docker compose up -d --wait
       - name: Tests, including the import boundary and the real database
-        run: uv run pytest -v
+        run: uv run pytest -v ${{ matrix.tests }}
 
   replay-alone:
     runs-on: ubuntu-24.04
