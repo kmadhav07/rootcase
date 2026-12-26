@@ -2,14 +2,7 @@
 
 26 December 2026. MacBook Air M1, 8 GB.
 
-**Result: not finished.** The 15-minute memory test has not been run yet. Everything else is below.
-
-To run it: restart the Mac, open only Docker and a terminal, and then
-
-```
-docker compose stop
-PYTHONPATH=spikes uv run python -m memory_test.real
-```
+**Result: pass.** A checkout becomes a report with the right verdict, nobody was charged twice, and the Mac has enough memory.
 
 ## Two new captures, from checkout to report
 
@@ -31,6 +24,38 @@ The slow report also cites two requests against the diagnosis. Both are exact ti
 ## The ledger, checked without the project's code
 
 `jq -r .operation_id ledger.jsonl | sort | uniq -d` prints nothing for either capture, and neither does the same command for `.amount_minor`, which is different for every checkout. Both ledgers have 1,439 charges: 1,499 checkouts less the 60 with a declined card. So everyone who got a 504 with a good card was charged once, although the shop could not confirm it.
+
+## Memory test with the real shop
+
+The Mac was restarted 0.2 hours before, with Chrome closed and Docker at 2 GB and 4 CPUs. The test is one healthy capture of 15 minutes, and the limits are those of [M0-09](../m0/memory-test.md).
+
+| Check | Limit | Measured |
+|---|---|---|
+| Swap growth over 15 minutes | 100 MB | 0 MB, no swap used at all |
+| Containers killed or restarted | 0 | 0 |
+| Checkouts sent | 9,000, 1% may be missing | 8,999, none failed |
+| Spans saved by the collector | 36,000, 1% may be missing | 36,000 |
+| Swap samples, 30 seconds apart | 31 | 31 |
+
+The capture could be sealed, so no record was lost. Its ledger has 8,639 charges and no operation twice.
+
+| Part | Highest | In M0 |
+|---|---:|---:|
+| Docker, as seen by the Mac | 2,356 MB | 1,790 MB |
+| Collector, inside Docker | 248 MB | 49 MB |
+| PostgreSQL, inside Docker | 82 MB | 37 MB |
+| Orders | 66 MB | 72 MB |
+| Payments | 64 MB | 68 MB |
+| k6 | 58 MB | 45 MB |
+
+The collector used five times as much as in M0. It does not look like a leak: it had 226 MB at the start, reached 247 MB after about six minutes and stayed there for the last nine. In the short captures of the same day it used about 57 MB. The reason was not investigated.
+
+Free memory never fell below 65%. Every sample is in [memory-test/run-1](memory-test/run-1). To run it again, restart the Mac, open only Docker and a terminal, and then
+
+```
+docker compose stop
+PYTHONPATH=spikes uv run python -m memory_test.real
+```
 
 ## A separate reviewer
 

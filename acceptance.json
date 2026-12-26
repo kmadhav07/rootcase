@@ -181,8 +181,8 @@
         "The README lets a stranger start the shop, make a capture and read its report"
       ],
       "verify": "Follow the README in a clean clone, then read docs/m1/results.md",
-      "passes": false,
-      "evidence": null
+      "passes": true,
+      "evidence": "26 December 2026: see docs/m1/results.md. In a clean clone, the README's commands gave two new captures with the right reports on the first try: healthy, and provider_timeout for pay-r3. The rule thresholds were merged before (788d76b) and not changed. A ledger check with jq only: 1439 charges in each capture, no operation and no amount twice. The 15-minute memory test with the real services passed the M0-09 limits: 0 MB swap, no container killed or restarted, 8999 of 9000 checkouts sent, 36000 spans. A separate reviewer, an AI agent with fresh context and no edit tools, could not break the payment claims and found one sealing defect: two sealers at the same time could publish a half-written case. It is fixed, with a test that failed first. The README's checkout was run as written against a new database. Its shop steps were walked with other ports and container names, because the usual ones were in use. Limits: one capture of each kind is a check, not a measurement; the rules were written by someone who knew the fault; the collector used 248 MB instead of 49 MB in M0, level after about six minutes, reason unknown."
     }
   ]
 }
