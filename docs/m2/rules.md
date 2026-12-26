@@ -2,9 +2,11 @@
 
 The rules are plain code: no LLM, no network. In M5 they are the method that every LLM has to beat.
 
-**These scores are not a measure of quality.** The rules were built on the same 20 development cases that they are scored on, by someone who knew the labels. The scores show that the rules do what they say. How good they are is measured in M5, on cases made after the rules are frozen.
+**These scores are not a measure of quality.** The rules were built on version 1 of the development cases, by someone who knew the labels. The scores show that the rules do what they say. How good they are is measured in M5, on cases made after the rules are frozen.
 
-## Every try
+## Every try, on version 1 of the cases
+
+Version 1 was replaced, see [results.md](results.md). The rules never read what a release changed, so they could not use its leak.
 
 | Try | Verdict right | Cause right | Trigger right | False alarms on healthy cases | Faults called healthy | Causes claimed without enough evidence |
 |---|---:|---:|---:|---:|---:|---:|
@@ -13,6 +15,17 @@ The rules are plain code: no LLM, no network. In M5 they are the method that eve
 | `rules-m2`: two mistakes fixed | 20 of 20 | 12 of 12 | 12 of 12 | 0 of 4 | 0 of 12 | 0 of 4 |
 
 All answers and scores are in `answers/development-v1/`. The M1 answers to the practice cases stay as they were in `answers/practice/rules-m1`; the answers of the new rules are beside them, with the same verdicts.
+
+## The same rules on version 2
+
+Nothing was changed for these cases, and nothing after them.
+
+| Rules | Verdict right | Cause right | Trigger right | False alarms on healthy cases | Faults called healthy | Causes claimed without enough evidence |
+|---|---:|---:|---:|---:|---:|---:|
+| `rules-m1` | 11 of 20 | 3 of 12 | 3 of 12 | 0 of 4 | 3 of 12 | 0 of 4 |
+| `rules-m2` | 20 of 20 | 12 of 12 | 12 of 12 | 0 of 4 | 0 of 12 | 0 of 4 |
+
+The answers and scores are in `answers/development/`.
 
 ## What each rule needs
 
@@ -46,5 +59,5 @@ A slow query and a kept connection both end in the same `PoolTimeout`. What tell
 - The faults are simulated waits of one to two seconds. A real slow query of 300 ms would not be found.
 - The rules know four causes and only deployments as triggers. Anything else becomes `insufficient_evidence`.
 - They name the release, not which of its changed settings is to blame.
-- They cite 95 of the 144 records that the labels name as proof. Of the other 49, 45 are more logs or traces of a kind they look for, because they cite only the first one, and 4 are windows of request metrics.
+- On version 1, they cite 95 of the 144 records that the labels name as proof. Of the other 49, 45 are more logs or traces of a kind they look for, because they cite only the first one, and 4 are windows of request metrics.
 - If two rules fire, both causes are listed in a fixed order, not by strength.

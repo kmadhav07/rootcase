@@ -4,6 +4,8 @@
 
 **Status: the user chose Amazon Bedrock with `gpt-oss-120b` for the whole comparison on 26 December 2026,** with the prices and limits below in front of them. Nothing has been spent and nothing is set up on AWS. Paid calls still need the user's approval.
 
+**Everything here is about version 1 of the development cases.** It was replaced later that day, because the shape of its releases gave the answers away. The tokens are **provisional**: the first message to the model has the same size in version 2, but no tokens were counted there. The accuracy was not measured again. See [results.md](results.md).
+
 **7 of 20 development cases ran with both methods** before the daily limit ended the run. That is enough to measure cost. It is far too little to rank the methods.
 
 ## Tokens per case

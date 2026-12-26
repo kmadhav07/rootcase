@@ -1,0 +1,171 @@
+# M2-13: the whole milestone, checked
+
+26 December 2026. MacBook Air M1, 8 GB.
+
+**If you still want to investigate cases yourself: this page names no answer beside a case ID, but `labels/` and the `scores.txt` files do.**
+
+RESULT_LINE
+
+## The label leak, and the second set of cases
+
+An independent reviewer found that the first 20 development cases gave their answers away without any evidence. The generator put the fault on top of the usual number of changes, and only cases with a known fault got a fourth release.
+
+| Sign, without reading a log, trace or metric | Version 1 | Version 2 |
+|---|---|---|
+| "Four releases, or one with five changes" means a known fault | right in 20 of 20 | does not occur |
+| The release with five changes is the faulty one | 10 of 10 | does not occur |
+| Best sign found by `evals.leaks` for "is it a known fault?" | separates 1.00 of 1; chance does as well in 0.1% of shuffles | 0.62; chance does as well in 68% |
+| Best sign for "which release is to blame?" | 0.83; chance 0.1% | 0.42; chance 82% |
+
+What was done:
+
+1. The new generator draws the number, the time and the size of the releases first, in the same way for every kind of case. Then one release gets the fault or a harmless value.
+2. `evals.leaks` tries every range of 15 features of a case and 12 of a release, and compares the best one with 1,000 shuffles of the answers. It has to find the leak of version 1, and that is a test.
+3. It runs on the plan, on 2,000 plans from other seeds, and on the finished cases. Its first run on 2,000 plans found a mistake in the new generator: healthy cases always had two releases and unclear ones three. That was fixed before anything was recorded.
+4. Seed 2 was refused: by accident, the length of its cases told something (chance 1%). Seed 3 is the first that passes. The plan was committed (`a8b9264`) before the first recording.
+
+Version 1 is kept with its cases, labels, investigations and answers in folders that end in `-v1`. Results of the two versions are never added up.
+
+## Harmed orders
+
+| | Version 1 | Version 2 |
+|---|---:|---:|
+| Recordings made / rejected | 21 / 1 | 20 / 0 |
+| Orders compared with the ledger and k6 | 29,542 | 29,167 |
+| Differences | 0 | 0 |
+| **Orders on the harmed lists** | **4,225** | **4,421** |
+| Confirmed by the ledger and k6 | 4,152 | 4,334 |
+| On the list, but within 0.5 s of a limit | 73 | 87 |
+| Not on the list, but within 0.5 s of a limit | 145 | 150 |
+
+M2-10 reported "4,152 orders in all" and did not mention the other 73. That was incomplete.
+
+**Orders near a limit.** k6, the services and the database each write down their own time, so the check leaves out orders where something happened within 0.5 s of the cutoff or the 30-second deadline. All 237 of version 2 are in [boundary-orders.csv](boundary-orders.csv). The clocks were at most 4 ms apart, so this can be looked at more closely:
+
+| Left out if closer than | Left out | Of these on a list | Differences among the rest |
+|---|---:|---:|---:|
+| 500 ms, the rule of the tests | 237 | 87 | 0 |
+| 100 ms | 78 | 21 | 0 |
+| 10 ms | 6 | 2 | 0 |
+| nothing left out | 0 | 0 | 0 |
+
+**What is verified and what is not, in version 2:**
+
+| Orders | Status |
+|---:|---|
+| 29,167 | **Verified** under the rule of the tests: compared one by one with the ledger and k6, no difference |
+| 207 | **Left out by the rule of the tests**, then compared with a limit of 10 ms: no difference. Supported by the clocks, but not part of the acceptance check |
+| 6 | **Not verified.** Two are on a harmed list and four are not |
+| 24 | Saved after the cutoff when nothing is left out, so at the cutoff they were no orders yet |
+
+**The six unresolved orders.** The two events are so close that the clocks cannot say which came first. A negative number means that the first event came before the limit.
+
+| Case | Order | On the list as | Which two events | Apart |
+|---|---|---|---|---:|
+| `171345-c950e8` | `d4ed6805-ac6a-4c2c-a3bf-c0673177a425` | not listed | answer, cutoff | 0 ms |
+| `172759-3b09bb` | `3e9147c9-abce-4d80-883a-4244cbb5cfc8` | not listed | answer, cutoff | 1 ms |
+| `172847-2a9e0b` | `0cba1127-f867-47e6-a164-fdd28e834f19` | charged_but_unconfirmed | deadline, cutoff | -7 ms |
+| `173656-8cad6a` | `f93f805c-6dbf-4ef3-80c9-5177b11f642e` | in_progress | charge, cutoff | 5 ms |
+| `173656-8cad6a` | `f79fa1a4-4fc0-4a7f-bcce-a3cdf1531fec` | not listed | charge, cutoff | 3 ms |
+| `173656-8cad6a` | `e5c543fc-d595-40c8-9a40-a02cc8310379` | not listed | order saved, cutoff | -8 ms |
+
+With their times as written, the counter and the ledger agree on these six too. That is no proof. In version 1, leaving nothing out gives 4,225 of 4,225 orders; one case then counts one request without an order that k6 places after the cutoff.
+
+| Case of version 2 | On the list | Confirmed | Near a limit, on the list | Near a limit, not on it | Unresolved |
+|---|---:|---:|---:|---:|---:|
+| `171345-c950e8` | 0 | 0 | 0 | 5 | 1 |
+| `171345-fee057` | 707 | 685 | 22 | 15 | 0 |
+| `171644-ca7a64` | 581 | 567 | 14 | 12 | 0 |
+| `171654-d1d266` | 204 | 203 | 1 | 0 | 0 |
+| `172000-2433fc` | 0 | 0 | 0 | 17 | 0 |
+| `172000-75aecc` | 365 | 354 | 11 | 12 | 0 |
+| `172218-e71644` | 0 | 0 | 0 | 5 | 0 |
+| `172303-46571b` | 335 | 326 | 9 | 12 | 0 |
+| `172452-a88cfe` | 0 | 0 | 0 | 5 | 0 |
+| `172527-a8ea32` | 0 | 0 | 0 | 4 | 0 |
+| `172759-3b09bb` | 0 | 0 | 0 | 5 | 1 |
+| `172847-2a9e0b` | 131 | 125 | 6 | 0 | 1 |
+| `173042-49c682` | 0 | 0 | 0 | 4 | 0 |
+| `173130-34caf6` | 0 | 0 | 0 | 5 | 0 |
+| `173354-46507d` | 145 | 143 | 2 | 1 | 0 |
+| `173459-3a4270` | 151 | 149 | 2 | 3 | 0 |
+| `173656-8cad6a` | 389 | 382 | 7 | 16 | 3 |
+| `173833-85d2e4` | 0 | 0 | 0 | 4 | 0 |
+| `173929-c46037` | 692 | 687 | 5 | 10 | 0 |
+| `174105-97e233` | 721 | 713 | 8 | 15 | 0 |
+| **All** | **4,421** | **4,334** | **87** | **150** | **6** |
+
+A list with 0 orders does not mean that nothing was wrong. Customers who were refused before an order was saved are counted as requests, not as orders.
+
+**The demo incident.** `tests/test_demo_incident.py` makes it anew each time: the orders that were really charged twice are exactly those listed as `needs_reconciliation`, and the check finds no difference.
+
+## Deliberate counting mistakes
+
+Planted one at a time in a throwaway copy of the counter, then two recordings were counted again.
+
+| Mistake | Differences found | |
+|---|---:|---|
+| None | 0 and 0 | |
+| Only the last attempt of an order counts | 301 and 239 | Caught |
+| In progress called stuck | 15 and 82 | Caught |
+| Charged but unconfirmed called completed | 0 and 80 | Caught |
+| Declined called failed | 54 and 49 | Caught |
+| The last harmed order is lost | 0 and 0 | Not caught there: this order was within 0.5 s of the cutoff. Of orders further away, 33 of 33 losses were noticed |
+| The 30-second deadline is ignored | 0 and 0 | Not caught there: every harmed customer in the recordings also saw an error. Two unit tests catch it |
+
+## What the reviews found
+
+REVIEW_SECTION
+
+## Rules on the new cases
+
+`rules.py` has not changed since `011b6ca`, before these cases existed. The M1 rules came from the git history.
+
+| | Version 1: rules built on it | Version 2: rules unchanged |
+|---|---:|---:|
+| M1 rules: verdict, cause | 11 of 20, 3 of 12 | 11 of 20, 3 of 12 |
+| M2 rules: verdict | 20 of 20 | 20 of 20 |
+| M2 rules: cause and release | 12 of 12 | 12 of 12 |
+| M2 rules: false alarms on healthy cases | 0 of 4 | 0 of 4 |
+| M2 rules: cause claimed without enough evidence | 0 of 4 | 0 of 4 |
+
+This is better evidence than version 1, because the rules had never seen these cases. It is still weak: the same shop, the same four faults and the same author. M5 measures quality.
+
+**AI methods** ran on 7 cases of version 1 only: 6 of 7 verdicts right for the single call and 5 of 7 for the tool loop, against 7 of 7 for the rules. The leak could have helped them. We found no sign of it: no saved reply mentions the number of releases or changes. **The token figures are provisional.** They were measured on 7 cases of version 1. The first message has the same size in version 2 (at most 11,043 characters, against 11,103), so a similar cost is expected, but no tokens were counted on version 2. Nothing is known about their accuracy on version 2.
+
+## The timing failure
+
+`test_receipts_hold_all_connections_while_the_database_is_fast` failed once in a full run: one connection was kept 528 ms longer than the receipt took, and the limit is 500 ms.
+
+| | Runs | Receipts | Middle | Highest | Over 500 ms |
+|---|---:|---:|---:|---:|---:|
+| Alone | 4 | 568 | 2.5 to 4.1 ms | 311 ms | 0 |
+| With the three other groups of tests | 4 | 558 | 2.5 to 3.9 ms | 86 ms | 0 |
+
+It could not be made to fail again, and other tests at the same time did not make it worse. A probe beside the last run shows the likely cause: at one moment a commit took 494 ms and a plain read 311 ms, while a sleep in Python was 37 ms late. So the database in Docker stops for a moment. In the failed run itself nothing was measured, so this is likely, not proven.
+
+**The limit stays at 500 ms.** The test may fail again on a busy Mac. Then look at the number: a real fault would show in many receipts, not in one.
+
+## Earlier evidence: what had to be repeated
+
+| Item | Affected by the new cases? |
+|---|---|
+| M2-01 to M2-09 | No. They test the shop, the counter, the format and the scorer, and run in the full suite |
+| M2-05 | The check got stricter. Repeated: 0 differences in both versions |
+| M2-10 | Yes. Cases, labels, harmed lists and the search for hints were repeated. **The user's four investigations have to be done again**, so this item is open |
+| M2-11 | Yes. Both versions of the rules were scored again, unchanged |
+| M2-12 | Tokens: kept as provisional, not measured again. Choice of the provider: no. Accuracy of the AI methods: not measured on version 2 |
+
+## In a clean clone
+
+CLONE_SECTION
+
+## Known limits
+
+- **The harmful values are unique.** `before_charge`, `with_confirmation`, `by_earlier_orders` and `rules-5` appear only where they do harm. Who has learnt them from other cases can name the cause from the diff alone. This matters for M5.
+- `evals.leaks` looks at one feature at a time and knows only the features it was given. It reads no evidence, so it cannot say if the choice of the sampled logs tells something.
+- With 4 healthy and 4 unclear cases, only a strong sign can be told from chance. The 2,000 plans are the better test of the generator.
+- The check of the harmed lists cannot see from k6 alone whether an order "in progress" was completed when its confirmation was on the way at the cutoff (35 of 392).
+- It shares the definition of harm with the counter: 30 seconds, and which answers are errors.
+- All faults are simulated, on one Mac, with one steady load.
+- Not known: whether AWS credits cover `gpt-oss-120b`, and how it behaves on Bedrock. Nothing was called there and no money was spent.

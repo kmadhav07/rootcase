@@ -472,7 +472,7 @@ Contract (you approve) → one worker, one feature → tests → verifier on ris
 
 ## 11. Still unproven
 
-- Tokens per case after the tool output is shrunk (M3). M2 measured up to 28,910 uncached before that, on 7 of 20 cases.
+- Tokens per case after the tool output is shrunk (M3). M2 measured up to 28,910 uncached before that, on 7 of 20 cases of version 1.
 - Tokens and cost of the full agent team (M4).
 - Whether extra agents beat one, and whether the repair agent beats rules (M5).
 - Memory with the real services (M1).

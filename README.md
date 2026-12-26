@@ -22,7 +22,7 @@ uv run --no-default-groups rootcase report cases/case-001
 
 The report gives a verdict, the evidence for and against it, what is still unknown, and the records it rests on. If the evidence is not enough, it says so. `cases/case-003` is an example.
 
-`cases/development` has 20 recorded incidents of the simulated shop. `rootcase replay` and `rootcase report` work on each of them too, for example on `cases/development/case-20261226-132107-4b9db0`.
+`cases/development` has 20 recorded incidents of the simulated shop. `rootcase replay` and `rootcase report` work on each of them too, for example on `cases/development/case-20261226-171345-c950e8`.
 
 A case that was changed after sealing is refused: a changed byte, a missing or extra file, a wrong item count. This catches damage, not fraud. Someone who also rewrites `manifest.json` is not caught, and neither is a changed word in the manifest's own text.
 
@@ -34,7 +34,7 @@ This needs no key either. It loads every development case, compares the saved an
 uv run --no-default-groups python -m evals.score answers/development/rules-m2 --labels labels/development --cases cases/development
 ```
 
-The rules were built on these cases, so the score does not show how good they are. The other folders in `answers/development` hold earlier tries and the answers of two AI methods. [docs/m2/results.md](docs/m2/results.md) explains them and has the limits.
+The rules did not see these cases before, but they come from the same shop with the same four faults, so the score does not show how good the rules are. The first 20 cases gave their answers away by accident. They are kept in the folders that end in `-v1`, together with the answers of two AI methods. [docs/m2/results.md](docs/m2/results.md) has the numbers, the failures and the limits.
 
 ## Start the shop
 

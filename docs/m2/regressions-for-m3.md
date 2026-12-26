@@ -2,7 +2,7 @@
 
 These failures happened in M2-12 with `openai/gpt-oss-120b` on Groq. Every one is saved as it came, so M3 can play it back without a key or a network. **Nothing here is fixed for the Investigator yet, because it does not exist.** Loop 2 of the M2 experiment handles two of the six.
 
-These are development cases. Passing them shows that a known mistake does not come back. It does not show that the Investigator is good, and the prompt must not be fitted to them.
+These are development cases of version 1, in `cases/development-v1`. Passing them shows that a known mistake does not come back. It does not show that the Investigator is good, and the prompt must not be fitted to them.
 
 ## Malformed tool calls
 
