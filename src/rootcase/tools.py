@@ -1,7 +1,8 @@
 """What an investigator may ask about a case: seven read-only tools with small outputs.
 
 Every way in uses this module, the MCP server and the loop with a model alike. It knows
-no AI provider. The cutoff view is applied here, so no caller can forget it.
+no AI provider. The cutoff view and the cleaning of recorded text are applied here, so no
+caller can forget them.
 """
 
 import json
@@ -17,6 +18,7 @@ from pydantic import Field, ValidationError
 from rootcase.case import Case, Evidence, StrictModel
 from rootcase.known import as_known_at_cutoff
 from rootcase.runbooks import RUNBOOKS
+from rootcase.untrusted import FLAG, safe
 
 MAX_BYTES = 4000  # Of one output. All text is ASCII, so a character is a byte.
 MAX_LINE = 1000
@@ -30,6 +32,11 @@ class Output(StrictModel):
     text: str
     evidence_ids: list[str]  # Exactly the records that the text shows.
     refused: bool = False
+
+    @property
+    def flagged(self) -> list[str]:
+        """The lines with recorded text that looks like an instruction."""
+        return [line for line in self.text.splitlines() if FLAG in line]
 
 
 class Line(NamedTuple):
@@ -63,7 +70,9 @@ def shorten(text: str, limit: int) -> str:
 
 
 def quoted(value: object, limit: int = MAX_VALUE) -> str:
-    return shorten(json.dumps(value, ensure_ascii=True), limit)
+    """As JSON, and without "<", so that it cannot imitate a mark around the text."""
+    text = json.dumps(value, ensure_ascii=True).replace("<", "\\u003c")
+    return shorten(text, limit)
 
 
 def word(value: object) -> str:
@@ -334,19 +343,29 @@ TOOLS = {
 
 
 class EvidenceTools:
-    """The tools over one case, as it was known at the cutoff. Times are in UTC."""
+    """The tools over one case, as it was known at the cutoff. Times are in UTC.
+
+    `case` is what is left of it. No tool sees more.
+    """
 
     def __init__(self, case: Case) -> None:
         known = as_known_at_cutoff(case)
-        cutoff = known.manifest.cutoff
-        evidence = [item for item in known.evidence if item.event_time <= cutoff]
-        self._case = known.model_copy(update={"evidence": evidence})
+        manifest = known.manifest
+        evidence = [
+            Evidence.model_validate(safe(item.model_dump()))
+            for item in known.evidence
+            if item.event_time <= manifest.cutoff
+        ]
+        gaps = {"known_gaps": safe(manifest.known_gaps)}
+        self.case = known.model_copy(
+            update={"evidence": evidence, "manifest": manifest.model_copy(update=gaps)}
+        )
 
     def about(self) -> Output:
         """Which case this is, how many records it has, and what it does not know."""
-        manifest = self._case.manifest
+        manifest = self.case.manifest
         start, cutoff = (t.astimezone(UTC) for t in (manifest.start, manifest.cutoff))
-        counts = Counter(item.source for item in self._case.evidence)
+        counts = Counter(item.source for item in self.case.evidence)
         held = ", ".join(
             f"{counts[source]} {source}"
             for source in ("metric", "log", "trace", "deployment")
@@ -358,14 +377,14 @@ class EvidenceTools:
             lines += [f"  {quoted(gap, MAX_LINE - 100)}" for gap in manifest.known_gaps]
         return limited([Line(line) for line in lines])
 
-    def call(self, name: str, arguments: object) -> Output:
+    def call(self, name: object, arguments: object) -> Output:
         """Run one tool. A bad request is refused in words and never raises."""
-        if name not in TOOLS:
+        if not isinstance(name, str) or name not in TOOLS:
             return refusal(f"Unknown tool. Use one of: {', '.join(TOOLS)}.")
         tool = TOOLS[name]
         try:
             asked = tool.arguments.model_validate(arguments)
-            lines = tool.run(self._case, asked)
+            lines = tool.run(self.case, asked)
         except ValidationError as error:
             return refusal(explain(tool, error))
         except LookupError:

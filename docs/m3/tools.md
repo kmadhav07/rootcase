@@ -25,7 +25,7 @@ output.text, output.evidence_ids, output.refused
 - **At most 4,000 bytes for one output.** A cut output says how many lines are missing.
 - **Fixed names and arguments.** Anything else is refused in words, without repeating what was sent. An ID is looked up in the case and never used as a path.
 - **The same case always gives the same text,** whatever the order of the file.
-- Captured text stays on its line, in plain ASCII. Marking it as data for a model is part of M3-04.
+- Captured text stays on its line, in plain ASCII. How it is cleaned and marked as data: [guardrails.md](guardrails.md).
 
 ## Size, compared with M2
 

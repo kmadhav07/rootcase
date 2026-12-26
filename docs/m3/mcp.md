@@ -32,7 +32,7 @@ The label "read-only" in MCP is only a hint for the app. The protection is that 
 ## Limits
 
 - **It does not know who asks.** Every program of this user can start it. It holds nothing secret: the cases are public.
-- **It cannot make an app careful.** An app may ignore the instructions. Text that looks like an instruction is flagged in M3-04.
+- **It cannot make an app careful.** An app may ignore the instructions. Text that looks like an instruction is flagged since M3-04, see [guardrails.md](guardrails.md).
 - Each call reads and checks the case again. That takes some milliseconds and keeps the server without a memory of its own.
 - A file inside a case folder that is a link is followed. Its content must still match the checksum of the sealed case.
 - The guard sees what Python does, not what a library does in C.
