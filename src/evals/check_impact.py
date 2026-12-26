@@ -1,0 +1,192 @@
+"""Check the list of harmed orders against the provider's ledger and against k6.
+
+uv run python -m evals.check_impact CAPTURE CASE
+
+It shares no counting code with rootcase: k6 wrote down what every customer saw, and the
+ledger says what was really charged. Each customer pays an amount that nobody else pays,
+so the amount links the two to an order.
+"""
+
+import argparse
+import json
+import sys
+from collections import defaultdict
+from dataclasses import dataclass, field
+from datetime import datetime
+from pathlib import Path
+
+from rootcase.case import HarmedOrder, ImpactV2
+from rootcase.replay import load_case
+
+DEADLINE = 30  # Seconds from the first press, as in PLAN.md section 4.
+# k6, the services and the database each write down their own time. An event this close to
+# a limit may be on either side of it.
+MARGIN = 0.5
+PAID, DECLINED = 201, 402
+# How many charges an order in this state may have in the ledger.
+CHARGES = {
+    "needs_reconciliation": lambda n: n != 1,
+    "charged_but_unconfirmed": lambda n: n == 1,
+    "completed": lambda n: n == 1,
+    "declined": lambda n: n == 0,
+    "failed": lambda n: n == 0,
+    "stuck": lambda n: n == 0,
+    "in_progress": lambda n: n <= 1,
+}
+
+
+@dataclass
+class Result:
+    compared: int = 0
+    too_close: list[str] = field(default_factory=list)
+    differences: list[str] = field(default_factory=list)
+
+
+def rows(file: Path) -> list[dict]:
+    return [json.loads(line) for line in file.read_text().splitlines()]
+
+
+def seconds(text: str) -> float:
+    return datetime.fromisoformat(text).timestamp()
+
+
+def is_error(press: dict) -> bool:
+    return press["status"] == 0 or press["status"] >= 500
+
+
+class Customer:
+    """What one customer saw, and what the ledger says about their order."""
+
+    def __init__(self, order: dict, presses: list[dict], charges: list[dict], cutoff):
+        self.order = order
+        presses = sorted(presses, key=lambda press: press["began"])
+        self.cutoff = cutoff
+        self.deadline = presses[0]["began"] + DEADLINE
+        self.errors = [press["ended"] for press in presses if is_error(press)]
+        self.answers = [press for press in presses if not is_error(press)]
+        self.charges = [seconds(charge["at"]) for charge in charges]
+
+    def before(self, times: list[float]) -> int:
+        return sum(time <= self.cutoff for time in times)
+
+    @property
+    def is_too_close(self) -> bool:
+        """The answer depends on something that happened right at a limit."""
+        answered = [press["ended"] for press in self.answers]
+        at_cutoff = [*answered, *self.charges]
+        if not any(time < self.cutoff - MARGIN for time in self.errors):
+            at_cutoff += self.errors  # An earlier error decides it anyway.
+        if not any(time < self.deadline - MARGIN for time in answered):
+            at_cutoff.append(self.deadline)  # An answer in time makes it irrelevant.
+        return any(abs(time - self.cutoff) < MARGIN for time in at_cutoff) or any(
+            abs(time - self.deadline) < MARGIN for time in answered
+        )
+
+    @property
+    def is_past_deadline(self) -> bool:
+        return self.cutoff > self.deadline
+
+    @property
+    def harm(self) -> str | None:
+        """Why this customer was harmed, or None."""
+        if errors := self.before(self.errors):
+            return f"k6 saw {errors} errors"
+        if (charges := self.before(self.charges)) > 1:
+            return f"the ledger has {charges} charges"
+        in_time = [press for press in self.answers if press["ended"] <= self.deadline]
+        if self.is_past_deadline and not in_time:
+            return "k6 saw no answer in time"
+        return None
+
+    def problem_with(self, listed: HarmedOrder) -> str | None:
+        charges = self.before(self.charges)
+        if (listed.amount_minor, listed.currency) != (
+            self.order["amount_minor"],
+            self.order["currency"],
+        ):
+            return "another amount or currency than the ledger and k6"
+        if not CHARGES[listed.state](charges):
+            return f"{listed.state}, but the ledger has {charges} charges"
+        if listed.state in ("stuck", "charged_but_unconfirmed", "in_progress") and (
+            self.is_past_deadline == (listed.state == "in_progress")
+        ):
+            return f"{listed.state}, but k6 says otherwise about the deadline"
+        for press in self.answers:
+            if press["ended"] > self.cutoff:
+                continue
+            if press["status"] == PAID and listed.state not in (
+                "completed",
+                "needs_reconciliation",
+            ):
+                return f"{listed.state}, but k6 saw a confirmation"
+            if press["status"] == DECLINED and listed.state != "declined":
+                return f"{listed.state}, but k6 saw a declined card"
+        return None
+
+
+def compare(capture: Path, impact: ImpactV2) -> Result:
+    """Look at every order, harmed or not."""
+    cutoff = seconds(json.loads((capture / "capture.json").read_text())["cutoff"])
+    presses, charges = defaultdict(list), defaultdict(list)
+    for press in rows(capture / "presses.jsonl"):
+        presses[press["amount_minor"]].append(press)
+    for charge in rows(capture / "ledger.jsonl"):
+        charges[charge["order_id"]].append(charge)
+    listed = {order.order_id: order for order in impact.harmed}
+
+    result, orders = Result(), rows(capture / "orders.jsonl")
+    for order in orders:
+        order_id, own = order["order_id"], presses.pop(order["amount_minor"], [])
+        if not own:
+            result.differences.append(f"{order_id}: k6 has no customer for this order")
+            continue
+        customer = Customer(order, own, charges[order_id], cutoff)
+        in_list = listed.pop(order_id, None)
+        if customer.is_too_close:
+            result.too_close.append(order_id)
+            continue
+        result.compared += 1
+        if in_list is None:
+            if customer.harm:
+                problem = f"{order_id}: {customer.harm}, but it is not in the list"
+                result.differences.append(problem)
+        elif not customer.harm:
+            result.differences.append(
+                f"{order_id}: in the list, but nothing shows harm"
+            )
+        elif problem := customer.problem_with(in_list):
+            result.differences.append(f"{order_id}: {problem}")
+    result.differences += [f"{order_id}: there is no such order" for order_id in listed]
+
+    # Who is left pressed "Pay", but no order was ever saved for them.
+    lost = sum(
+        is_error(press) and press["ended"] < cutoff - MARGIN
+        for own in presses.values()
+        for press in own
+    )
+    without = impact.requests_without_order
+    if lost > without.not_confirmed_saved + without.rejected:
+        result.differences.append(
+            f"k6 saw {lost} errors of customers without an order, but the case has only "
+            f"{without.not_confirmed_saved + without.rejected} such requests"
+        )
+    return result
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(prog="evals.check_impact")
+    parser.add_argument("capture", type=Path)
+    parser.add_argument("case", type=Path)
+    options = parser.parse_args()
+    result = compare(options.capture, load_case(options.case).impact)
+    for difference in result.differences:
+        print(difference)
+    print(
+        f"{result.compared} orders compared, {len(result.differences)} differences, "
+        f"{len(result.too_close)} left out because something happened right at a limit"
+    )
+    return 1 if result.differences else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

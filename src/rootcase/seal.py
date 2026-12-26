@@ -23,7 +23,10 @@ from pathlib import Path
 
 from pydantic import AwareDatetime, BaseModel, NonNegativeInt
 
+from rootcase.case import ImpactV2
+from rootcase.impact import count_impact
 from rootcase.replay import load_case, printable
+from rootcase.snapshot import orders_at
 from rootcase.telemetry import Record, find_gaps, read_records
 
 WINDOW = 30  # Seconds that one metric covers.
@@ -247,8 +250,16 @@ def known_gaps(
         gaps.append(f"{unfinished} checkout {noun} had no end yet at the cutoff.")
     if never := capture.load.dropped + capture.load.not_sent:
         gaps.append(f"{never} planned checkouts were never sent by the load generator.")
-    gaps.append("Affected orders were not counted.")
     return gaps
+
+
+def impact_gaps(impact: ImpactV2) -> list[str]:
+    without = impact.requests_without_order
+    if not without.rejected + without.not_confirmed_saved:
+        return []
+    return [
+        "Nothing links a request without an order to a later order of the same customer."
+    ]
 
 
 def as_json(data: dict) -> str:
@@ -274,6 +285,14 @@ def only_one_sealer(cases: Path) -> Iterator[None]:
         os.close(lock)
 
 
+def reject(folder: Path, rejected: Rejected) -> Rejected:
+    """Write the reasons beside the capture."""
+    line = {"capture": folder.name, "reasons": rejected.args}
+    with (folder.parent / "rejected.jsonl").open("a") as log:
+        log.write(json.dumps(line) + "\n")
+    return rejected
+
+
 def seal(folder: Path, cases: Path) -> Path:
     """Write the case of this capture into `cases` and return its folder.
 
@@ -285,10 +304,7 @@ def seal(folder: Path, cases: Path) -> Path:
     try:
         everything = check_complete(raw, capture)
     except Rejected as rejected:
-        line = {"capture": folder.name, "reasons": rejected.args}
-        with (folder.parent / "rejected.jsonl").open("a") as log:
-            log.write(json.dumps(line) + "\n")
-        raise
+        raise reject(folder, rejected) from None
 
     arrived = raw[: capture.bytes_at_cutoff]
     whole_lines = arrived[: arrived.rfind(b"\n") + 1]
@@ -298,18 +314,19 @@ def seal(folder: Path, cases: Path) -> Path:
         round(capture.start.timestamp() * 1e9),
         round(capture.cutoff.timestamp() * 1e9),
     )
-    impact = {
-        "status": "not_measured",
-        "reason": "This version seals the evidence only. Nobody counted the orders.",
-    }
+    try:
+        orders = orders_at(folder, capture.cutoff)
+    except (OSError, ValueError) as error:
+        raise reject(folder, Rejected(f"the orders cannot be read: {error}")) from error
+    impact = count_impact(orders, everything, capture.cutoff)
     files = {
         "evidence.jsonl": "".join(
             json.dumps(item, ensure_ascii=False) + "\n" for item in evidence
         ).encode(),
-        "impact.json": as_json(impact).encode(),
+        "impact.json": as_json(impact.model_dump(mode="json")).encode(),
     }
     manifest = {
-        "schema_version": 1,
+        "schema_version": 2,
         "case_id": case_id,
         "environment": capture.environment,
         "start": iso(round(capture.start.timestamp() * 1e9)),
@@ -318,7 +335,10 @@ def seal(folder: Path, cases: Path) -> Path:
             name: hashlib.sha256(data).hexdigest() for name, data in files.items()
         },
         "item_counts": {"evidence.jsonl": len(evidence)},
-        "known_gaps": known_gaps(everything, known, arrived != whole_lines, capture),
+        "known_gaps": [
+            *known_gaps(everything, known, arrived != whole_lines, capture),
+            *impact_gaps(impact),
+        ],
     }
     files["manifest.json"] = as_json(manifest).encode()
 

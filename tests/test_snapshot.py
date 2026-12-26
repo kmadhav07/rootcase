@@ -90,11 +90,15 @@ def test_an_order_that_did_not_exist_yet_is_left_out(tables):
 
 def test_the_order_of_the_lines_does_not_matter(tables):
     tables.order("one", confirmed=-2, pending=-3)
+    tables.order("older", pending=-4)
 
-    order = tables.read()["one"]
+    orders = tables.read()
+    assert list(orders) == ["older", "one"]
+    order = orders["one"]
 
     assert order.state == "confirmed"
     assert order.since == CUTOFF - timedelta(seconds=3)
+    assert order.changed == CUTOFF - timedelta(seconds=2)
 
 
 def test_both_charges_of_one_order_are_kept(tables):

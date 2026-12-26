@@ -309,7 +309,8 @@ def load_command(
         "CUTOFF_MS": round(cutoff * 1000),
         "SUMMARY": summary,
     }
-    command = ["k6", "run", "--quiet", "--no-usage-report"]
+    command = ["k6", "run", "--quiet", "--no-usage-report", "--log-format", "raw"]
+    command += ["--console-output", str(summary.with_name("presses.jsonl"))]
     for name, value in settings.items():
         command += ["-e", f"{name}={value}"]
     return [*command, str(Path(__file__).with_name("load.js"))]

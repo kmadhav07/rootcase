@@ -74,8 +74,8 @@
         "On a real capture with the late provider and retries, the list and the check agree"
       ],
       "verify": "uv run pytest tests/test_impact.py",
-      "passes": false,
-      "evidence": null
+      "passes": true,
+      "evidence": "26 December 2026: 'uv run pytest tests/test_impact.py' passed (46 tests), as part of the full run, in which all 654 tests passed. rootcase/impact.py decides for each order if it was harmed and how it stood at the cutoff. Each of the seven rows of the table has a test, and so has the deadline at exactly 30 seconds and one millisecond later. It runs from the first request and not again from a retry. A request without an order is 'not confirmed saved', and 'rejected' only if Orders never got a database connection. The counter does not read the ledger: the test takes that file away while sealing. evals/check_impact.py shares no counting code with it. It compares every order with the ledger and with what each k6 customer saw, now written down press by press. On a real capture of 36 seconds with the late provider and retries: more than 300 orders compared, 0 differences. Six deliberate mistakes were caught, two of them only by that check on a real capture. Limits: an order for which something happened within half a second of a limit is left out of the comparison, at most 5 percent here; nothing links a request without an order to a later order of the same customer; the comparison was not yet run on a double charge, that comes with M2-07."
     },
     {
       "id": "M2-06",

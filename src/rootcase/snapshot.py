@@ -39,6 +39,7 @@ class Order:
     currency: str
     since: datetime  # When it was first saved.
     state: str
+    changed: datetime  # When this state began.
     payments: tuple[Payment, ...]  # In the order they happened.
 
 
@@ -74,6 +75,7 @@ def orders_at(folder: Path, moment: datetime) -> list[Order]:
                 currency=order.currency,
                 since=own[0].since,
                 state=own[-1].state,
+                changed=own[-1].since,
                 payments=tuple(paid),
             )
         )
