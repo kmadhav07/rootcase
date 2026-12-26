@@ -323,7 +323,12 @@ def test_each_request_logs_its_order_as_soon_as_it_is_known(shop):
         text = collector.file.read_bytes()
         records = read_records(text[: text.rfind(b"\n") + 1])
         own = [r for r in records if r.fields.get("order") == order_id]
-        if len(own) >= 3 or time.monotonic() > deadline:
+        # Spans travel apart from logs. The span of a whole request is its last one.
+        traces = {r.trace_id for r in own if r.service == "orders"}
+        ended = [
+            r for r in records if r.name == "POST /checkout" and r.trace_id in traces
+        ]
+        if len(own) >= 3 and len(ended) == 2 or time.monotonic() > deadline:
             break
         time.sleep(0.1)
 
