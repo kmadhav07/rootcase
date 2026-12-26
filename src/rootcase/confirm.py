@@ -3,9 +3,10 @@
 That a cited record exists proves nothing (rootcase.guardrails). Here the records are read:
 
 supported      The rules find the same cause and the same beginning, and the answer cites
-               at least one record that shows the cause itself.
+               at least one record that shows the cause itself. If the cause needs a
+               second fact, the check may add it, and says so.
 not confirmed  A record contradicts the claim.
-not checked    Neither. That nothing was found is no contradiction.
+not checked    Neither. A claim without support is not a contradicted one.
 """
 
 from dataclasses import dataclass
@@ -24,9 +25,35 @@ HEALTHY_AFTER = timedelta(seconds=10)
 
 
 class Confirmation(StrictModel):
+    """The records that decide a mark are kept apart by who brought them.
+
+    `citations` is a result of its own: does the answer itself cite a record for each
+    fact that its cause needs? None: the rules did not find this cause, so nobody knows.
+    """
+
     mark: Literal["supported", "not confirmed", "not checked"]
     reason: Text
-    evidence: list[Citation]  # The records that decide it, also those not cited.
+    citations: Literal["complete", "partial", "none"] | None = None
+    cited: list[Citation]  # The model cited them for this cause.
+    added: list[Citation]  # It did not. Plain code found them.
+
+
+def marked(
+    cause: ClaimedCause,
+    mark: str,
+    reason: str,
+    evidence: list[Citation],
+    citations: str | None = None,
+) -> Confirmation:
+    references = cause.evidence_for + cause.evidence_against
+    own = {cause.trigger} | {reference.evidence_id for reference in references}
+    return Confirmation(
+        mark=mark,
+        reason=reason,
+        citations=citations,
+        cited=[item for item in evidence if item.evidence_id in own],
+        added=[item for item in evidence if item.evidence_id not in own],
+    )
 
 
 @dataclass
@@ -164,27 +191,24 @@ def contradictions(case: Case, cause: ClaimedCause) -> list[Citation]:
 
 
 def support(case: Case, cause: ClaimedCause) -> Confirmation:
-    def unsure(reason: str, evidence: list[Citation]) -> Confirmation:
-        return Confirmation(mark="not checked", reason=reason, evidence=evidence)
-
     rule = {rule.__name__: rule for rule in rules.RULES}.get(cause.name)
     if rule is None:
-        return unsure("No rule knows this cause.", [])
+        return marked(cause, "not checked", "No rule knows this cause.", [])
     found = rule(case, rules.read_windows(case))
     if isinstance(found, str):
-        return unsure(found, [])
+        return marked(cause, "not checked", found, [])
     if found.trigger != cause.trigger:
         reason = (
             f"The records show this cause, but it can have begun with {found.trigger}."
         )
-        return unsure(reason, found.evidence_for)
+        return marked(cause, "not checked", reason, found.evidence_for)
 
     ids = {reference.evidence_id for reference in cause.evidence_for}
     needed = signs(case, cause.name)
     cited = [next((s for s in facts if s.id in ids), None) for facts in needed]
     if not any(cited):
         reason = "None of the cited records shows this cause itself. Others do."
-        return unsure(reason, found.evidence_for)
+        return marked(cause, "not checked", reason, found.evidence_for, "none")
     shown = [sign for sign in cited if sign]
     left_out = [
         min(facts, key=lambda sign: sign.time)
@@ -193,23 +217,21 @@ def support(case: Case, cause: ClaimedCause) -> Confirmation:
     ]
     reasons = [f"{sign.id} shows it. {sign.fact}" for sign in shown]
     reasons += [f"The answer does not cite {s.id}. {s.fact}" for s in left_out]
-    return Confirmation(
-        mark="supported",
-        reason=" ".join(reasons),
-        evidence=[
-            *(sign.cite() for sign in shown + left_out),
-            *(c for c in found.evidence_for if c.kind == "circumstantial"),
-            *found.evidence_against,
-        ],
-    )
+    evidence = [
+        *(sign.cite() for sign in shown + left_out),
+        *(c for c in found.evidence_for if c.kind == "circumstantial"),
+        *found.evidence_against,
+    ]
+    citations = "partial" if left_out else "complete"
+    return marked(cause, "supported", " ".join(reasons), evidence, citations)
 
 
 def confirm(case: Case, cause: ClaimedCause) -> Confirmation:
     try:
         if against := contradictions(case, cause):
             reason = " ".join(citation.fact for citation in against)
-            return Confirmation(mark="not confirmed", reason=reason, evidence=against)
+            return marked(cause, "not confirmed", reason, against)
         return support(case, cause)
     except ValueError as error:
         reason = f"A record cannot be read: {error}"
-        return Confirmation(mark="not checked", reason=reason, evidence=[])
+        return marked(cause, "not checked", reason, [])

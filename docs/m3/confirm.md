@@ -13,7 +13,18 @@
 | `not confirmed` | A record contradicts the claim |
 | `not checked` | Neither. That nothing was found is no contradiction |
 
-The mark, its reason and the records that decided it are saved and shown beside the cause. **The words of the model are never changed,** and nobody may act on a cause that is not confirmed.
+**Who brought a record is never mixed.** `cited` has the records that the model cited for this cause, `added` has those that only the check found. **Whether the citations are complete is a result of its own:**
+
+| `citations` | The answer cites a record for |
+|---|---|
+| `complete` | each fact that its cause needs |
+| `partial` | one of two. The check added the other, and the reason names it |
+| `none` | no fact, although the records show the cause. The mark is then `not checked` |
+| empty | nobody knows, because the rules did not find this cause |
+
+So a cause can be `supported` with `partial` citations. The first says that the cause holds, the second how much of the proof the model brought itself.
+
+The mark, its reason and the records are saved and shown beside the cause. **The words of the model are never changed,** and nobody may act on a cause that is not confirmed.
 
 ## What contradicts a claim
 
@@ -35,9 +46,10 @@ Why 10 seconds: a release works at once in this shop, which gets about ten check
 | `181688`, single call and tool loop: `provider_timeout`, begun by `ev-03672` | not confirmed, both | `ev-21330`: 125 of 394 checkouts had failed before |
 | `4b9db0`, single call: `pool_starvation`, begun by the right release | not confirmed | `ev-03341`: the statement itself took 1,314 ms |
 | `4b9db0`, tool loop: `pool_starvation`, begun by `ev-00840` | not confirmed | The same, and `ev-09730`: all was well for 16 s after |
-| The six right ones: `786ab8`, `be53fc` three times, `2ef032` twice | supported, all | |
+| `786ab8`, `2ef032` twice: right | supported | Citations complete |
+| `be53fc` three times: right | supported | Citations **partial**: the check added the kept connection |
 
-**The clearest example:** the answers for `be53fc` and `4b9db0` cite the same kind of log, "every database connection was taken". One is right and one is wrong. The citation cannot tell them apart, only the traces can. The right one does not cite such a trace, so its mark names the record that is missing.
+**The clearest example:** the answers for `be53fc` and `4b9db0` cite the same kind of log, "every database connection was taken". One is right and one is wrong. The citation cannot tell them apart, only the traces can. The right one does not cite such a trace, so its citations are `partial`.
 
 ## Every possible claim
 
@@ -53,7 +65,16 @@ If the 24 right claims cite only the release, all of them are `not checked`. The
 ## Limits
 
 - **It is as good as the rules.** A cause that they do not know, `other`, can be contradicted by its time but never supported. A model that finds more than the rules gets `not checked`.
-- **"At least one record" is a choice.** Pool starvation needs two facts. If the answer cites one of them, the code finds the other and says that it was not cited. Asking for both would have taken the mark from three right answers of M2.
+- **"At least one record" is a decision of the user.** Pool starvation needs two facts. One may come from the check, and then the citations are `partial`.
 - **Only the cause and the release are checked.** Not the sentences, the evidence against, the next step, or the verdicts `healthy` and `insufficient_evidence`. So the three weak sentences in [claude-desktop.md](claude-desktop.md) would not be found.
-- **A fault that grows slowly,** like a memory leak, would be called `not confirmed` after 10 good seconds. This shop has none.
 - **Traces are a sample.** If two database faults happen at once and only one is in it, the other is wrongly contradicted. No recorded case has both.
+
+## Faults that begin slowly
+
+The check assumes that a release works at once. That is true for the four faults of this shop. **It is not true for every fault:** a memory leak, a table that grows, a cache that empties or a job that runs once an hour can hurt long after the release that caused them.
+
+- **What would go wrong:** the checkouts are well for more than 10 seconds, so the right release is marked `not confirmed`. This is a false contradiction and worse than `not checked`.
+- **For which claims:** all, also for the cause `other`, because the time is checked for every cause.
+- **The rules have the same limit.** They accept only trouble that begins within 30 seconds.
+- **What is not known:** how often this happens. No recorded case has such a fault, so nothing here was measured.
+- **Before using it on another system:** the 10 seconds must be chosen again from its own faults. If slow ones are possible, good checkouts after a release should give `not checked`.

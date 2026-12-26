@@ -66,7 +66,7 @@ def without(case, *sources):
 
 
 def ids(result):
-    return {citation.evidence_id for citation in result.evidence}
+    return {citation.evidence_id for citation in result.cited + result.added}
 
 
 # --- The saved answers of M2
@@ -146,6 +146,82 @@ def test_it_says_which_decisive_record_was_not_cited():
     assert kept.id in ids(result)
     whole = confirm(case, claim(cause.name, cause.trigger, *everything(case)))
     assert "does not cite" not in whole.reason
+
+
+# --- Who brought a record, and whether the answer cites all that it needs
+
+
+@pytest.mark.parametrize("name", CASES)
+def test_evidence_of_the_model_and_of_the_check_are_never_mixed(name):
+    case = CASES[name]
+    for cause in NAMES:
+        for change in changes(case):
+            for few in (everything(case)[::2], [change.id]):
+                result = confirm(case, claim(cause, change.id, *few))
+                own = {*few, change.id}
+                assert all(c.evidence_id in own for c in result.cited)
+                assert not any(c.evidence_id in own for c in result.added)
+
+
+@pytest.mark.parametrize(
+    ("file", "citations"),
+    [
+        ("loop-1/case-20261226-131329-be53fc-tools", "partial"),
+        ("runs/case-20261226-131329-be53fc-single", "partial"),
+        ("runs/case-20261226-131329-be53fc-tools", "partial"),
+        ("runs/case-20261226-131329-786ab8-single", "complete"),
+        ("runs/case-20261226-131608-2ef032-single", "complete"),
+        ("runs/case-20261226-131608-2ef032-tools", "complete"),
+        ("runs/case-20261226-131831-181688-single", None),
+        ("runs/case-20261226-132107-4b9db0-tools", None),
+    ],
+)
+def test_support_and_complete_citations_are_two_results(file, citations):
+    """Pool starvation needs two facts. These answers cite one, the check adds one."""
+    case_id, cause = saved_cause(file)
+    result = confirm(CASES[case_id], cause)
+
+    assert result.citations == citations
+    if citations == "partial":
+        assert result.mark == "supported"
+        assert any(c.kind == "direct" for c in result.cited)
+        assert any(c.kind == "direct" for c in result.added)
+
+
+@pytest.mark.parametrize("name", DIAGNOSED)
+def test_citations_are_complete_only_if_the_answer_brings_each_fact(name):
+    case, [cause, *_] = CASES[name], FOUND[name]
+
+    whole = confirm(case, claim(cause.name, cause.trigger, *everything(case)))
+    bare = confirm(case, claim(cause.name, cause.trigger, cause.trigger))
+
+    assert (whole.mark, whole.citations, whole.added) == ("supported", "complete", [])
+    assert (bare.mark, bare.citations) == ("not checked", "none")
+
+
+def test_the_model_can_cite_the_record_that_contradicts_it():
+    case_id, cause = saved_cause("runs/case-20261226-131831-181688-single")
+    result = confirm(CASES[case_id], cause)
+
+    assert result.mark == "not confirmed"
+    assert [c.evidence_id for c in result.cited] == ["ev-00019"]
+    assert [c.evidence_id for c in result.added] == ["ev-21330"]
+
+
+def test_not_supported_and_contradicted_are_never_the_same():
+    """A claim without support has no record against it, and says what is missing."""
+    seen = set()
+    for name, case in CASES.items():
+        for cause in (*NAMES, "other"):
+            for change in changes(case):
+                result = confirm(case, claim(cause, change.id, change.id))
+                seen.add(result.mark)
+                if result.mark == "not confirmed":
+                    assert result.citations is None, name
+                    assert result.cited + result.added
+                else:
+                    assert result.reason
+    assert seen == {"not confirmed", "not checked"}
 
 
 # --- An existing ID alone is never support
@@ -246,7 +322,7 @@ def test_r6_slow_statements_and_kept_connections_are_told_apart(name):
 
     assert result.mark == "not confirmed"
     says = "itself took" if cause.name == "slow_query" else "kept its connection"
-    assert says in result.evidence[0].fact
+    assert says in result.reason
 
 
 def test_r6_both_can_happen_and_then_neither_excludes_the_other():
@@ -485,8 +561,14 @@ def test_every_cause_has_its_own_mark(tmp_path):
     assert second.splitlines()[1].startswith("  SUPPORTED by plain code: ")
     assert first.splitlines()[0].endswith(right["description"])
     records = text.partition("\nCited records")[2]
-    [against] = found.support[0].evidence
-    assert f"\n    {against.evidence_id} direct" in first
+    [against] = found.support[0].added
+    # The reader sees who brought a record: the model, or the check.
+    assert f"  Added by plain code\n    {against.evidence_id} direct" in first
+    assert "Cited by the model" not in first
+    assert "  Cited by the model\n    ev-03388 direct" in second
+    assert "  Added by plain code\n    ev-08334 circumstantial" in second
+    assert "Citations: complete" in second
+    assert "Citations:" not in first
     assert against.evidence_id in records  # Also if the model did not cite it.
     assert "Nobody may act on a cause that is not confirmed" in text
 

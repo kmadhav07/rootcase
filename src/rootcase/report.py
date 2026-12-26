@@ -113,10 +113,14 @@ def with_facts(case: Case, answer: Answer) -> Diagnosis:
 
 
 def render_support(result: Confirmation) -> list[str]:
-    return [
-        f"  {result.mark.upper()} by plain code: {result.reason}",
-        *render_citations(result.evidence, "    "),
-    ]
+    lines = [f"  {result.mark.upper()} by plain code: {result.reason}"]
+    if result.citations:
+        lines.append(f"  Citations: {result.citations}")
+    if result.cited:
+        lines += ["  Cited by the model", *render_citations(result.cited, "    ")]
+    if result.added:
+        lines += ["  Added by plain code", *render_citations(result.added, "    ")]
+    return lines
 
 
 def render_diagnosis(
@@ -137,7 +141,7 @@ def render_diagnosis(
     for number, cause in enumerate(diagnosis.causes):
         cited += cause.evidence_for + cause.evidence_against
         marked = support[number : number + 1]
-        cited += [citation for result in marked for citation in result.evidence]
+        cited += [c for result in marked for c in result.cited + result.added]
         lines += [
             "",
             f"Cause: {cause.name}. {cause.description}",
