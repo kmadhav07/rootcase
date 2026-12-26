@@ -280,6 +280,42 @@ def test_an_error_after_the_charge_is_looked_up(checkout, wire, test_database):
     assert ledger(test_database)[len(before) :] == [body["amount_minor"]]
 
 
+def test_a_connection_that_was_idle_for_long_is_not_used_again(test_database):
+    """A server closes idle connections after five seconds.
+
+    If Orders used one at that very moment, the request would get lost in a healthy
+    shop. This Payments loses every request on a connection that was idle for so long.
+    """
+
+    class ClosesIdleConnections(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+        last = None
+
+        def do_POST(self):
+            self.rfile.read(int(self.headers["Content-Length"]))
+            if self.last and time.monotonic() - self.last > 2.5:
+                self.close_connection = True
+                return
+            self.last = time.monotonic()
+            self.send_response(200)
+            answer = b'{"status": "charged"}'
+            self.send_header("Content-Length", str(len(answer)))
+            self.end_headers()
+            self.wfile.write(answer)
+
+        def log_message(self, *_):
+            pass
+
+    with Server(("127.0.0.1", 0), ClosesIdleConnections) as server:
+        Thread(target=server.serve_forever, daemon=True).start()
+        address = f"http://127.0.0.1:{server.server_port}"
+        with running("orders", test_database, address) as (_, orders):
+            assert call(f"{orders}/checkout", new_checkout())[0] == 201
+            time.sleep(3)
+            assert call(f"{orders}/checkout", new_checkout())[0] == 201
+        server.shutdown()
+
+
 # --- Retries after a lost response
 
 

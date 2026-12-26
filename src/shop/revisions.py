@@ -43,15 +43,12 @@ REVISIONS = {
 
 
 def diff(old: dict[str, str], new: dict[str, str]) -> list[str]:
-    lines = []
-    for name in sorted(old | new):
-        if name not in new:
-            lines.append(f"{name}: removed")
-        elif name not in old:
-            lines.append(f"{name}: added {new[name]}")
-        elif old[name] != new[name]:
-            lines.append(f"{name}: {old[name]} -> {new[name]}")
-    return lines
+    """Every revision of a service has the same settings, so only values can differ."""
+    return [
+        f"{name}: {old[name]} -> {new[name]}"
+        for name in sorted(old)
+        if old[name] != new[name]
+    ]
 
 
 class Switch(BaseModel):
@@ -61,8 +58,6 @@ class Switch(BaseModel):
 def allow_switching(app: FastAPI, telemetry: Telemetry) -> None:
     """Add POST /revision. It stands in for a real deployment, without a restart."""
     revisions = REVISIONS[telemetry.service]
-    if telemetry.revision not in revisions:
-        raise ValueError(f"unknown revision {telemetry.revision!r}")
 
     @app.post("/revision")
     def switch(wanted: Switch) -> dict[str, str]:

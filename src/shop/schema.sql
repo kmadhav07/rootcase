@@ -2,14 +2,15 @@
 -- Tables get their other columns together with the tests that need them.
 
 -- One role for each service. They own nothing: they can only do what is granted below.
+-- unique_violation: another database on this server is creating the same role right now.
 DO $$ BEGIN
     CREATE ROLE orders_app LOGIN;
-EXCEPTION WHEN duplicate_object THEN NULL;
+EXCEPTION WHEN duplicate_object OR unique_violation THEN NULL;
 END $$;
 
 DO $$ BEGIN
     CREATE ROLE payments_app LOGIN;
-EXCEPTION WHEN duplicate_object THEN NULL;
+EXCEPTION WHEN duplicate_object OR unique_violation THEN NULL;
 END $$;
 
 CREATE SCHEMA IF NOT EXISTS orders;

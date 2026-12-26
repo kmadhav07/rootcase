@@ -14,6 +14,9 @@ for (const status of [0, 201, 402, 409, 422, 500, 503, 504]) {
 const other = new Counter('status_other');
 
 export const options = {
+  // Every customer has a connection of their own. Shared ones sit idle for just as long
+  // as the server keeps them open, and a request on a closing connection gets lost.
+  noConnectionReuse: true,
   scenarios: {
     checkouts: {
       executor: 'constant-arrival-rate',

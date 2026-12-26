@@ -17,7 +17,6 @@ import socket
 import subprocess
 import sys
 import time
-import urllib.error
 import urllib.request
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -48,16 +47,12 @@ def request(url: str, body: dict | None = None) -> dict:
         return json.load(answer)
 
 
-def wait_for(url: str, body: dict | None = None, seconds: int = 30) -> None:
-    deadline = time.monotonic() + seconds
-    while True:
-        try:
-            request(url, body)
-            return
-        except OSError as error:
-            if time.monotonic() > deadline:
-                raise RuntimeError(f"{url} did not start: {error}") from error
-            time.sleep(0.1)
+def answers(url: str, body: dict | None = None) -> bool:
+    try:
+        request(url, body)
+    except OSError:
+        return False
+    return True
 
 
 class Shop:
@@ -80,7 +75,6 @@ class Shop:
             "SHOP_DATABASE": f"host=127.0.0.1 port={self.ports['postgres']} dbname=shop",
             "SHOP_COLLECTOR": self.url("collector"),
             "SHOP_PAYMENTS": self.url("payments"),
-            "SHOP_ENVIRONMENT": environment,
         }
 
     def url(self, name: str) -> str:
@@ -113,7 +107,7 @@ class Shop:
 
     def start(self) -> None:
         self.compose("up", "-d", "--wait")
-        wait_for(f"{self.url('collector')}/v1/logs", {"resourceLogs": []})
+        self.wait_until_healthy("collector", "/v1/logs", {"resourceLogs": []})
         database.apply_schema(self.settings["SHOP_DATABASE"])
         for name in ("payments", "orders"):
             command = [sys.executable, "-m", "uvicorn", f"shop.{name}:app"]
@@ -124,7 +118,21 @@ class Shop:
                 [*command, "--port", port, "--header", f"X-Shop:{self.environment}"],
             )
         for name in ("payments", "orders"):
-            wait_for(f"{self.url(name)}/health")
+            self.wait_until_healthy(name)
+
+    def wait_until_healthy(
+        self, name: str, path: str = "/health", body: dict | None = None
+    ) -> None:
+        deadline = time.monotonic() + 30
+        while not answers(self.url(name) + path, body):
+            process = self.processes.get(name)
+            if process and process.poll() is not None:
+                # Its log is deleted with the folder, so say now what went wrong.
+                log = (self.folder / f"{name}.log").read_text()
+                raise RuntimeError(f"{name} stopped: {log[-1000:].strip()}")
+            if time.monotonic() > deadline:
+                raise RuntimeError(f"{name} did not start")
+            time.sleep(0.1)
 
     def stop(self, name: str) -> None:
         """Let it finish its open requests, but not forever."""
@@ -240,13 +248,21 @@ def sleep_until(moment: float) -> None:
     time.sleep(max(0.0, moment - time.time()))
 
 
-def measure(shop: Shop, seconds: int, rate: int, steps: list) -> dict:
-    """Send the load, deploy, and note how long the file is at the cutoff."""
-    summary = shop.folder / "k6.json"
-    start = round(time.time() + 1, 3)
-    cutoff = start + seconds
+def length_at(cutoff: float, file: Path) -> int:
+    """What has arrived by the cutoff is all that anyone could have known then."""
+    sleep_until(cutoff)
+    length = file.stat().st_size
+    late = time.time() - cutoff
+    if late > 0.5:  # A slow deployment or a sleeping computer.
+        raise RuntimeError(f"the length was read {late:.1f} s after the cutoff")
+    return length
+
+
+def load_command(
+    orders: str, rate: int, seconds: int, cutoff: float, summary: Path
+) -> list[str]:
     settings = {
-        "ORDERS": shop.url("orders"),
+        "ORDERS": orders,
         "RATE": rate,
         "SECONDS": seconds,
         "CUTOFF_MS": round(cutoff * 1000),
@@ -255,20 +271,30 @@ def measure(shop: Shop, seconds: int, rate: int, steps: list) -> dict:
     command = ["k6", "run", "--quiet", "--no-usage-report"]
     for name, value in settings.items():
         command += ["-e", f"{name}={value}"]
+    return [*command, str(Path(__file__).with_name("load.js"))]
+
+
+def measure(shop: Shop, seconds: int, rate: int, steps: list) -> dict:
+    """Send the load, deploy, and note how long the file is at the cutoff."""
+    summary = shop.folder / "k6.json"
+    start = round(time.time() + 1, 3)
+    cutoff = start + seconds
+    command = load_command(shop.url("orders"), rate, seconds, cutoff, summary)
 
     with watching_memory(shop) as highest:
         sleep_until(start)
-        shop.run("k6", [*command, str(Path(__file__).with_name("load.js"))])
+        shop.run("k6", command)
         print(f"sending {rate} checkouts a second for {seconds} s", flush=True)
         deployments = []
         for after, service, revision in steps:
             sleep_until(start + after)
             answer = request(f"{shop.url(service)}/revision", {"revision": revision})
             deployments.append({"service": service, **answer})
-        sleep_until(cutoff)
-        # What has arrived by now is all that anyone could have known at the cutoff.
-        bytes_at_cutoff = shop.telemetry.stat().st_size
+        bytes_at_cutoff = length_at(cutoff, shop.telemetry)
 
+    unknown = {"collector", "k6", "orders", "payments", "postgres"} - set(highest)
+    if unknown:
+        raise RuntimeError(f"memory was not measured: {', '.join(sorted(unknown))}")
     if shop.processes["k6"].wait(timeout=60):
         raise RuntimeError(f"k6 failed: {(shop.folder / 'k6.log').read_text()}")
     load = json.loads(summary.read_text())
@@ -291,26 +317,33 @@ def capture(
     """Return the new folder. If anything goes wrong, no folder is left."""
     name = f"{datetime.now(UTC):%Y%m%d-%H%M%S}-{uuid4().hex[:6]}"
     partial = parent / f".partial-{name}"
-    partial.mkdir(parents=True)
-    shop = Shop(f"shop-{name}", partial)
-    print(f"starting {shop.environment}", flush=True)
     try:
-        shop.start()
-        facts = measure(shop, seconds, rate, plan(revision, at))
-        shop.stop("orders")
-        shop.stop("payments")
-        shop.compose("stop", "collector")  # It writes what it still holds.
-        shop.save_ledger()
-        (partial / "capture.json").write_text(json.dumps(facts, indent=2) + "\n")
-        folder = parent / f"capture-{name}"
-        partial.rename(folder)
-        return folder
-    finally:
-        # A second Ctrl-C must not stop the cleaning.
-        for number in (signal.SIGINT, signal.SIGTERM):
-            signal.signal(number, signal.SIG_IGN)
-        shop.clean_up()
+        partial.mkdir(parents=True)
+        shop = Shop(f"shop-{name}", partial)
+        print(f"starting {shop.environment}", flush=True)
+        try:
+            shop.start()
+            facts = measure(shop, seconds, rate, plan(revision, at))
+            shop.stop("orders")
+            shop.stop("payments")
+            shop.compose("stop", "collector")  # It writes what it still holds.
+            shop.save_ledger()
+            (partial / "capture.json").write_text(json.dumps(facts, indent=2) + "\n")
+        finally:
+            # From here on, Ctrl-C must not stop the cleaning.
+            for number in (signal.SIGINT, signal.SIGTERM):
+                signal.signal(number, signal.SIG_IGN)
+            first_error = sys.exception()
+            try:
+                shop.clean_up()
+            except RuntimeError as error:
+                if first_error is None:
+                    raise
+                print(f"cleaning up failed too: {error}", file=sys.stderr)
+        return partial.rename(parent / f"capture-{name}")
+    except BaseException:
         shutil.rmtree(partial, ignore_errors=True)
+        raise
 
 
 def interrupt(*_) -> None:
@@ -340,7 +373,12 @@ def main() -> int:
     except KeyboardInterrupt:
         print("interrupted: everything was cleaned up", file=sys.stderr)
         return 130
-    except (RuntimeError, OSError, urllib.error.URLError, psycopg.Error) as error:
+    except (
+        RuntimeError,
+        OSError,
+        subprocess.SubprocessError,
+        psycopg.Error,
+    ) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
     print(f"captured {folder}")
