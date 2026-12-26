@@ -46,8 +46,8 @@
         "Card data and customer IDs are not in the sealed case"
       ],
       "verify": "uv run pytest tests/test_capture.py tests/test_sealing.py",
-      "passes": false,
-      "evidence": null
+      "passes": true,
+      "evidence": "26 December 2026: 'uv run pytest tests/test_capture.py tests/test_sealing.py' is part of the full run, in which all 537 tests passed. A capture now also saves orders, their history, the payment events and the ledger, one file each, with order IDs and the times of the database. rootcase/snapshot.py works out each order at any moment from those times alone; the final state is not even saved. In a real capture some orders changed after the cutoff and are still seen as pending. The capture gives each service run its ID before it starts, lists it, and sealing rejects a listed run without records, and a run that is not listed. No customer ID, checkout key or card is in those files, and none was found in any file of a real sealed case. Found on the way and fixed: payment times were the start of the transaction, not the moment of the payment. Docker's clock is compared with the Mac's at the cutoff, and a capture is refused if they differ by more than half a second. Six deliberate faults were each caught. Limits: a change is timed a moment before its commit; the clocks may still differ by up to half a second, and the difference is written in capture.json; captures made before today cannot be sealed again, but their sealed cases still load."
     },
     {
       "id": "M2-04",

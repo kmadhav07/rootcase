@@ -105,7 +105,10 @@ class Capture:
             "cutoff": f"2026-01-01T00:00:{SECONDS}.000Z",
             "bytes_at_cutoff": len(b"".join(self.lines[: self.cutoff_line]))
             + extra_bytes,
-            "services": ["orders", "payments"],
+            "runs": [
+                {"service": "orders", "run": "orders-run"},
+                {"service": "payments", "run": "payments-run"},
+            ],
             "deployments": [],
             "load": {
                 "finished": self.requests,
@@ -320,6 +323,27 @@ def test_a_different_count_than_k6_rejects_the_capture(capture, cases):
     assert_rejected(capture.save(load=load), cases, "k6 sent 2 checkouts")
 
 
+def test_a_run_that_left_no_trace_at_all_rejects_the_capture(capture, cases):
+    """The other run of the same service is complete, so its numbers cannot show it."""
+    capture.checkout(1, "a")
+    runs = [
+        {"service": "orders", "run": "orders-run"},
+        {"service": "orders", "run": "lost-run"},
+        {"service": "payments", "run": "payments-run"},
+    ]
+
+    reason = "orders, run lost-run: no records at all"
+    assert_rejected(capture.save(runs=runs), cases, reason)
+
+
+def test_a_run_that_the_capture_did_not_start_rejects_it(capture, cases):
+    capture.checkout(1, "a")
+    runs = [{"service": "orders", "run": "orders-run"}]
+
+    reason = "payments, run payments-run: not started by this capture"
+    assert_rejected(capture.save(runs=runs), cases, reason)
+
+
 def test_a_file_that_is_shorter_than_at_the_cutoff_is_rejected(capture, cases):
     capture.checkout(1, "a")
 
@@ -503,3 +527,7 @@ def test_a_real_capture_can_be_sealed(tmp_path):
     assert 0 < orders.payload["status_504"] <= load["statuses"]["504"]
     assert any("arrived too late" in gap for gap in case.manifest.known_gaps)
     assert Path(sealed).name.startswith("case-")
+    for file in sealed.iterdir():
+        text = file.read_text()
+        for private in ("customer-", "checkout-", "test_ok", "test_declined"):
+            assert private not in text, file.name

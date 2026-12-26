@@ -26,12 +26,37 @@ from threading import Event, Thread
 from uuid import uuid4
 
 import psycopg
+from psycopg.rows import dict_row
 
 from shop import database
 from shop.revisions import REVISIONS
 
 ROOT = Path(__file__).parents[2]
 SAMPLE_EVERY = 5  # Seconds between two memory samples.
+CLOCKS_MAY_DIFFER = (
+    0.5  # Seconds. Much less than the 2 s that Orders waits for Payments.
+)
+# One file for each table, without card data and customer IDs, and without the state that
+# an order had in the end: only the history can say what it was at the cutoff.
+TABLES = {
+    "orders": """
+        SELECT id::text AS order_id, amount_minor, currency
+        FROM orders.orders ORDER BY created_at, id
+    """,
+    "history": """
+        SELECT order_id::text, state, since FROM orders.history ORDER BY id
+    """,
+    "payments": """
+        SELECT operation_id::text, order_id::text, kind, amount_minor, currency,
+               created_at AS at
+        FROM payments.events ORDER BY id
+    """,
+    "ledger": """
+        SELECT operation_id::text, order_id::text, amount_minor, currency,
+               created_at AS at
+        FROM payments.ledger ORDER BY id
+    """,
+}
 
 
 def free_port() -> int:
@@ -67,6 +92,7 @@ class Shop:
             for name in ("postgres", "collector", "orders", "payments")
         }
         self.processes: dict[str, subprocess.Popen] = {}
+        self.runs: list[dict[str, str]] = []  # Every start of a service.
         self.settings = {
             "SHOP_DATABASE_PORT": str(self.ports["postgres"]),
             "SHOP_COLLECTOR_PORT": str(self.ports["collector"]),
@@ -95,11 +121,11 @@ class Shop:
             raise RuntimeError(f"docker compose {command[0]}: {done.stderr.strip()}")
         return done.stdout
 
-    def run(self, name: str, command: list[str]) -> None:
+    def run(self, name: str, command: list[str], **settings: str) -> None:
         with (self.folder / f"{name}.log").open("w") as log:
             self.processes[name] = subprocess.Popen(
                 command,
-                env=os.environ | self.settings,
+                env=os.environ | self.settings | settings,
                 stdout=log,
                 stderr=log,
                 start_new_session=True,
@@ -110,15 +136,19 @@ class Shop:
         self.wait_until_healthy("collector", "/v1/logs", {"resourceLogs": []})
         database.apply_schema(self.settings["SHOP_DATABASE"])
         for name in ("payments", "orders"):
-            command = [sys.executable, "-m", "uvicorn", f"shop.{name}:app"]
-            port = str(self.ports[name])
-            # The title makes the process findable. uvicorn itself ignores it.
-            self.run(
-                name,
-                [*command, "--port", port, "--header", f"X-Shop:{self.environment}"],
-            )
+            self.start_service(name)
         for name in ("payments", "orders"):
             self.wait_until_healthy(name)
+
+    def start_service(self, name: str) -> None:
+        command = [sys.executable, "-m", "uvicorn", f"shop.{name}:app"]
+        command += ["--port", str(self.ports[name])]
+        # The title makes the process findable. uvicorn itself ignores it.
+        command += ["--header", f"X-Shop:{self.environment}"]
+        # Listed before it starts, so a run that never sends anything is missed.
+        run = str(uuid4())
+        self.runs.append({"service": name, "run": run})
+        self.run(name, command, SHOP_RUN=run)
 
     def wait_until_healthy(
         self, name: str, path: str = "/health", body: dict | None = None
@@ -147,26 +177,28 @@ class Shop:
             process.wait()
             raise RuntimeError(f"{name} did not stop") from None
 
-    def save_ledger(self) -> None:
-        with (
-            psycopg.connect(
-                self.settings["SHOP_DATABASE"], user="payments_app"
-            ) as connection,
-            (self.folder / "ledger.jsonl").open("w") as file,
-        ):
-            rows = connection.execute(
-                """
-                SELECT operation_id::text, amount_minor, currency
-                FROM payments.ledger ORDER BY id
-                """
-            )
-            for operation_id, amount_minor, currency in rows:
-                row = {
-                    "operation_id": operation_id,
-                    "amount_minor": amount_minor,
-                    "currency": currency,
-                }
-                file.write(json.dumps(row) + "\n")
+    def save_tables(self) -> None:
+        address = self.settings["SHOP_DATABASE"]
+        for name, query in TABLES.items():
+            # No service may read the tables of the other one.
+            with (
+                psycopg.connect(
+                    address, user=database.ADMIN, row_factory=dict_row
+                ) as connection,
+                (self.folder / f"{name}.jsonl").open("w") as file,
+            ):
+                for row in connection.execute(query):
+                    file.write(json.dumps(row, default=datetime.isoformat) + "\n")
+
+    def clock_ahead(self) -> float:
+        """Seconds. The database must have the time that sets the cutoff."""
+        address = self.settings["SHOP_DATABASE"]
+        with psycopg.connect(address, user="orders_app") as connection:
+            before = time.time()
+            [database_time] = connection.execute(
+                "SELECT extract(epoch FROM clock_timestamp())::float8"
+            ).fetchone()
+            return same_clock(database_time, (before + time.time()) / 2)
 
     def clean_up(self) -> None:
         for process in self.processes.values():
@@ -174,6 +206,15 @@ class Shop:
                 process.kill()
                 process.wait()
         self.compose("down", "-v")
+
+
+def same_clock(database_time: float, own_time: float) -> float:
+    ahead = database_time - own_time
+    if abs(ahead) > CLOCKS_MAY_DIFFER:
+        raise RuntimeError(
+            f"the database's clock is {ahead:+.1f} s off. Restarting Docker sets it"
+        )
+    return ahead
 
 
 def megabytes(text: str) -> float:
@@ -291,6 +332,7 @@ def measure(shop: Shop, seconds: int, rate: int, steps: list) -> dict:
             answer = request(f"{shop.url(service)}/revision", {"revision": revision})
             deployments.append({"service": service, **answer})
         bytes_at_cutoff = length_at(cutoff, shop.telemetry)
+        clock_ahead = shop.clock_ahead()
 
     unknown = {"collector", "k6", "orders", "payments", "postgres"} - set(highest)
     if unknown:
@@ -304,7 +346,8 @@ def measure(shop: Shop, seconds: int, rate: int, steps: list) -> dict:
         "start": iso(start),
         "cutoff": iso(cutoff),
         "bytes_at_cutoff": bytes_at_cutoff,
-        "services": ["orders", "payments"],
+        "database_clock_ahead_s": round(clock_ahead, 3),
+        "runs": shop.runs,
         "deployments": deployments,
         "load": {"rate": rate, **load},
         "highest_memory_mb": dict(sorted(highest.items())),
@@ -327,7 +370,7 @@ def capture(
             shop.stop("orders")
             shop.stop("payments")
             shop.compose("stop", "collector")  # It writes what it still holds.
-            shop.save_ledger()
+            shop.save_tables()
             (partial / "capture.json").write_text(json.dumps(facts, indent=2) + "\n")
         finally:
             # From here on, Ctrl-C must not stop the cleaning.

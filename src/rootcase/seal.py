@@ -48,6 +48,11 @@ class Load(BaseModel):
     not_sent: NonNegativeInt
 
 
+class Run(BaseModel):
+    service: str
+    run: str
+
+
 class Capture(BaseModel):
     """What the sealer needs from capture.json. The rest says what was done."""
 
@@ -55,7 +60,7 @@ class Capture(BaseModel):
     start: AwareDatetime
     cutoff: AwareDatetime
     bytes_at_cutoff: NonNegativeInt
-    services: list[str]
+    runs: list[Run]  # Every start of a service.
     load: Load
 
 
@@ -76,7 +81,17 @@ def check_complete(raw: bytes, capture: Capture) -> list[Record]:
     except ValueError as error:
         raise Rejected(f"telemetry.jsonl {error}") from error
 
-    reasons = find_gaps(records, set(capture.services))
+    started = {(run.service, run.run) for run in capture.runs}
+    seen_runs = {(record.service, record.run) for record in records}
+    reasons = [
+        f"{service}, run {run}: no records at all"
+        for service, run in sorted(started - seen_runs)
+    ]
+    reasons += [
+        f"{service}, run {run}: not started by this capture"
+        for service, run in sorted(seen_runs - started)
+    ]
+    reasons += find_gaps(records, set())  # Every service has a run in the list above.
     sent = capture.load.finished + capture.load.open_at_cutoff
     seen = sum(is_checkout_start(record) for record in records)
     if seen != sent:

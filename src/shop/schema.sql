@@ -67,7 +67,7 @@ CREATE TABLE IF NOT EXISTS payments.events (
     amount_minor bigint NOT NULL CHECK (amount_minor > 0),
     currency text NOT NULL CHECK (currency IN ('INR', 'USD')),
     card text NOT NULL,
-    created_at timestamptz NOT NULL DEFAULT now()
+    created_at timestamptz NOT NULL DEFAULT clock_timestamp()
 );
 
 -- One request and one outcome for each operation, however many callers arrive at once.
@@ -84,7 +84,7 @@ CREATE TABLE IF NOT EXISTS payments.ledger (
     order_id uuid NOT NULL, -- Not unique: two charges for one order must show up here.
     amount_minor bigint NOT NULL CHECK (amount_minor > 0),
     currency text NOT NULL CHECK (currency IN ('INR', 'USD')),
-    created_at timestamptz NOT NULL DEFAULT now()
+    created_at timestamptz NOT NULL DEFAULT clock_timestamp()
 );
 
 CREATE OR REPLACE FUNCTION public.refuse_change() RETURNS trigger
