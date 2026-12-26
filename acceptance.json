@@ -154,8 +154,8 @@
         "Rules never read labels, the network or an LLM"
       ],
       "verify": "uv run pytest tests/test_rules.py",
-      "passes": false,
-      "evidence": null
+      "passes": true,
+      "evidence": "26 December 2026: 'uv run pytest tests/test_rules.py' gives '39 passed', and the full suite has 472 passing tests. case-001: diagnosed, provider_timeout, trigger ev-014, with five citations and the fact each one shows. case-002: healthy, citing all eight request windows. case-003: insufficient_evidence, because no M1 rule knows that fault; its label is unchanged. This is a limit of the rules. Ten edited copies of case-001 each lose or change one fact, and none is diagnosed. A case in the sealer's own format is diagnosed as well. Six deliberate faults in throwaway copies were each caught. The thresholds and their reasons are at the top of src/rootcase/rules.py and are committed before the fresh captures of M1-12. Limits: the rule needs one full window of request metrics from before the deployment. My first real capture, which switched the revision after 20 seconds, therefore gives insufficient_evidence although the timeouts are cited; no threshold was changed for it. The rule needs a trace of a timed-out request, logs alone are not enough. The link between the deployment and the fault is timing only, so it is marked circumstantial."
     },
     {
       "id": "M1-11",
