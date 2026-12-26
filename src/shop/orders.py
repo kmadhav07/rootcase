@@ -18,9 +18,13 @@ from pydantic import Field
 
 from shop import database
 from shop.money import Payment
+from shop.telemetry import Telemetry, observe, trace_header
 
 Name = Annotated[str, Field(pattern=r"^[A-Za-z0-9_-]{1,64}$")]
 STATES = {"charged": "confirmed", "declined": "declined"}
+PATIENCE = 2  # Seconds to wait for Payments.
+
+telemetry = Telemetry("orders", os.environ.get("SHOP_REVISION", "ord-r1"))
 
 
 class Checkout(Payment):
@@ -40,33 +44,20 @@ async def life(app: FastAPI):
     address = os.environ.get("SHOP_PAYMENTS", "http://127.0.0.1:8002")
     with (
         database.pool("orders", role="orders_app") as app.state.database,
-        httpx.Client(base_url=address, timeout=2) as app.state.payments,
+        httpx.Client(base_url=address, timeout=PATIENCE) as app.state.payments,
+        telemetry.sending(),
     ):
         yield
 
 
 app = FastAPI(lifespan=life)
-
-
-@app.middleware("http")
-async def log_first(request: Request, call_next):
-    """Runs before anything can fail, so the request is visible whatever happens next.
-
-    The customer and the checkout key are private and are never logged.
-    """
-    record = {
-        "event": "started",
-        "request_id": str(uuid4()),
-        "method": request.method,
-        "path": request.url.path,
-    }
-    print(json.dumps(record), flush=True)
-    return await call_next(request)
+observe(app, telemetry)
 
 
 @app.exception_handler(psycopg.OperationalError)
 def database_unavailable(request: Request, error: psycopg.OperationalError):
     """The card may already be charged, so this never says that the payment failed."""
+    telemetry.log("database unavailable", "ERROR", error=type(error).__name__)
     detail = "not confirmed: the database is unavailable. Send the same request again"
     return JSONResponse({"detail": detail}, status_code=503)
 
@@ -84,7 +75,10 @@ def save_order(checkout: Checkout) -> tuple[bool, tuple]:
 
     The first value is True if the order is new.
     """
-    with app.state.database.connection() as connection:
+    with (
+        telemetry.span("db: save order and operation"),
+        app.state.database.connection() as connection,
+    ):
         added = connection.execute(
             """
             INSERT INTO orders.orders (id, customer_id, checkout_key, fingerprint,
@@ -112,17 +106,33 @@ def save_order(checkout: Checkout) -> tuple[bool, tuple]:
         return added.rowcount == 1, order
 
 
-def ask_payments(method: str, path: str, body: dict | None = None) -> str:
+def ask_payments(
+    name: str, operation_id: UUID, method: str, path: str, body: dict | None = None
+) -> str:
     """Return the status that Payments gives, or "unknown" without a usable answer."""
-    try:
-        answer = app.state.payments.request(method, path, json=body)
-    except httpx.RequestError:  # Too late, cut off or not reachable.
+    operation = str(operation_id)
+    with telemetry.span(name, operation=operation) as fields:
+        try:
+            answer = app.state.payments.request(
+                method, path, json=body, headers=trace_header()
+            )
+        except httpx.RequestError as error:  # Too late, cut off or not reachable.
+            if isinstance(error, httpx.TimeoutException):
+                fields["status"] = "deadline_exceeded"
+                problem = f"no response within {PATIENCE * 1000} ms"
+            else:
+                fields["status"] = "no_response"
+                problem = "connection failed"
+        else:
+            fields["status"] = str(answer.status_code)
+            if not answer.is_server_error:
+                # A lookup answers 404 with the status "not_found".
+                if answer.status_code != 404:
+                    answer.raise_for_status()
+                return answer.json()["status"]
+            problem = f"answered {answer.status_code}"
+        telemetry.log(f"{name}: {problem}", "ERROR", operation=operation)
         return "unknown"
-    if answer.is_server_error:
-        return "unknown"
-    if answer.status_code != 404:  # A lookup answers 404 with the status "not_found".
-        answer.raise_for_status()
-    return answer.json()["status"]
 
 
 def pay(operation_id: UUID, payment: dict, is_new: bool) -> str:
@@ -130,17 +140,24 @@ def pay(operation_id: UUID, payment: dict, is_new: bool) -> str:
 
     Every attempt sends the same operation ID, so Payments charges at most once.
     """
-    lookup = f"/charges/{operation_id}"
+
+    def look_up() -> str:
+        path = f"/charges/{operation_id}"
+        status = ask_payments("look up payment", operation_id, "GET", path)
+        message = f"operation lookup: {status}"
+        telemetry.log(message, operation=str(operation_id))
+        return status
+
     if not is_new:
         # An earlier attempt may have charged already, so ask before sending again.
-        status = ask_payments("GET", lookup)
+        status = look_up()
         if status == "unknown" or status in STATES:
             return STATES.get(status, "pending")
 
     charge = {"operation_id": str(operation_id), **payment}
-    status = ask_payments("POST", "/charges", charge)
+    status = ask_payments("call payments", operation_id, "POST", "/charges", charge)
     if status == "unknown":
-        status = ask_payments("GET", lookup)
+        status = look_up()
     return STATES.get(status, "pending")
 
 

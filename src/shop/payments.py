@@ -3,6 +3,8 @@
 uv run uvicorn shop.payments:app --port 8002
 """
 
+import os
+import time
 from contextlib import asynccontextmanager
 from uuid import UUID
 
@@ -12,6 +14,9 @@ from pydantic import Field
 
 from shop import database
 from shop.money import Payment
+from shop.telemetry import Telemetry, observe
+
+telemetry = Telemetry("payments", os.environ.get("SHOP_REVISION", "pay-r1"))
 
 
 class Charge(Payment):
@@ -20,11 +25,15 @@ class Charge(Payment):
 
 @asynccontextmanager
 async def life(app: FastAPI):
-    with database.pool("payments", role="payments_app") as app.state.database:
+    with (
+        database.pool("payments", role="payments_app") as app.state.database,
+        telemetry.sending(),
+    ):
         yield
 
 
 app = FastAPI(lifespan=life)
+observe(app, telemetry, trusts_caller=True)  # Only Orders calls it.
 
 
 @app.get("/health")
@@ -86,6 +95,7 @@ def find(connection: Connection, operation_id: UUID) -> tuple[Charge, dict] | No
 
 @app.post("/charges")
 def create_charge(charge: Charge) -> dict:
+    started = time.monotonic()
     with app.state.database.connection() as connection:
         # Saved before anything else, so a crash leaves a pending operation behind.
         add_event(connection, charge, "requested")
@@ -104,7 +114,12 @@ def create_charge(charge: Charge) -> dict:
                     (charge.operation_id, charge.amount_minor, charge.currency),
                 )
         _, answer = find(connection, charge.operation_id)
-        return answer
+    telemetry.log(
+        f"charge {answer['status']}",
+        operation=str(charge.operation_id),
+        duration_ms=round((time.monotonic() - started) * 1000),
+    )
+    return answer
 
 
 @app.get("/charges/{operation_id}")
