@@ -1,192 +1,148 @@
 {
-  "milestone": "M2",
-  "goal": "Data that can be trusted: more kinds of fault, a list of exactly the customers who were harmed, checked against the charge ledger, and a scorer that shows when RootCase is wrong.",
+  "milestone": "M3",
+  "goal": "A public demo: RootCase notices that something is wrong, one AI investigator explains it from what was known at the cutoff, guardrails limit it, and anyone can step through recorded incidents without a key.",
   "rules": [
     "Work top to bottom, one item at a time.",
     "Agents may change only 'passes' and 'evidence'. Only the user may add, edit or delete items.",
     "Set 'passes' to true only after running 'verify'. Put the command and its real result in 'evidence'.",
-    "All earlier tests must still pass. M0 and M1 are finished; their lists are in docs/m0/acceptance.json and docs/m1/acceptance.json.",
-    "Not in M2: detector, MCP server, Investigator, web page (M3); AWS (M3b); refunds, rollback, live mode, Fixer and recovery (M4); held-out cases (M5)."
+    "All earlier tests must still pass, and the saved cases, labels, answers and AI runs of M0 to M2 are not changed. Earlier lists are in docs/m0, docs/m1 and docs/m2.",
+    "An AI model or an MCP app gets a case only as known at the cutoff. Every way in has a test for this.",
+    "Models run on Groq's free plan in M3. Bedrock comes in M3b, if the user approves it.",
+    "No paid model call and nothing on AWS without the user's approval. The key comes from the environment. Tests never call a model.",
+    "Not in M3: AWS (M3b); live mode, approval, rollback, refunds, Fixer, Reviewer, LangGraph (M4); held-out cases and attacks (M5)."
   ],
   "items": [
     {
-      "id": "M2-01",
-      "title": "The shop records what impact needs",
+      "id": "M3-01",
+      "title": "Detector: is something wrong, and since when",
       "done_when": [
-        "Every charge carries its order ID. Payments keeps it with the event and with the ledger row, so two charges for one order can be found",
-        "Orders keeps an append-only history: each state an order was in, and since when. The database refuses to change or delete a row",
-        "An order has a 'failed' state, used only when Payments definitely refused for a technical reason. An unknown outcome stays 'pending'",
-        "Each request logs its order ID as soon as it is known, and the start of a request is still logged before it needs a database connection",
-        "All M1 payment tests still pass: nobody is charged twice"
+        "From a case as known at the cutoff, plain code says if customers are being hurt and in which window it began, with the evidence IDs. It names no cause",
+        "On the 20 development cases, three things are measured and published separately, also bad results: false negatives (harm that was not noticed), false positives (an alarm without harm) and the detection delay: how long after the real beginning, which is in the recipe, the alarm could have been given",
+        "It uses the checks that the rules already have, not a second copy. The saved results of the rules do not change"
       ],
-      "verify": "uv run pytest tests/test_order_history.py tests/test_checkout.py tests/test_lost_responses.py",
-      "passes": true,
-      "evidence": "26 December 2026: 'uv run pytest tests/test_order_history.py tests/test_checkout.py tests/test_lost_responses.py' is part of the full run, in which all 512 tests passed; 20 of them are new. 15 of the new ones failed on the old code, and 5 are guards that already held. The order ID is in payments.events and payments.ledger, and one operation ID cannot be used for two orders (409). orders.history is written by a database trigger, so no code can change a state without it; Orders may read it but not write it, and UPDATE, DELETE and TRUNCATE are refused. Its time is clock_timestamp(), not the start of the transaction. 'failed' follows only from the outcome 'refused', which Payments saves under the same unique index as 'charged', so an operation has one or the other. Errors 400, 409, 422, 500 and 503 leave the order pending. Each request logs 'order saved' or 'order found' with the order ID, after 'request started' and before Payments is asked. Five deliberate faults in throwaway copies were each caught. Limits: no revision makes Payments refuse yet, that comes with M2-06; the saved time is a moment before the commit; an existing database must be made again with 'docker compose down -v'."
+      "verify": "uv run pytest tests/test_detector.py tests/test_rules.py, then read docs/m3/detector.md",
+      "passes": false,
+      "evidence": ""
     },
     {
-      "id": "M2-02",
-      "title": "Customers who try again",
+      "id": "M3-02",
+      "title": "Evidence tools with small outputs",
       "done_when": [
-        "In the k6 load, a customer who gets an error or no answer sends the same checkout again, after a pause and at most a fixed number of times. The numbers are written down with their reasons",
-        "The capture counts customers and attempts separately, and both agree with the telemetry",
-        "With the late provider and retries, the ledger has at most one charge for each order",
-        "New customers still arrive at a constant rate, however many others try again"
+        "Metrics, logs, traces, deployments, runbooks and impact, in rootcase and without any AI library. Each returns a summary with evidence IDs, and one record can be opened by its ID",
+        "The tools accept only a case that went through as_known_at_cutoff. For a sealed case the impact tool answers 'not measured' (R7). Two different futures give the same output from every tool",
+        "Names and arguments are checked against a fixed list. No path, SQL, URL or shell. Each output has a size limit, and a cut output says so",
+        "The size of all outputs is compared with M2 for all 20 cases. The runbooks do not name the harmful settings of the shop"
       ],
-      "verify": "uv run pytest tests/test_retries.py tests/test_capture.py",
-      "passes": true,
-      "evidence": "26 December 2026: 'uv run pytest tests/test_retries.py tests/test_capture.py' is part of the full run, in which all 521 tests passed; 9 of them are new, and 6 of those failed on the old load script. A customer who gets no answer or a 5xx sends the same checkout again, after 2 to 5 seconds, at most 3 times in all. The numbers and their reasons are at the top of load.js; they are assumptions about people, not measurements. Wrong input (4xx), paid and declined are answers, so nobody repeats them, and nobody presses after the cutoff. 'customers' is counted apart from the attempts: it equals the 'order saved' records, and both kinds together equal the requests in the telemetry. With pay-r3 for 28 seconds, no order was charged twice. With every press taking 8 seconds and failing, about 10 new customers arrived in each second of 40 and none was dropped. k6 used at most 120 MB in that run. Six deliberate faults were each caught. Limits: the pauses are random, so two captures are never identical; a customer who meets the cutoff while waiting does not come back, and the capture does not count them separately."
+      "verify": "uv run pytest tests/test_tools.py tests/test_known_at_cutoff.py",
+      "passes": false,
+      "evidence": ""
     },
     {
-      "id": "M2-03",
-      "title": "A capture saves the orders as they were",
+      "id": "M3-03",
+      "title": "MCP server around the same tools",
       "done_when": [
-        "A capture also saves the orders, their history, the payment events and the ledger, with order IDs and times",
-        "The state at the cutoff is worked out from times that the database set, not from how the tables looked when they were saved. A change after the cutoff does not alter it",
-        "The capture lists every run of every service that it started. If a listed run is missing from the telemetry, sealing rejects the capture. This closes the gap that the M1 review found",
-        "Card data and customer IDs are not in the sealed case"
+        "rootcase-evidence offers exactly the tools of M3-02, over standard input and output only, and contains no logic of its own",
+        "Every tool of the server gives the same output for two different futures of one case (R7)",
+        "It can list and read sealed cases and nothing else: labels, answers, other folders and paths with '..' are refused. It has no tool that writes",
+        "The MCP library is an optional install. Replay still works without it, and CI proves it",
+        "The user asks Claude Desktop about one case and saves what happened"
       ],
-      "verify": "uv run pytest tests/test_capture.py tests/test_sealing.py",
-      "passes": true,
-      "evidence": "26 December 2026: 'uv run pytest tests/test_capture.py tests/test_sealing.py' is part of the full run, in which all 537 tests passed. A capture now also saves orders, their history, the payment events and the ledger, one file each, with order IDs and the times of the database. rootcase/snapshot.py works out each order at any moment from those times alone; the final state is not even saved. In a real capture some orders changed after the cutoff and are still seen as pending. The capture gives each service run its ID before it starts, lists it, and sealing rejects a listed run without records, and a run that is not listed. No customer ID, checkout key or card is in those files, and none was found in any file of a real sealed case. Found on the way and fixed: payment times were the start of the transaction, not the moment of the payment. Docker's clock is compared with the Mac's at the cutoff, and a capture is refused if they differ by more than half a second. Six deliberate faults were each caught. Limits: a change is timed a moment before its commit; the clocks may still differ by up to half a second, and the difference is written in capture.json; captures made before today cannot be sealed again, but their sealed cases still load."
+      "verify": "uv run pytest tests/test_mcp.py, then the steps in docs/m3/claude-desktop.md",
+      "passes": false,
+      "evidence": ""
     },
     {
-      "id": "M2-04",
-      "title": "Case format version 2",
+      "id": "M3-04",
+      "title": "Guardrails",
       "done_when": [
-        "Impact lists every harmed order with its ID, state, amount and currency, and the counts by state and currency are checked against that list",
-        "A case with no harmed order, and a case where impact was not measured, cannot be confused",
-        "Version 1 cases still load and their replay output is unchanged, without editing their files",
-        "Replay and report show the harmed orders. Currencies are never added together, and no total is called lost revenue"
+        "Input: secrets and personal data are removed before anything is sent, and log text is marked as data. Text that looks like an instruction is flagged and shown, not silently deleted",
+        "Tools: hard limits on calls, tokens, time and bytes for each run, and on cost with a default of 0 dollars. Reaching a limit ends the run and is recorded",
+        "Output: the answer must fit the format, and every cited evidence ID must exist in what the model was shown. That proves only that the record exists. Whether it supports the diagnosis is a separate check (M3-06), and the two are never reported as one",
+        "Five planted attack lines each have a test with a model reply that obeys them. The guardrails, not the model's good will, prevent the harm"
       ],
-      "verify": "uv run pytest tests/test_case_schema.py tests/test_replay.py tests/test_report.py tests/test_damaged_cases.py",
-      "passes": true,
-      "evidence": "26 December 2026: 'uv run pytest tests/test_case_schema.py tests/test_replay.py tests/test_report.py tests/test_damaged_cases.py' is part of the full run, in which all 603 tests passed. A version 2 impact lists every harmed order with its ID, state, amount and currency. A case is refused if the counts by state and currency do not match that list exactly, if an order is listed twice, or if the impact is not as of the cutoff. A measured impact and one that was not measured each say so in a 'status' field, and look different in replay and report. Every check for damaged files now runs on both versions. The replay and report output of the three practice cases and the two sealed M1 cases is byte for byte what it was before, and no case file was edited. Currencies are never added together, and no total is shown. It also has a place for requests that never became an order, which M2-05 needs. Five deliberate faults were each caught. Limit: sealing still writes version 1 without an impact, until M2-05 can count."
+      "verify": "uv run pytest tests/test_guardrails.py",
+      "passes": false,
+      "evidence": ""
     },
     {
-      "id": "M2-05",
-      "title": "Impact counter",
+      "id": "M3-05",
+      "title": "Investigator: one hand-written loop",
       "done_when": [
-        "Plain code in rootcase decides for each order if it was harmed and its state at the cutoff, with the rules of PLAN.md section 4. Every row of that table has a test, also exactly at the 30-second deadline",
-        "The deadline runs from the first attempt and does not start again on a retry. Declined cards and malformed requests are not harm",
-        "A logged request without an order is 'not confirmed saved'. It is called rejected only if an explicit failure proves it",
-        "The counter never reads the ledger. A separate check in evals compares its list with the ledger and with k6, order by order, and names each difference",
-        "One deliberate counting mistake in a throwaway copy is caught by that check",
-        "On a real capture with the late provider and retries, the list and the check agree"
+        "One loop with one model interface, so that the provider can be changed in one place. Every step is saved: what was sent, what came back, tool, time, tokens and cost",
+        "The saved replies of M2 are played back without a network. R1: a tool name with a leftover mark is understood only if the name is exactly on the list. R2: a refused request is never sent again unchanged. R3: the model is told how many calls are left. R4: thoughts are never read as an answer",
+        "If there is no valid answer, the result of the rules is shown, clearly labelled as fallback",
+        "The harmed orders come from plain code after the investigation, and the model never sees them (R7). The single call and the loop both have the test with two different futures"
       ],
-      "verify": "uv run pytest tests/test_impact.py",
-      "passes": true,
-      "evidence": "26 December 2026: 'uv run pytest tests/test_impact.py' passed (46 tests), as part of the full run, in which all 654 tests passed. rootcase/impact.py decides for each order if it was harmed and how it stood at the cutoff. Each of the seven rows of the table has a test, and so has the deadline at exactly 30 seconds and one millisecond later. It runs from the first request and not again from a retry. A request without an order is 'not confirmed saved', and 'rejected' only if Orders never got a database connection. The counter does not read the ledger: the test takes that file away while sealing. evals/check_impact.py shares no counting code with it. It compares every order with the ledger and with what each k6 customer saw, now written down press by press. On a real capture of 36 seconds with the late provider and retries: more than 300 orders compared, 0 differences. Six deliberate mistakes were caught, two of them only by that check on a real capture. Limits: an order for which something happened within half a second of a limit is left out of the comparison, at most 5 percent here; nothing links a request without an order to a later order of the same customer; the comparison was not yet run on a double charge, that comes with M2-07. Later, in M2-13, two reviewers found wrong lists that evals/check_impact.py accepted. It is stricter now, with a test for each. On all 40 recordings it still finds 0 differences."
+      "verify": "uv run pytest tests/test_investigator.py tests/test_llm_quota.py",
+      "passes": false,
+      "evidence": ""
     },
     {
-      "id": "M2-06",
-      "title": "Three more settings faults",
+      "id": "M3-06",
+      "title": "Cited is not the same as supported",
       "done_when": [
-        "Pool starvation, slow query and validation regression are revisions, switched like the late provider, with believable harmless changes beside them",
-        "For each one, a real run shows the intended mechanism and not only errors. A run with the revision before it does not show it",
-        "The evidence can prove each fault: a record in the case shows the mechanism itself, not only its timing",
-        "The code, logs and names that reach a case do not say which revision is faulty",
-        "No fault makes the shop charge anyone twice"
+        "Each cause gets one of three marks from plain code: supported (the cited records show this cause and its beginning), not confirmed (the records contradict it) or not checked (no rule can tell). An existing evidence ID alone never gives 'supported'",
+        "R5: a release that came after the first sign of the fault is not accepted as its beginning",
+        "R6: a release followed by healthy windows is not accepted, and a slow statement is told apart from a connection that is kept during other work",
+        "The saved wrong answers of M2 are marked 'not confirmed' with the reason and the records. Their text is not changed, and right answers stay confirmed",
+        "The checks look at the answer and the evidence, never at a label"
       ],
-      "verify": "uv run pytest tests/test_faults.py",
-      "passes": true,
-      "evidence": "26 December 2026: 'uv run pytest tests/test_faults.py' passed (15 tests). In the full run 679 of 680 tests passed; the one that failed compared a real capture without finding a difference, but expected fewer orders right at a limit than ten customers a second can give. Its limit now follows from that number, and it passed again. Three revisions of Orders were added, each with harmless changes beside it. One sends the receipt while it holds a database connection: all 10 connections are taken while each statement is fast. One counts earlier orders with a statement of 1 to 2 seconds. One has rules that refuse dollars. In the same run, the revision before them showed none of this. Each mechanism is visible in one record of the evidence: the state of the pool, the time of a statement apart from the wait for a connection, or the refusal. Nobody was charged twice, and no log, span, setting or name says which revision is faulty. All three were also captured, sealed and compared with the ledger and k6, order by order: 0 differences. That found two mistakes, both fixed with a test: customers whose first error came before their order was saved were missing from the list, and requests queued for up to 18 seconds for a thread where nothing recorded it. Four deliberate faults were each caught. Limits: the slow statement and the mail server are simulated waits; the unchanged rules call the refused dollars 'healthy', which M2-11 has to deal with."
+      "verify": "uv run pytest tests/test_confirm.py",
+      "passes": false,
+      "evidence": ""
     },
     {
-      "id": "M2-07",
-      "title": "The bug of the main demo incident",
+      "id": "M3-07",
+      "title": "Real runs on the 20 development cases and the demo incident",
       "done_when": [
-        "A small patch, kept in evals, makes Orders use a new payment ID each time a customer tries again. The normal shop does not contain the bug",
-        "The patch is applied to a copy, and the capture deploys that copy to a running shop by restarting Orders. The deployment is in the evidence, but its diff does not name the fault",
-        "With slow payments and retries, some orders are charged twice. The ledger proves it, and the impact counter lists exactly those orders as 'needs reconciliation'",
-        "A hidden test fails on the patched copy and passes on the normal shop. It is for the Fixer in M4 and is never in a case",
-        "A capture of the whole incident is sealed as a version 2 case"
+        "The single call and the Investigator run once on each case of version 2, on Groq's free plan, with the input as known at the cutoff. Instructions, tools and limits are committed before the first run",
+        "The demo incident of M2-07, the double charge, is recorded once and sealed as a case with a neutral name, in a folder of its own. It runs with the same methods. It is in no score, total or tuning step, and a test makes sure of it",
+        "Every run is saved, also stopped and wrong ones. None is repeated to get a better result. If the quota ends, the rest runs on another day, and what did not run is named",
+        "Published for rules, single call and Investigator: verdicts, causes, false alarms on the 4 healthy cases, abstentions, citations that do not exist, causes that the records do not support, 'not confirmed' answers, tokens and time. Counts, no percentages, and no claim about which is better",
+        "The row of the quota table is chosen again from the highest case"
       ],
-      "verify": "uv run pytest tests/test_demo_incident.py",
-      "passes": true,
-      "evidence": "26 December 2026: 'uv run pytest tests/test_demo_incident.py' passed (9 tests), as part of the full run, in which all 689 tests passed. evals/bugs/fresh_payment_id holds the patch, which adds two lines of code and a comment to Orders and one revision, and a hidden test. The normal shop does not contain it. 'uv run python -m evals.incident fresh_payment_id' applies it to a copy and lets that copy replace Orders in a running shop: both share one listening socket, the new one starts and the old one finishes its requests, so none was lost. The deployment is in the evidence with a new build number and harmless text changes; no word in it hints at payments or retries. In the 40 seconds of the test more than 20 orders were really charged twice, all of customers who pressed again. The counter lists exactly the orders with two or more charges at the cutoff as 'needs reconciliation', and the independent check finds 0 differences. The hidden test fails on the copy and passes on the normal shop. The incident is sealed as a version 2 case. Two deliberate faults were each caught. An earlier full run had three failures in timing tests, because too many ran at the same time; no test was changed for it. Limits: the hidden test is public, because this bug is only for development; both versions of Orders answer for a moment during the restart, as in a real rolling release."
+      "verify": "uv run python -m evals.score on each folder in answers/development, then read docs/m3/results.md",
+      "passes": false,
+      "evidence": ""
     },
     {
-      "id": "M2-08",
-      "title": "Cases small enough to investigate",
+      "id": "M3-08",
+      "title": "Incident pages",
       "done_when": [
-        "Added to the plan: a real capture gives a case of about 2.5 MB, 200 times the size of a practice case, and the quota chosen in M0 only fits small ones",
-        "The largest allowed size is written down with its reason, from docs/m0/quota.md, before a development case is captured",
-        "Sealing keeps all metrics and deployments and a sample of logs and traces. The metrics and the impact are worked out from all records before anything is left out",
-        "The same capture always gives the same sample. How many records were left out is in the known gaps",
-        "The choice of the sample does not know the fault. Failed, slow and normal requests are all in it, chosen by fixed rules",
-        "The reports of the two M1 captures keep their verdicts and causes"
+        "One command makes static pages from sealed cases and saved answers: a double charge, slow payments, a healthy spike and one that RootCase got wrong. Each step shows what was seen and done, its time and its cost, with links to the records",
+        "The page says that shop, customers and payments are simulated and the run is recorded. What was known at the cutoff and what was counted later are shown apart",
+        "Text from logs cannot run or change the page. There is no form, no key, no outside request and no live model",
+        "It works at 360 pixels width and with a keyboard only. The same input gives the same bytes"
       ],
-      "verify": "uv run pytest tests/test_sampling.py tests/test_sealing.py tests/test_rules.py",
-      "passes": true,
-      "evidence": "26 December 2026: the tests of verify passed (18 in test_sampling.py), and all 698 tests passed in the full run; after it, only one test of the sampling was made stricter, and that file passed again. docs/m2/case-size.md has the limit, 60,000 bytes, and its reason, written before a development case was captured: whoever reads every line once stays within the 25,000 tokens of the chosen row. All metrics and deployments stay. Logs and traces are kept for a sample of customers, each with all their attempts, chosen by HTTP status, by whether an answer took a second, and spread over time, without chance. The metrics and the impact are worked out from all records first. Four real captures of this milestone, sealed again, went from 560 to 2,328 KB down to 59 to 60 KB; k6 and the ledger still agree with each harmed list. Each fault is still visible, and the case of the demo incident shows both charges of an order. The known gaps count what was left out. Found later the same day and fixed with a test in M2-10: the case did not say that its sample is mixed on purpose, although declined cards were 3% of all answers and 38% of one sample; now every shortened case says that shares must be read from the metrics. Both M1 cases keep their verdict, cause and trigger. Seven deliberate faults were each caught; one of them only after the test was made stricter, because the first version would have missed a sampler that looks at revisions. Limits: the M1 captures lack files that sealing now needs, so their sealed evidence was sampled instead; those two tests run only on the Mac, because the captures are not in the repository. The limit covers evidence.jsonl, not the list of harmed orders. Tokens are measured in M2-12."
+      "verify": "uv run pytest tests/test_pages.py, then open the pages on a phone",
+      "passes": false,
+      "evidence": ""
     },
     {
-      "id": "M2-09",
-      "title": "Scorer",
+      "id": "M3-09",
+      "title": "Public, and explained",
       "done_when": [
-        "Code in evals compares an answer with the label: verdict, cause, trigger, cited IDs, false alarms, and harmed orders missed or wrongly listed",
-        "'Correctly said that it is no known fault' is scored separately from 'explained the real cause'",
-        "It prints counts, not only percentages, and lists each wrong answer. An invalid or missing answer counts as wrong and is not left out",
-        "The same saved answers always give the same scores, without network and without a key. CI scores saved answers on every pull request",
-        "A test with known wrong answers shows that each kind of mistake is found"
+        "The user approves the pages, then GitHub Pages publishes them from main. The workflow has only the rights it needs",
+        "README: what it is, the diagram, a quick start without a key, a results table with measured numbers only, and honest limits",
+        "A person who does not know the project opens the link without help and says what happened in one incident. What they did not understand is written down",
+        "A draft for LinkedIn exists. The user posts it, not an agent"
       ],
-      "verify": "uv run pytest tests/test_scorer.py",
-      "passes": true,
-      "evidence": "26 December 2026: 'uv run pytest tests/test_scorer.py' passed (27 tests), and all 725 tests passed in the full run. 'uv run python -m evals.score ANSWERS' compares one saved answer per label and prints 13 counts, each as 'n of m' and without percentages, and then every wrong answer. Verdict, cause, trigger, cited IDs, false alarms, faults called healthy, causes claimed without enough evidence, and harmed orders missed or wrongly listed are separate counts. 'Said that it is no known fault' and 'real cause explained' are two scores; the second needs the grade of a person, and an answer without one is listed as still to be graded. A missing, garbled, empty or wrongly addressed answer is counted as wrong everywhere. Only the first cause counts. The rules' answers for the three practice cases are saved in answers/practice/rules-m1; CI scores them on every pull request in the job that has neither the shop's libraries nor a key, and compares the text with the saved scores. Score of the unchanged M1 rules there: 2 of 3 verdicts right, because they do not know the fault of case-003. Five deliberate faults in the scorer were each caught. Limit: whether the quoted facts are true to the cited records is not scored by code."
+      "verify": "Open the public link in a private window, then uv run pytest tests/test_readme.py",
+      "passes": false,
+      "evidence": ""
     },
     {
-      "id": "M2-10",
-      "title": "Twenty development cases",
-      "done_when": [
-        "12 known (3 of each of the four faults), 4 healthy (with a traffic spike and a harmless release) and 4 with insufficient evidence, each made from a recipe that anyone can run again",
-        "The time from fault to cutoff is random, between 60 and 150 seconds, and saved in the recipe. The same revision name does not mean the same fault in two cases",
-        "The program that creates a fault also writes the label. The user investigates 4 cases, one per fault, and writes down the cause before seeing the label; a difference is recorded. No case, file name, commit message or log tells the answer, and a test searches for it",
-        "The harmed list equals the ledger's answer in every case",
-        "Rejected captures are logged with their reason and published, not quietly replaced"
-      ],
-      "verify": "uv run pytest tests/test_development_cases.py",
-      "passes": true,
-      "evidence": "26 December 2026. The first 20 cases (version 1) are replaced: a reviewer found that the number and size of their releases gave the answers away. They are kept in the folders ending in -v1, with the user's four investigations. Version 2: 'uv run pytest tests/test_development_cases.py' passed (142 tests, both versions). 20 recordings from recipes that were committed first (a8b9264), none rejected; 12 known faults, 4 healthy, 4 with insufficient evidence. evals.leaks finds no sign better than chance in the cases, and none in 2,000 plans of the generator. The harmed lists have 4,421 orders and fit the ledger and k6 with no difference: 4,334 confirmed, 87 too close to a limit to be counted as compared. 6 orders stay unresolved. The user investigated four cases of version 2, one per fault, picked by chance, with help from ChatGPT. Each answer was committed before its label was opened (4ecf27e, b088df5, 88b0382, 0082448). All four are the same as the label, recorded in labels/development/investigated.md."
-    },
-    {
-      "id": "M2-11",
-      "title": "Rules for all four faults",
-      "done_when": [
-        "Added to the plan: its list for M2 has no rules for the three new faults, but the rules are a method in the M5 comparison",
-        "The unchanged M1 rules are scored on all 20 cases first, and that score is saved, with the false alarms on the healthy cases",
-        "Then each new fault gets a rule in which every fact cites a record that shows it. Without one of its facts, the rule does not fire",
-        "Every try is written down with its score, also the ones that were dropped",
-        "The scores say that they are from cases the rules were built on, so they are not a measure of quality"
-      ],
-      "verify": "uv run pytest tests/test_rules.py, then read docs/m2/rules.md",
-      "passes": true,
-      "evidence": "26 December 2026: 'uv run pytest tests/test_rules.py' passed, and so did all 865 tests of the project. Before any rule was changed, the unchanged M1 rules were scored on all 20 cases and that score was committed on its own (96f1272): 11 of 20 verdicts and 3 of 12 causes right, no false alarm on the 4 healthy cases, 2 faults called healthy. Then slow_query, pool_starvation and validation_regression were added. Every fact cites a record, and tests take the facts away one at a time and see that the rule does not fire. Every try is in docs/m2/rules.md, with its answers and scores in answers/development: the first (11 of 12 causes) was dropped because a request was taken for work inside its own first step; the second has 20 of 20 verdicts, 12 of 12 causes and triggers, and no false alarm. This is not a measure of quality: the rules were built on these cases by someone who knew the labels, and the document says so. The one new limit, 500 ms, was chosen with the cases known; 100 to 1,000 ms give the same scores, and 1,100 ms loses three causes. Nine deliberate faults are caught; two of them only after tests were added. A tenth showed that a check was not needed, and it was removed. The M1 answers stay frozen; the verdicts on the three practice cases did not change. Limits: the faults are simulated waits of one to two seconds, and the rules name the release, not the setting. Version 2 of the cases, scored later with nothing changed in rules.py since 011b6ca: rules-m2 has 20 of 20 verdicts, 12 of 12 causes and triggers and no false alarm; rules-m1 has 11 of 20 and 3 of 12."
-    },
-    {
-      "id": "M2-12",
-      "title": "Tokens measured again, one provider chosen",
-      "done_when": [
-        "Both LLM methods of the M0 trial run on real development cases, and the tokens per case are measured in the same way as in M0",
-        "The row of the quota table is chosen again from the highest case, not from the average",
-        "One provider is chosen for the whole comparison. The user decides, with the price and the limits, checked on the same day, in front of them. No money is spent without asking",
-        "Every answer is saved and scored with the scorer, also the bad ones"
-      ],
-      "verify": "Read docs/m2/quota.md",
-      "passes": true,
-      "evidence": "26 December 2026: docs/m2/quota.md. Both LLM methods ran on 7 of the 20 development cases on Groq's free plan, until the daily limit of 200,000 tokens ended the run. Tokens were counted as in M0: the highest case needs 28,910 uncached tokens for both methods, or 36,590 if nothing is cached. That is over the 25,000 of the first row, so the second row applies: shrink tool output first. The 13 cases that did not run can only raise this figure. The user chose Amazon Bedrock with gpt-oss-120b for the whole comparison, with the prices and limits read from the official pages on the same day in front of them. No money was spent and nothing is set up on AWS. Not known yet: whether AWS credits cover the model, how it behaves there, and the account's real limits. Every answer is saved and scored: on the same 7 cases the verdict is right in 6 (single call), 5 (tool loop) and 7 (rules, which were built on these cases); 7 cases cannot rank the methods. The first tool loop is kept and scored too: 2 of its 3 runs gave no answer because of garbled tool names and an unannounced end of its calls; only this protocol was repaired, before the other cases ran. One answer cannot be read by the scorer: the single call made exactly as in M0, whose format does not name the trigger; it was wrong. The impact tool now gives counts without order IDs, and logs have no trace ID, both decided from sizes before any scored answer. In the last full test run one timing test of the shop failed while four groups ran at once (528 ms against a limit of 500); alone it passed three times of three, and the shop's code did not change. All of this is about version 1 of the cases. The token figures are provisional for version 2: the first message has the same size, but no tokens were counted and no AI method ran there. Found in M2-13: the input of these runs also held the impact and two notes about gaps, which are worked out from records after the cutoff. It is fixed for new runs, and these runs are kept as they are."
-    },
-    {
-      "id": "M2-13",
+      "id": "M3-10",
       "title": "The whole milestone, checked",
       "done_when": [
-        "In all 20 cases and in the demo incident, the harmed list equals the ledger's answer. The deliberate counting mistake is still caught",
-        "A separate reviewer with fresh context and no edit tools tries to break the impact counter and to find a label leak, and shows its evidence",
-        "In a clean clone, the README's commands load every development case and score the saved answers without a key",
-        "docs/m2/results.md has the numbers, the failures and the limits"
+        "Each of R1 to R7 has a named test. Each test fails when its protection is taken out of a throwaway copy Every way in for a model or an MCP app is listed, and each has the test with two different futures",
+        "A separate reviewer with fresh context and no edit tools tries to get later knowledge, a label or a secret to the model or the page, and to get past the guardrails",
+        "In a clean clone, without a key and without a network, replay, report, detector, tools, page and scoring work. The full suite passes locally and on GitHub",
+        "docs/m3/results.md has the numbers, the failures and the limits"
       ],
-      "verify": "Follow the README in a clean clone, then read docs/m2/results.md",
-      "passes": true,
-      "evidence": "27 December 2026: docs/m2/results.md. The harmed lists of all 20 cases (4,421 orders) and of the demo incident fit the ledger: 29,167 orders compared, 0 differences, 237 near a limit and not counted as compared; 6 of those stay unresolved. Four of six deliberate mistakes were caught on two recordings, one more by unit tests, and one lost an order too close to the cutoff. Two separate reviewers without edit tools (AI agents) showed their evidence: the first found the label leak and gaps in the check, the second found gaps in both checks but no leak in version 2. In a clean clone of 4f4be3b, without a key and with the network blocked, all 43 cases replay and report and the saved answers give the same scores. The user's investigations led to one more finding: the AI methods of M2-12 were given the impact and two notes that need later records. It is fixed in src/rootcase/known.py. A third separate reviewer found two serious problems in that fix; both are corrected, and the same reviewer found nothing blocking afterwards. The saved runs are kept as they are. Full suite at 4f4be3b on the Mac: 1,094 of 1,097 tests passed in one run; the other three share one recording, which was refused because the busy Mac was too slow, and passed when run by themselves. The older commit f8f7768 passed all 1,090 in one run, and later failed the same way on the busy Mac. GitHub Actions runs everything again on the pull request."
+      "verify": "Follow the README in a clean clone, then read docs/m3/results.md",
+      "passes": false,
+      "evidence": ""
     }
   ]
 }
