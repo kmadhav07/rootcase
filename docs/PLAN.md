@@ -1,7 +1,7 @@
 # RootCase: the plan
 
 26 December 2026. This merges the 24 December plan with the agents, MCP, guardrails and AWS upgrade. Build from this file only.
-**Status:** M0 is finished and M1 is in progress. `acceptance.json` shows exactly what is done.
+**Status:** M0 and M1 are finished, and M2 is in progress. `acceptance.json` shows exactly what is done.
 
 **What it is:** when payments break, RootCase finds the cause with cited evidence, counts the customers who were harmed, and proposes three things for a human to approve: going back to the last good release, a repair for each harmed order, and a tested code fix. All payments are simulated.
 
@@ -374,9 +374,9 @@ Start pilot conversations in week 6: ask small online sellers about their last p
 
 When a milestone starts, turn its list into `acceptance.json`, and approve it before any code. M1 already has its own list.
 
-**M1 Thin path** (in progress)
+**M1 Thin path** (finished 26 December 2026, see `docs/m1/`)
 - [x] M1-01 to M1-07: shop, payments, checkout, lost responses, telemetry, late provider, capture
-- [ ] M1-08 to M1-12: sealing, damaged cases, rules, report, whole path on the Mac
+- [x] M1-08 to M1-12: sealing, damaged cases, rules, report, whole path on the Mac
 - Sealing must also turn raw telemetry into evidence items and work out request metrics (rate, errors, p95) from the spans, because the shop sends no metrics of its own and the M1-10 rules need them.
 
 **M2 Trustworthy data**

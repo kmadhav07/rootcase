@@ -1,188 +1,192 @@
 {
-  "milestone": "M1",
-  "goal": "One thin path that can be trusted: a checkout that never double-charges, a sealed case that cannot hide late or missing evidence, and a report from simple rules.",
+  "milestone": "M2",
+  "goal": "Data that can be trusted: more kinds of fault, a list of exactly the customers who were harmed, checked against the charge ledger, and a scorer that shows when RootCase is wrong.",
   "rules": [
     "Work top to bottom, one item at a time.",
     "Agents may change only 'passes' and 'evidence'. Only the user may add, edit or delete items.",
     "Set 'passes' to true only after running 'verify'. Put the command and its real result in 'evidence'.",
-    "All earlier tests must still pass. M0 is finished; its list is in docs/m0/acceptance.json.",
-    "Not in M1: impact counts, other faults, the scorer (M2); detector, LLM, web page (M3); live mode and recovery (M4)."
+    "All earlier tests must still pass. M0 and M1 are finished; their lists are in docs/m0/acceptance.json and docs/m1/acceptance.json.",
+    "Not in M2: detector, MCP server, Investigator, web page (M3); AWS (M3b); refunds, rollback, live mode, Fixer and recovery (M4); held-out cases (M5)."
   ],
   "items": [
     {
-      "id": "M1-01",
-      "title": "Shop foundation",
+      "id": "M2-01",
+      "title": "The shop records what impact needs",
       "done_when": [
-        "One command starts PostgreSQL and the collector in Docker, pinned by digest and open only to this Mac. Orders and Payments run directly as two separate processes",
-        "Orders and Payments never import each other, and each has its own database role. A test shows that Orders cannot read the Payments ledger",
-        "The database schema is plain SQL in the repo, and applying it twice changes nothing",
-        "CI runs the database tests against a real PostgreSQL. All M0 tests still pass, and replay still works without the shop's dependencies installed"
+        "Every charge carries its order ID. Payments keeps it with the event and with the ledger row, so two charges for one order can be found",
+        "Orders keeps an append-only history: each state an order was in, and since when. The database refuses to change or delete a row",
+        "An order has a 'failed' state, used only when Payments definitely refused for a technical reason. An unknown outcome stays 'pending'",
+        "Each request logs its order ID as soon as it is known, and the start of a request is still logged before it needs a database connection",
+        "All M1 payment tests still pass: nobody is charged twice"
       ],
-      "verify": "uv run pytest tests/test_shop_foundation.py, and CI is green",
-      "passes": true,
-      "evidence": "2026-12-26, commit d4d7d99. uv run pytest tests/test_shop_foundation.py: '46 passed'. Full suite: '238 passed', on the Mac and in CI against a real PostgreSQL. CI runs 51865149708 (push) and 51865156534 (pull request 9): success. The job replay-alone installs without the shop's libraries: importing fastapi and psycopg fails there, and replay of case-001 works. Reading, adding, changing or deleting ledger rows as orders_app is refused. A full database backup is the same before and after applying the schema again. Deliberate faults in throwaway copies each made at least one test fail. An AI review with two fresh reviewers found gaps in the import test, the applied-twice test and the health check; new tests failed first, then passed after the fixes. Known limits: the database has no passwords, so roles prevent mistakes, not attacks from the same computer. An existing table is not changed by editing schema.sql; the database must be recreated. Dynamic imports are not caught."
+      "verify": "uv run pytest tests/test_order_history.py tests/test_checkout.py tests/test_lost_responses.py",
+      "passes": false,
+      "evidence": null
     },
     {
-      "id": "M1-02",
-      "title": "Payments simulator",
+      "id": "M2-02",
+      "title": "Customers who try again",
       "done_when": [
-        "A charge needs an operation ID. The charge and its ledger row are saved in one transaction",
-        "The same operation ID with the same payload returns the first result. With a different payload it returns 409 and charges nothing",
-        "20 simultaneous requests with one operation ID leave exactly 1 ledger row, and all 20 get the same result",
-        "Uniqueness is enforced by the database: a second row inserted directly with the same operation ID is refused",
-        "An operation can be looked up as charged, declined, pending or not found",
-        "Payment events are append-only: the database refuses an UPDATE or DELETE",
-        "Money is whole minor units with a currency, INR or USD. Zero, negative and fractional amounts are rejected"
+        "In the k6 load, a customer who gets an error or no answer sends the same checkout again, after a pause and at most a fixed number of times. The numbers are written down with their reasons",
+        "The capture counts customers and attempts separately, and both agree with the telemetry",
+        "With the late provider and retries, the ledger has at most one charge for each order",
+        "New customers still arrive at a constant rate, however many others try again"
       ],
-      "verify": "uv run pytest tests/test_payments.py",
-      "passes": true,
-      "evidence": "2026-12-26, working tree that became the commit 'M1-02: payments simulator'. uv run pytest tests/test_payments.py: '47 passed'; all 47 failed before the code was written. Full suite: 285 passed (239 and 46, run in two parts). Ruff check and format pass. 20 simultaneous requests with one operation ID, repeated 5 times against the real service and PostgreSQL: 1 ledger row and 20 equal answers each time. A planned failure while writing the ledger row left no 'charged' event, and asking again charged once. Seven deliberate faults in throwaway copies (no unique outcome, no uniqueness at all, no payload check, no transaction, no append-only triggers, loose number types, declined cards in the ledger) each made at least one test fail. Known limits: an operation whose outcome was never saved stays pending until the same request is sent again. The administrator can still remove the append-only triggers on purpose. A database made before this change must be recreated."
+      "verify": "uv run pytest tests/test_retries.py tests/test_capture.py",
+      "passes": false,
+      "evidence": null
     },
     {
-      "id": "M1-03",
-      "title": "Checkout",
+      "id": "M2-03",
+      "title": "A capture saves the orders as they were",
       "done_when": [
-        "The order and its payment operation ID are committed before Payments is called, and no database transaction is open during the call",
-        "The same customer and checkout key with the same payload returns the same order. With a different payload it returns 409 and changes nothing",
-        "20 simultaneous requests with one checkout key leave 1 order and 1 charge",
-        "20 simultaneous requests with one checkout key and two different payloads leave 1 order and 1 charge. Every request with the losing payload gets 409",
-        "Uniqueness is enforced by the database: a second order inserted directly with the same customer and checkout key is refused",
-        "A declined card gives 402 and is recorded as declined, not as a technical failure",
-        "Every request is logged before it needs a database connection, so it is still visible when the database is down"
+        "A capture also saves the orders, their history, the payment events and the ledger, with order IDs and times",
+        "The state at the cutoff is worked out from times that the database set, not from how the tables looked when they were saved. A change after the cutoff does not alter it",
+        "The capture lists every run of every service that it started. If a listed run is missing from the telemetry, sealing rejects the capture. This closes the gap that the M1 review found",
+        "Card data and customer IDs are not in the sealed case"
       ],
-      "verify": "uv run pytest tests/test_checkout.py",
-      "passes": true,
-      "evidence": "2026-12-26, working tree that became the commit 'M1-03: checkout'. uv run pytest tests/test_checkout.py: '30 passed'; all 30 failed before the code was written. Full suite: 316 passed (30, 239 and 47, run in three parts). Ruff check and format pass. 20 simultaneous checkouts, repeated 5 times against the real services and PostgreSQL: 1 order and 1 charge each time; with two payloads, every request with the losing payload got 409. During the call to Payments, a separate connection saw the saved order with its operation ID and no open transaction. With the database down, the request was logged while it was still waiting. Six deliberate faults in throwaway copies (no conflict check, a new operation ID for each request, finished orders sent again, a transaction held open during the call, declined shown as paid, logging too late) each made at least one test fail. Known limits, all for M1-04: if Payments fails or answers too late, checkout gives a plain 500 and the order stays pending until the same request is sent again. With the database down, the pool waits 30 seconds before it gives up."
+      "verify": "uv run pytest tests/test_capture.py tests/test_sealing.py",
+      "passes": false,
+      "evidence": null
     },
     {
-      "id": "M1-04",
-      "title": "Lost responses and crashes never double-charge",
+      "id": "M2-04",
+      "title": "Case format version 2",
       "done_when": [
-        "Orders waits 2 seconds for Payments. After a timeout it looks up the operation before anything is sent again",
-        "100 checkouts whose charge succeeds but whose response is lost: each is retried once with the same key, and the ledger holds exactly 100 charges and 100 confirmed orders",
-        "20 simultaneous retries after one lost response leave 1 charge and 1 confirmed order",
-        "Orders is killed at three points: after saving and before calling, after the charge and before confirming, and after confirming and before replying. A retry then leaves 1 charge and a confirmed order each time",
-        "If Payments is unreachable or the lookup is still pending, the order stays unconfirmed and is never reported as paid or failed",
-        "If PostgreSQL is unavailable, checkout answers 503 within 3 seconds and nothing is charged",
-        "The ledger is checked by a separate query that does not use Orders' own records"
+        "Impact lists every harmed order with its ID, state, amount and currency, and the counts by state and currency are checked against that list",
+        "A case with no harmed order, and a case where impact was not measured, cannot be confused",
+        "Version 1 cases still load and their replay output is unchanged, without editing their files",
+        "Replay and report show the harmed orders. Currencies are never added together, and no total is called lost revenue"
       ],
-      "verify": "uv run pytest tests/test_lost_responses.py",
-      "passes": true,
-      "evidence": "2026-12-26, branch m1-04-lost-responses, before its commit. uv run pytest tests/test_lost_responses.py: '19 passed'. Before the code was written 16 failed; the 3 kill tests already passed, because M1-03 saves the operation ID first. Full suite: 335 passed (19, 124 and 192, run in three parts). Ruff check and format pass. 100 checkouts lost both the charge response and the lookup: all answered 504 pending; one retry each gave 100 charges and 100 confirmed orders, and sent only lookups. 20 simultaneous retries, repeated 5 times: 1 charge and 1 confirmed order each time. Orders was really killed at each of the three points; the saved state and ledger showed the right moment. The ledger is read as payments_app, which cannot read orders, and each checkout has its own amount. Six deliberate faults in throwaway copies (sending again without asking, a new operation ID for each attempt, no lookup after a timeout, unknown shown as paid, a 30-second pool wait, sending when the lookup fails) each made at least one test fail; one of them made a kill test fail. Known limits: a database that is frozen, so it accepts connections but never answers, is not covered: checkout gave no answer within 15 seconds in a separate probe. The 2 seconds apply to each request to Payments and to each wait for data, so a retry that needs a lookup, a charge and another lookup can take about 6 seconds. An order nobody retries stays pending. If a retry finds the operation pending or not found, the same operation ID is sent again. Audit, 26 December 2026: '20 passed' now. Added: Orders stops using an idle connection after 2 seconds, because Payments closes it after 5 and a request sent at that moment got lost in a healthy shop. Clarified: if PostgreSQL goes away only after the charge, checkout answers 503 but the one charge has happened, and a retry confirms it; if Payments was slow as well, that answer can take about 4 seconds instead of 3."
+      "verify": "uv run pytest tests/test_case_schema.py tests/test_replay.py tests/test_report.py tests/test_damaged_cases.py",
+      "passes": false,
+      "evidence": null
     },
     {
-      "id": "M1-05",
-      "title": "Telemetry that can prove nothing is missing",
+      "id": "M2-05",
+      "title": "Impact counter",
       "done_when": [
-        "Both services send logs and traces through the collector into one unrotated file. A request writes a 'started' record before it does any work",
-        "Every record carries its service, revision and a sequence number that rises by 1 for each service run. A test removes one record and the gap is found",
-        "One checkout can be followed across both services by its trace ID",
-        "With the collector stopped, 100 of 100 checkouts still succeed, and the gap is detected afterwards",
-        "No record contains a customer ID, checkout key or database address. A test plants each one and searches the captured file"
+        "Plain code in rootcase decides for each order if it was harmed and its state at the cutoff, with the rules of PLAN.md section 4. Every row of that table has a test, also exactly at the 30-second deadline",
+        "The deadline runs from the first attempt and does not start again on a retry. Declined cards and malformed requests are not harm",
+        "A logged request without an order is 'not confirmed saved'. It is called rejected only if an explicit failure proves it",
+        "The counter never reads the ledger. A separate check in evals compares its list with the ledger and with k6, order by order, and names each difference",
+        "One deliberate counting mistake in a throwaway copy is caught by that check",
+        "On a real capture with the late provider and retries, the list and the check agree"
       ],
-      "verify": "uv run pytest tests/test_telemetry.py",
-      "passes": true,
-      "evidence": "2026-12-26, branch m1-05-telemetry, before its commit. uv run pytest tests/test_telemetry.py: '12 passed'; before the code was written the file could not even be loaded. Full suite: 347 passed (19, 124 and 204, run in three groups at the same time). Ruff check and format pass. The tests run the real services, PostgreSQL and a real collector of their own. Every record of an ordinary run was removed in turn, also the first and the last, and the gap was found each time. With the collector stopped, 100 of 100 checkouts gave 201 and both services were reported with missing records. Customer IDs and checkout keys were planted in the body, path, query, method and trace header, and a database address in the settings; none was in the file. Seven deliberate faults in throwaway copies each made a test fail. Known limits: records are sent once and never again, so a short collector failure loses them; this is noticed, not repaired. A service that is killed cannot write its last record, so its run counts as incomplete. Order and operation IDs are written, because they are needed to follow a payment."
+      "verify": "uv run pytest tests/test_impact.py",
+      "passes": false,
+      "evidence": null
     },
     {
-      "id": "M1-06",
-      "title": "Provider timeout fault",
+      "id": "M2-06",
+      "title": "Three more settings faults",
       "done_when": [
-        "A second Payments revision answers later than Orders will wait. The switch is recorded as a deployment with a diff, among believable harmless ones",
-        "At 10 checkouts a second for 60 seconds, the normal revision gives no 504. With the slow revision at least 20% of checkouts give 504",
-        "With the slow revision, no operation is charged twice",
-        "No name, log line or diff in the captured evidence contains the fault's name"
+        "Pool starvation, slow query and validation regression are revisions, switched like the late provider, with believable harmless changes beside them",
+        "For each one, a real run shows the intended mechanism and not only errors. A run with the revision before it does not show it",
+        "The evidence can prove each fault: a record in the case shows the mechanism itself, not only its timing",
+        "The code, logs and names that reach a case do not say which revision is faulty",
+        "No fault makes the shop charge anyone twice"
       ],
-      "verify": "uv run pytest tests/test_provider_timeout.py",
-      "passes": true,
-      "evidence": "2026-12-26, branch m1-06-revisions, before its commit. uv run pytest tests/test_provider_timeout.py: '9 passed'; before the code was written the file could not even be loaded. Full suite: 356 passed (19, 328 and 9, run in three groups at the same time). Ruff check and format pass. Two shops ran at the same time, each with its own database and collector, at 10 checkouts a second for 60 seconds. Normal revision: 600 of 600 gave 201. Late revision: 304 of 600 gave 504 (51%), the other 296 gave 201. Each ledger held 600 charges, one for each checkout. The diff of every deployment is computed from the settings, and each new revision also changes something harmless. The fault's name is not in the captured files. Three deliberate faults in throwaway copies each made a test fail. Known limits: the switch is simulated inside the running process by POST /revision, without a restart, and anyone on this computer can call it; approval comes with M4. The waiting time is random, so the exact share of 504 answers differs between runs. Audit, 26 December 2026: '10 passed' now. Every customer who got a 504 now tries again at once with the same checkout, also with the late revision, and each checkout is still charged once."
+      "verify": "uv run pytest tests/test_faults.py",
+      "passes": false,
+      "evidence": null
     },
     {
-      "id": "M1-07",
-      "title": "Capture",
+      "id": "M2-07",
+      "title": "The bug of the main demo incident",
       "done_when": [
-        "One command starts the shop, sends a constant rate with k6, switches the revision when asked, stops at the cutoff and cleans up after itself, also when interrupted",
-        "Requests counted from the telemetry equal k6's finished requests plus those still open at cutoff. k6 dropped iterations are recorded separately",
-        "The environment instance, start, cutoff, revisions, k6 result and memory are recorded for every capture"
+        "A small patch, kept in evals, makes Orders use a new payment ID each time a customer tries again. The normal shop does not contain the bug",
+        "The patch is applied to a copy, and the capture deploys that copy to a running shop by restarting Orders. The deployment is in the evidence, but its diff does not name the fault",
+        "With slow payments and retries, some orders are charged twice. The ledger proves it, and the impact counter lists exactly those orders as 'needs reconciliation'",
+        "A hidden test fails on the patched copy and passes on the normal shop. It is for the Fixer in M4 and is never in a case",
+        "A capture of the whole incident is sealed as a version 2 case"
       ],
-      "verify": "uv run pytest tests/test_capture.py, then one real capture on the Mac",
-      "passes": true,
-      "evidence": "2026-12-26, branch m1-07-capture, before its commit. uv run pytest tests/test_capture.py: '12 passed'. Full suite: 368 passed (12, 9, 19 and 328, run in four groups at the same time). Ruff check and format pass. Real capture on the Mac: uv run python -m shop.capture --seconds 75 --revision pay-r3 --at 20. k6 counted 730 finished requests and 17 open at the cutoff, and the telemetry held 747 started requests; 0 dropped and 4 not sent, no gaps. 300 answers were 504. The ledger held 717 charges, each once: 747 less the 30 checkouts with a card that is declined. Nothing was left in Docker or running afterwards. Interrupting with SIGINT and SIGTERM, while starting and while sending, left no container, volume, network, process or folder. Under heavy load the first full run found two real problems, now fixed and tested: a capture started in the background ignored Ctrl-C, and requests that k6 skipped because it started late were not recorded. Four deliberate faults in throwaway copies each made a test fail. Known limits: kill -9 cannot be cleaned up after. Memory is sampled every few seconds, so a short peak can be missed. The first moments of the window can be without load while k6 starts. Audit, 26 December 2026: '18 passed' now. A run under heavy load showed that k6 could lose a request on a connection that Orders was just closing; every request now has its own connection. Also new, each with a test that failed first: a length read more than 0.5 seconds after the cutoff is refused, missing memory figures are refused, a Docker failure leaves no folder and shows the first error, a crashed service says why, and dropped requests are counted when k6 really cannot send them."
+      "verify": "uv run pytest tests/test_demo_incident.py",
+      "passes": false,
+      "evidence": null
     },
     {
-      "id": "M1-08",
-      "title": "Sealing",
+      "id": "M2-08",
+      "title": "Cases small enough to investigate",
       "done_when": [
-        "The four steps in PLAN.md section 3 happen in order: record the length and keep complete lines, let the collector finish and check sequences, reject or accept, then write checksums and rename",
-        "A record that arrives after the cutoff is not in the sealed evidence, whatever its own timestamp says. It is counted in known gaps as late",
-        "A record that never arrives makes the capture rejected. The rejection and its reason are logged, and no case folder appears",
-        "A half-written last line is left out and noted as a gap",
-        "Killing the sealer at any step leaves either a complete case or none",
-        "Sealing the same capture twice gives byte-identical files",
-        "Raw telemetry becomes evidence items, and request metrics (rate, errors, p95) are worked out from the spans that arrived before the cutoff, because the M1-10 rules need them",
-        "Impact is written as an explicit 'not_measured', which cannot be confused with zero affected orders. The three M0 cases load unchanged, without editing their files"
+        "Added to the plan: a real capture gives a case of about 2.5 MB, 200 times the size of a practice case, and the quota chosen in M0 only fits small ones",
+        "The largest allowed size is written down with its reason, from docs/m0/quota.md, before a development case is captured",
+        "Sealing keeps all metrics and deployments and a sample of logs and traces. The metrics and the impact are worked out from all records before anything is left out",
+        "The same capture always gives the same sample. How many records were left out is in the known gaps",
+        "The choice of the sample does not know the fault. Failed, slow and normal requests are all in it, chosen by fixed rules",
+        "The reports of the two M1 captures keep their verdicts and causes"
       ],
-      "verify": "uv run pytest tests/test_sealing.py",
-      "passes": true,
-      "evidence": "26 December 2026: 'uv run pytest tests/test_sealing.py' gives '18 passed', and the full suite has 396 passing tests. The steps are split between two programs: shop.capture records the length at the cutoff and lets the collector finish; rootcase.seal keeps the complete lines, checks the sequences and the k6 count, rejects or accepts, writes checksums and renames. A real 75-second capture was sealed twice with identical bytes: 3861 evidence items, 163 late records counted (10 of them about something from before the cutoff), a real half-written last line noted, 18 requests without an end. The kill test stops the sealer with SIGKILL before every file operation and then seals again. Six deliberate faults in throwaway copies: five were caught at once; a wrong rounding of p95 survived, the test was extended, and it is caught now. Limits: a kill is tested, a power cut is not; p95 is over 30-second windows; the metrics count only requests that had ended by the cutoff, so requests that were still open are missing from p95."
+      "verify": "uv run pytest tests/test_sampling.py tests/test_sealing.py tests/test_rules.py",
+      "passes": false,
+      "evidence": null
     },
     {
-      "id": "M1-09",
-      "title": "Damaged cases are refused",
+      "id": "M2-09",
+      "title": "Scorer",
       "done_when": [
-        "Loading checks every checksum and item count. A changed byte, or a missing, extra or renamed file, is refused with a message that names the file",
-        "Checksums must cover every file except the manifest. Duplicate keys, NaN and Infinity are refused",
-        "The three M0 cases still load, and their replay output is unchanged",
-        "A known limit is stated: checksums catch damage, not someone who rewrites the manifest too"
+        "Code in evals compares an answer with the label: verdict, cause, trigger, cited IDs, false alarms, and harmed orders missed or wrongly listed",
+        "'Correctly said that it is no known fault' is scored separately from 'explained the real cause'",
+        "It prints counts, not only percentages, and lists each wrong answer. An invalid or missing answer counts as wrong and is not left out",
+        "The same saved answers always give the same scores, without network and without a key. CI scores saved answers on every pull request",
+        "A test with known wrong answers shows that each kind of mistake is found"
       ],
-      "verify": "uv run pytest tests/test_damaged_cases.py tests/test_replay.py",
-      "passes": true,
-      "evidence": "26 December 2026: 'uv run pytest tests/test_damaged_cases.py tests/test_replay.py' gives '63 passed', and the full suite has 433 passing tests. 28 of the new tests failed before the check existed. One test changes one bit in every single byte of evidence.jsonl and impact.json, one after the other, and each change is refused. The replay output of the three M0 cases is identical to the output of the code at the end of M0 (commit bfc351f), and its SHA-256 is now fixed in a test. Five deliberate faults in throwaway copies were each caught. Known limit, also in the README: checksums catch damage, not someone who rewrites the manifest too. For the same reason a changed byte in the manifest itself is only refused if it breaks a checksum, a count, a name or the format; a changed word in its known gaps is not noticed. An extra file is refused even if it is harmless, such as the .DS_Store that Finder can create."
+      "verify": "uv run pytest tests/test_scorer.py",
+      "passes": false,
+      "evidence": null
     },
     {
-      "id": "M1-10",
-      "title": "Rules",
+      "id": "M2-10",
+      "title": "Twenty development cases",
       "done_when": [
-        "Rules read a loaded case and return the output in PLAN.md section 5: verdict, up to three causes, evidence for and against, direct or circumstantial, missing checks and next step",
-        "Every cited record shows the fact it is cited for, not only a valid ID. For provider_timeout the rule needs an Orders timeout, Payments answering later than the deadline, and a start time after the trigger, and it cites each",
-        "Taking any one of those facts out of a copy of case-001 changes the diagnosis. Timeouts while Payments answers quickly are not called provider_timeout",
-        "The same case always gives the same output, and no cited ID is missing from the case",
-        "case-001 gives diagnosed with provider_timeout and cites the deployment that triggered it. case-002 gives healthy",
-        "case-003 gives insufficient_evidence, because no M1 rule knows that fault. This is recorded as a limit of the rules, and its label is not changed",
-        "Healthy needs evidence of health. Without request metrics the verdict is insufficient_evidence",
-        "Thresholds are written with their reasons before a fresh capture is judged, and are not changed to fit it",
-        "Rules never read labels, the network or an LLM"
+        "12 known (3 of each of the four faults), 4 healthy (with a traffic spike and a harmless release) and 4 with insufficient evidence, each made from a recipe that anyone can run again",
+        "The time from fault to cutoff is random, between 60 and 150 seconds, and saved in the recipe. The same revision name does not mean the same fault in two cases",
+        "The labels are made as the user decided when approving this list. No case, file name, commit message or log tells the answer, and a test searches for it",
+        "The harmed list equals the ledger's answer in every case",
+        "Rejected captures are logged with their reason and published, not quietly replaced"
       ],
-      "verify": "uv run pytest tests/test_rules.py",
-      "passes": true,
-      "evidence": "26 December 2026: 'uv run pytest tests/test_rules.py' gives '39 passed', and the full suite has 472 passing tests. case-001: diagnosed, provider_timeout, trigger ev-014, with five citations and the fact each one shows. case-002: healthy, citing all eight request windows. case-003: insufficient_evidence, because no M1 rule knows that fault; its label is unchanged. This is a limit of the rules. Ten edited copies of case-001 each lose or change one fact, and none is diagnosed. A case in the sealer's own format is diagnosed as well. Six deliberate faults in throwaway copies were each caught. The thresholds and their reasons are at the top of src/rootcase/rules.py and are committed before the fresh captures of M1-12. Limits: the rule needs one full window of request metrics from before the deployment. My first real capture, which switched the revision after 20 seconds, therefore gives insufficient_evidence although the timeouts are cited; no threshold was changed for it. The rule needs a trace of a timed-out request, logs alone are not enough. The link between the deployment and the fault is timing only, so it is marked circumstantial."
+      "verify": "uv run pytest tests/test_development_cases.py",
+      "passes": false,
+      "evidence": null
     },
     {
-      "id": "M1-11",
-      "title": "Plain-text report",
+      "id": "M2-11",
+      "title": "Rules for all four faults",
       "done_when": [
-        "'uv run rootcase report CASE' prints the verdict, causes, cited evidence, evidence against, missing checks, next step and known gaps, and says that rules produced it",
-        "Impact marked 'not_measured' is shown as 'not measured', never as zero",
-        "It works with network and labels blocked and no API key, and two runs are identical",
-        "Captured text cannot control the terminal or fake a line, and a damaged case prints no report"
+        "Added to the plan: its list for M2 has no rules for the three new faults, but the rules are a method in the M5 comparison",
+        "The unchanged M1 rules are scored on all 20 cases first, and that score is saved, with the false alarms on the healthy cases",
+        "Then each new fault gets a rule in which every fact cites a record that shows it. Without one of its facts, the rule does not fire",
+        "Every try is written down with its score, also the ones that were dropped",
+        "The scores say that they are from cases the rules were built on, so they are not a measure of quality"
       ],
-      "verify": "uv run pytest tests/test_report.py && uv run rootcase report cases/case-001",
-      "passes": true,
-      "evidence": "26 December 2026: 'uv run pytest tests/test_report.py' gives '13 passed', the full suite has 485 passing tests, and 'uv run rootcase report cases/case-001' prints 'Verdict: diagnosed' and 'Cause: provider_timeout', with 'Made by fixed rules. No AI was used.' Every cited record is printed in full under the report, so each fact can be checked. A sealed capture shows 'Impact: not measured'. The offline test runs each practice case twice with the network and the labels blocked and an empty environment, and compares the output. Hostile text in the revision names, which the facts repeat, is escaped. A damaged case and a payload that makes no sense print one error line and no report. Three deliberate faults in throwaway copies were each caught. CI also runs the report without the shop's libraries. The command moved from rootcase/replay.py to rootcase/cli.py."
+      "verify": "uv run pytest tests/test_rules.py, then read docs/m2/rules.md",
+      "passes": false,
+      "evidence": null
     },
     {
-      "id": "M1-12",
-      "title": "Whole path on the Mac",
+      "id": "M2-12",
+      "title": "Tokens measured again, one provider chosen",
       "done_when": [
-        "Two new captures, one with the slow revision and one healthy, go from checkout to report with the documented commands. The reports give the right verdicts, or the failure is recorded as it is",
-        "An independent check of the ledger finds no double charge in either capture",
-        "The 15-minute memory test is repeated with the real services and passes the M0-09 limits",
-        "A separate reviewer with fresh context and no edit tools runs the payment and sealing checks and shows its evidence",
-        "The README lets a stranger start the shop, make a capture and read its report"
+        "Both LLM methods of the M0 trial run on real development cases, and the tokens per case are measured in the same way as in M0",
+        "The row of the quota table is chosen again from the highest case, not from the average",
+        "One provider is chosen for the whole comparison. The user decides, with the price and the limits, checked on the same day, in front of them. No money is spent without asking",
+        "Every answer is saved and scored with the scorer, also the bad ones"
       ],
-      "verify": "Follow the README in a clean clone, then read docs/m1/results.md",
-      "passes": true,
-      "evidence": "26 December 2026: see docs/m1/results.md. In a clean clone, the README's commands gave two new captures with the right reports on the first try: healthy, and provider_timeout for pay-r3. The rule thresholds were merged before (788d76b) and not changed. A ledger check with jq only: 1439 charges in each capture, no operation and no amount twice. The 15-minute memory test with the real services passed the M0-09 limits: 0 MB swap, no container killed or restarted, 8999 of 9000 checkouts sent, 36000 spans. A separate reviewer, an AI agent with fresh context and no edit tools, could not break the payment claims and found one sealing defect: two sealers at the same time could publish a half-written case. It is fixed, with a test that failed first. The README's checkout was run as written against a new database. Its shop steps were walked with other ports and container names, because the usual ones were in use. Limits: one capture of each kind is a check, not a measurement; the rules were written by someone who knew the fault; the collector used 248 MB instead of 49 MB in M0, level after about six minutes, reason unknown."
+      "verify": "Read docs/m2/quota.md",
+      "passes": false,
+      "evidence": null
+    },
+    {
+      "id": "M2-13",
+      "title": "The whole milestone, checked",
+      "done_when": [
+        "In all 20 cases and in the demo incident, the harmed list equals the ledger's answer. The deliberate counting mistake is still caught",
+        "A separate reviewer with fresh context and no edit tools tries to break the impact counter and to find a label leak, and shows its evidence",
+        "In a clean clone, the README's commands load every development case and score the saved answers without a key",
+        "docs/m2/results.md has the numbers, the failures and the limits"
+      ],
+      "verify": "Follow the README in a clean clone, then read docs/m2/results.md",
+      "passes": false,
+      "evidence": null
     }
   ]
 }

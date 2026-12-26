@@ -3,7 +3,7 @@
 Turns an alert into a cited diagnosis and an honest count of affected customers.
 `docs/PLAN.md` is the approved plan. `acceptance.json` says what "done" means for the current milestone.
 
-**Now: M1 only.** Do not build anything from later milestones. M0 is finished: see `docs/m0/`.
+**Now: M2 only.** Do not build anything from later milestones. M0 and M1 are finished: see `docs/m0/` and `docs/m1/`.
 
 ## How we work
 - One `acceptance.json` item at a time, in order. Stop after each one for the user's review.
