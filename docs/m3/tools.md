@@ -38,7 +38,15 @@ All summaries together, for the 20 development cases ([tools.txt](tools.txt)):
 | Outputs that were cut | none | none |
 | List of tools, sent with every request | 1,323 | 1,850 |
 
-The one record that is not shown says that the database was fast before the trouble.
+### The one that is missing
+
+`ev-00795` in `case-20261226-172847-2a9e0b`, a normal checkout before the slow query began. The rules cite it as circumstantial: "Before that, the database needed at most 8 ms".
+
+- **Why it is not shown:** `traces` shows the slowest request of each kind. For that release it is `ev-03179` with 31 ms. The rules look for the slowest database step instead, and that is in `ev-00795`, a request of 30 ms.
+- **Can it be opened?** Yes, `record` gives it with all its steps. But no summary shows its ID, with or without a service, so an investigator who does not know it already cannot find it.
+- **What is lost:** little. `ev-03179` is shown and says the same: before the release, the database steps took a few milliseconds.
+
+It stays as it is. A rule made for this one record would fit the tools to a case we know.
 
 ## Limits
 

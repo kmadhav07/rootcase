@@ -39,7 +39,7 @@ In the next full run, `test_new_customers_arrive_at_a_constant_rate_however_many
 | A write to the Mac's own disk | 330 ms |
 | A read from PostgreSQL | 433 ms |
 
-**So the Mac itself does stand still.** This happened while the group with the failed test was running. That it hit the very second that was uneven is likely and not proven, because the recording had been overwritten. Recordings of a full run are kept from now on. Why the Mac stands still is still open; 4.9 GB of swap was in use after the run.
+**So the Mac itself does stand still.** This happened while the group with the failed test was running. That it hit the very second that was uneven is likely and not proven, because the recording had been overwritten. From now on, the recordings, the log and the probe of a failed group are moved to `captures/failed-tests/` on the Mac. They are not committed, and GitHub does not keep them: a raw recording says which fault was used. Why the Mac stands still is still open; 4.9 GB of swap was in use after the run.
 
 At 14 seconds the database alone was slow, up to 909 ms, and no test failed.
 
