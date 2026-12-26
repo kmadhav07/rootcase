@@ -23,11 +23,14 @@ SEALED = sorted((ROOT / "cases").glob("development*/case-*"))
 HINDSIGHT = ("arrived too late", "never sent by the load generator")
 
 
-def everything_sent(case, method):
+PROGRAMS = {"trial": trial, "quota": run}  # Every program that asks a model.
+
+
+def everything_sent(program, case, method):
     """All that leaves the computer when a model asks for every tool."""
     calls = [reply(tool_call(name)) for name in run.tools.TOOLS]
     fake = FakeGroq(*(calls if method == "tools" else []), FINAL)
-    run.investigate(case, method, trial.Client(fake, lambda seconds: None, KEY))
+    program.investigate(case, method, trial.Client(fake, lambda seconds: None, KEY))
     return json.dumps(fake.sent)
 
 
@@ -56,13 +59,33 @@ def test_a_new_kind_of_gap_is_withheld_until_someone_allows_it():
     assert "complained" not in str(known.manifest.known_gaps)
 
 
+def test_nothing_can_be_added_to_an_allowed_note():
+    case = load_case(SEALED[0])
+    longer = [f"{gap} 12 customers complained." for gap in case.manifest.known_gaps]
+    longer += [f"12 customers complained. {gap}" for gap in case.manifest.known_gaps]
+    manifest = case.manifest.model_copy(update={"known_gaps": longer})
+
+    known = as_known_at_cutoff(case.model_copy(update={"manifest": manifest}))
+
+    assert known.manifest.known_gaps == []
+
+
+def test_a_sealed_case_without_an_impact_loses_the_later_notes_too():
+    case = load_case(SEALED[0])
+    known = as_known_at_cutoff(case)
+    unmeasured = known.model_copy(update={"manifest": case.manifest})
+
+    assert as_known_at_cutoff(unmeasured) == known
+
+
 def test_a_handwritten_case_has_no_later_records_and_stays_as_it_is():
     case = load_case(ROOT / "cases" / "case-001")
     assert as_known_at_cutoff(case) == case
 
 
+@pytest.mark.parametrize("program", PROGRAMS.values(), ids=PROGRAMS)
 @pytest.mark.parametrize("method", ["single", "tools"])
-def test_two_different_futures_look_the_same_to_a_model(tmp_path, method):
+def test_two_different_futures_look_the_same_to_a_model(tmp_path, program, method):
     """The same first 45 seconds. In one future, a late record shows an error."""
     cases = []
     for name, late_status in (("quiet", 201), ("failed", 503)):
@@ -81,12 +104,15 @@ def test_two_different_futures_look_the_same_to_a_model(tmp_path, method):
 
     quiet, failed = cases
     assert quiet.impact.counts != failed.impact.counts  # The report may know this.
-    assert everything_sent(quiet, method) == everything_sent(failed, method)
+    assert as_known_at_cutoff(quiet) == as_known_at_cutoff(failed)
+    first, second = (everything_sent(program, case, method) for case in cases)
+    assert first == second
 
 
+@pytest.mark.parametrize("program", PROGRAMS.values(), ids=PROGRAMS)
 @pytest.mark.parametrize("method", ["single", "tools"])
-def test_no_harmed_count_is_sent(method):
-    sent = everything_sent(load_case(SEALED[0]), method)
+def test_no_harmed_count_is_sent(program, method):
+    sent = everything_sent(program, load_case(SEALED[0]), method)
 
     assert "not_measured" in sent
     assert not any(words in sent for words in ("not_confirmed_saved", *HINDSIGHT))

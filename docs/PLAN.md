@@ -204,7 +204,8 @@ Changing a table means recreating the database (`docker compose down -v`), becau
 ### Investigation
 
 - Output: verdict (`diagnosed`, `healthy`, `insufficient_evidence`), up to three causes (known ID or `other` with a description), evidence for and against, direct or circumstantial, missing checks, next step.
-- Tools: metrics, traces, logs, deployments and diffs, runbooks, impact. No shell, SQL or URLs. Log text is data, never instructions.
+- Tools: metrics, traces, logs, deployments and diffs, runbooks, impact as known at the cutoff. No shell, SQL or URLs. Log text is data, never instructions.
+- **An investigator sees only what had arrived by the cutoff,** also through the MCP server. The harmed list of a sealed case also uses records that arrived later. It is counted by plain code, shown in the report, and never given to a model. Until there is a separate count made only from what had arrived by the cutoff, the impact tool answers, for a sealed case, "not measured". M2 found this: 7 of 4,421 harmed orders were known only from later records.
 - **Tools return summaries,** such as the top changes, not raw rows. This decides whether the free quota is enough.
 - Hard caps on calls, tokens, time and bytes. Unknown evidence IDs are rejected. If the LLM fails, show the rules result labelled as fallback.
 

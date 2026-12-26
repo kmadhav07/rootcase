@@ -115,7 +115,7 @@ Planted one at a time in a throwaway copy of the counter, then two recordings we
 
 ## What the reviews found
 
-Two reviewers with fresh context and no edit tools, one for each version of the cases. Both were AI agents, not persons.
+Two reviewers with fresh context and no edit tools, one for each version of the cases. Both were AI agents, not persons. A third one checked the fix for later knowledge, below.
 
 **First reviewer, version 1.** The harmed lists held: its own count from the raw files matched all 20. Two claims broke.
 
@@ -163,7 +163,25 @@ The evidence was always right: logs, traces and metrics come only from what had 
 
 **Fixed.** `as_known_at_cutoff` in `src/rootcase/known.py` takes away the impact and every gap note that is not on a short list of allowed ones. Both AI programs use it. A test gives one capture two different futures: the reports differ, and what is sent to the model is the same. In all 40 cases, the evidence and the notes a model may see can be made again from the bytes before the cutoff alone.
 
-**The saved AI runs had this input** and stay as they are. All single calls got the impact at once, and 5 of the 7 tool loops asked for it. No saved answer names a number from it. But in one run, the tool loop on `131329-be53fc`, the model's thoughts use it as a sign that customers were hurt. A count made at the cutoff would have shown the same there (389 harmed orders instead of 390). For the other runs, no influence was seen, and none can be ruled out. New runs cannot be added to the same folder. The first message is now 363 to 510 characters shorter.
+**The saved AI runs had this input** and stay as they are. All single calls got the impact at once, and 5 of the 7 tool loops asked for it. No saved answer names a number from it, but **in 5 of the 14 finished runs the model's thoughts use it** as a sign of harm or of health:
+
+| Run | What the thoughts say |
+|---|---|
+| `131608-2ef032`, single call | "The impact says "rejected":120. So customers were hurt". A count at the cutoff gives 119 |
+| `131329-be53fc`, tool loop | Many orders in progress or charged but unconfirmed, so customers were hurt. 390 harmed orders; at the cutoff 389 |
+| `131601-5d405f`, tool loop | No requests without an order |
+| `133049-e0f5b2`, both methods | No requests without an order, or no impact at all, so it is likely healthy |
+
+In these four cases, a count at the cutoff would have pointed the same way. So the accuracy of these runs was reached with help that an investigator will not have. It was not measured again without it. The program that made the runs refuses to add new ones to the same folder. The first message of the single call is now 363 to 510 characters shorter.
+
+**A third reviewer** (an AI agent with fresh context and no edit tools) checked this fix. It built the evidence of all 40 cases again from the bytes before the cutoff, with its own reader, and every item matched. It found two serious problems and seven smaller ones, all corrected:
+
+| Finding | What was done |
+|---|---|
+| One AI program was only safe when started as a command. Its function `investigate`, called directly, still sent the impact, and no test noticed | The function itself takes it away now, and the tests of what is sent run on both programs |
+| This page said that only one run used the impact | Corrected above |
+| Text could be added to an allowed note; a case without an impact kept the later notes; the checksum of the impact stayed; no test for a wrong "half written" note | Fixed, each with a test |
+| Three sentences here and in the plan said too much | Narrowed |
 
 ## Rules on the new cases
 

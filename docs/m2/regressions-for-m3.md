@@ -30,7 +30,7 @@ Both can be checked by plain code after the model has answered, because the rule
 |---|---|---|---|
 | R7 | The model was given the impact and the notes about late records and unsent checkouts. All need records from after the cutoff | The user asked why the impact says 143 and the metrics 142 | Pass every case through `as_known_at_cutoff` before anything is sent, also in the MCP server. Keep `tests/test_known_at_cutoff.py` and add the Investigator to it |
 
-If the Investigator needs a customer count, it has to be a second one, made only from what had arrived by the cutoff. PLAN.md section 5 still lists the impact as one of its tools.
+If the Investigator needs a customer count, it has to be a second one, made only from what had arrived by the cutoff. PLAN.md section 5 says so since 27 December 2026.
 
 ## How to use them
 

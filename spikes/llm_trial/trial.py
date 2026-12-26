@@ -228,6 +228,7 @@ def read_answer(text):
 
 
 def investigate(case, method, client):
+    case = as_known_at_cutoff(case)
     messages = [
         {"role": "system", "content": SYSTEM},
         {"role": "user", "content": first_message(case, method)},
@@ -297,7 +298,7 @@ def investigate(case, method, client):
 
 def main():
     folder, output = Path(sys.argv[1]), Path(sys.argv[2])
-    case = as_known_at_cutoff(load_case(folder))
+    case = load_case(folder)
     output.mkdir(parents=True, exist_ok=True)
     for method in ("single", "tools"):
         path = output / f"{folder.name}-{method}.json"
