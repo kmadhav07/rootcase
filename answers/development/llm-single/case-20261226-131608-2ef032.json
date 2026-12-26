@@ -1,0 +1,81 @@
+{
+  "case_id": "case-20261226-131608-2ef032",
+  "answer": {
+    "verdict": "diagnosed",
+    "causes": [
+      {
+        "name": "validation_regression",
+        "description": "A new checkout.rules configuration introduced in deployment ord\u2011r24 caused valid checkout requests to be rejected with 422 responses. The rule change (rules\u20115) incorrectly flagged USD currency as invalid, leading to many checkout refusals.",
+        "trigger": "ev-03061",
+        "evidence_for": [
+          {
+            "evidence_id": "ev-03061",
+            "kind": "direct"
+          },
+          {
+            "evidence_id": "ev-07860",
+            "kind": "direct"
+          },
+          {
+            "evidence_id": "ev-07862",
+            "kind": "direct"
+          },
+          {
+            "evidence_id": "ev-07864",
+            "kind": "direct"
+          },
+          {
+            "evidence_id": "ev-07866",
+            "kind": "direct"
+          },
+          {
+            "evidence_id": "ev-03100",
+            "kind": "direct"
+          },
+          {
+            "evidence_id": "ev-04272",
+            "kind": "direct"
+          }
+        ],
+        "evidence_against": []
+      }
+    ],
+    "evidence": [
+      {
+        "evidence_id": "ev-03061",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-07860",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-07862",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-07864",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-07866",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-03100",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-04272",
+        "kind": "direct"
+      }
+    ],
+    "missing_checks": [
+      "Automated validation test for checkout.rules after deployment",
+      "Integration test verifying successful checkout for USD currency",
+      "Canary monitoring of 422 response rate post\u2011deployment"
+    ],
+    "next_step": "Rollback or fix the checkout.rules change introduced in ord\u2011r24 (deployment ev-03061). Deploy a corrected rules set, then re\u2011run validation tests and monitor the 422 metric to ensure it returns to zero."
+  },
+  "harmed": []
+}

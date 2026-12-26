@@ -1,0 +1,458 @@
+{
+ "case_id": "case-20261226-131601-5d405f",
+ "method": "tools",
+ "date": "2026-12-26",
+ "settings": {
+  "model": "openai/gpt-oss-120b",
+  "temperature": 0,
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 3000
+ },
+ "instructions_sha256": "2f95ec3a06f2c265358aa3a02561c7e67759660cc18d5155362a3238aa962660",
+ "first_message_chars": 792,
+ "totals": {
+  "requests": 10,
+  "rate_limited": 1,
+  "input": 20005,
+  "cached": 7424,
+  "output": 201,
+  "uncached": 12782,
+  "api_seconds": 3.44,
+  "waited_seconds": 212.42
+ },
+ "answer": null,
+ "problem": "no answer within the request limit",
+ "unknown_evidence_ids": [],
+ "raw_answer": "",
+ "tool_outputs": [
+  {
+   "name": "metrics",
+   "arguments": "{\"service\":\"orders\"}",
+   "output": "orders \"checkout_requests\" revision ord-r27\n  id time window_s started per_second finished errors status_201 status_402 p50_ms p95_ms\n  ev-14240 13:16:37.187 30.0 289 9.63 289 0 277 12 23 42\n  ev-14242 13:17:07.187 30.0 300 10.0 300 0 288 12 22 59\norders \"checkout_requests\" revision ord-r29\n  id time window_s started per_second finished errors status_201 status_402 p50_ms p95_ms\n  ev-14244 13:17:37.187 30.0 792 26.4 791 0 759 32 17 37\n  ev-14246 13:18:07.187 30.0 531 17.7 532 0 511 21 19 31\n  ev-14248 13:18:37.187 30.0 300 10.0 300 0 288 12 24 32\n  ev-14250 13:18:53.187 16.0 159 9.94 157 0 151 6 22 31"
+  },
+  {
+   "name": "metrics",
+   "arguments": "{\"service\":\"payments\"}",
+   "output": "payments \"charge_requests\" revision pay-r26\n  id time window_s started per_second finished errors status_200 p50_ms p95_ms\n  ev-14241 13:16:37.187 30.0 289 9.63 289 0 289 10 19\n  ev-14243 13:17:07.187 30.0 300 10.0 300 0 300 10 23\npayments \"charge_requests\" revision pay-r28\n  id time window_s started per_second finished errors status_200 p50_ms p95_ms\n  ev-14245 13:17:37.187 30.0 791 26.37 791 0 791 8 21\n  ev-14247 13:18:07.187 30.0 532 17.73 532 0 532 9 16\n  ev-14249 13:18:37.187 30.0 300 10.0 300 0 300 11 16\n  ev-14251 13:18:53.187 16.0 159 9.94 159 0 159 11 15"
+  },
+  {
+   "name": "logs",
+   "arguments": "{\"service\":\"orders\"}",
+   "output": "26x orders \"INFO\" \"request started\" (21 of 26 left out)\n  ev-00002 13:16:06.152 ord-r25 {\"method\":\"GET\",\"path\":\"/health\"}\n  ev-01733 13:16:37.044 ord-r27 {\"method\":\"POST\",\"path\":\"/checkout\"}\n  ev-05292 13:17:19.872 ord-r29 {\"method\":\"POST\",\"path\":\"/checkout\"}\n  ev-10667 13:17:53.543 ord-r29 {\"method\":\"POST\",\"path\":\"/checkout\"}\n  ev-14235 13:18:53.023 ord-r29 {\"method\":\"POST\",\"path\":\"/checkout\"}\n23x orders \"INFO\" \"checkout received\" (18 of 23 left out)\n  ev-00008 13:16:08.380 ord-r25 {\"checkout\":\"b8647a9b763d8f45\"}\n  ev-02673 13:16:52.745 ord-r27 {\"checkout\":\"27eae7f0927ce754\"}\n  ev-07101 13:17:30.396 ord-r29 {\"checkout\":\"81183b6c7e765977\"}\n  ev-10668 13:17:53.545 ord-r29 {\"checkout\":\"9ea7a11f1dd28cb6\"}\n  ev-14236 13:18:53.025 ord-r29 {\"checkout\":\"1d120c89a55d1ced\"}\n23x orders \"INFO\" \"order saved\" (18 of 23 left out)\n  ev-00009 13:16:08.445 ord-r25 {\"order\":\"e6c0f5cd-e524-412b-a92a-82951d8d5cb6\"}\n  ev-02674 13:16:52.748 ord-r27 {\"order\":\"1dad5a59-6119-48e5-9735-3b56f1ce3926\"}\n  ev-07102 13:17:30.398 ord-r29 {\"order\":\"33ce7621-7d5b-48dc-9dae-b7ec1ce0488e\"}\n  ev-10669 13:17:53.550 ord-r29 {\"order\":\"4a0fb417-ac2e-471c-879d-8f6395d7f1d3\"}\n  ev-14237 13:18:53.029 ord-r29 {\"order\":\"dfa8939b-f112-48d1-b5e4-c9d7b45a23bf\"}"
+  },
+  {
+   "name": "logs",
+   "arguments": "{\"service\":\"payments\"}",
+   "output": "25x payments \"INFO\" \"request started\" (20 of 25 left out)\n  ev-00001 13:16:06.112 pay-r26 {\"method\":\"GET\",\"path\":\"/health\"}\n  ev-01784 13:16:37.947 pay-r26 {\"method\":\"POST\",\"path\":\"/charges\"}\n  ev-05342 13:17:20.244 pay-r28 {\"method\":\"POST\",\"path\":\"/charges\"}\n  ev-10660 13:17:53.552 pay-r28 {\"method\":\"POST\",\"path\":\"/charges\"}\n  ev-14230 13:18:53.030 pay-r28 {\"method\":\"POST\",\"path\":\"/charges\"}\n13x payments \"INFO\" \"charge charged\" (8 of 13 left out)\n  ev-00016 13:16:08.651 pay-r26 {\"operation\":\"7e333381-05ee-4318-a666-6fa76181900e\",\"order\":\"e6c0f5cd-e524-412b-a92a-82951d8d5cb6\",\"duration_ms\":182}\n  ev-02677 13:16:52.757 pay-r26 {\"operation\":\"5c696d8d-bc1d-4391-ab9a-3f411ad632db\",\"order\":\"1dad5a59-6119-48e5-9735-3b56f1ce3926\",\"duration_ms\":7}\n  ev-07134 13:17:30.452 pay-r28 {\"operation\":\"9c2978db-950f-4a57-baba-ad8c37066c7b\",\"order\":\"9cdaa500-8e92-4287-90ed-fe054d5db9f8\",\"duration_ms\":6}\n  ev-12445 13:18:23.160 pay-r28 {\"operation\":\"0f4dc1de-89b3-4e39-9d7c-779329297ebc\",\"order\":\"d9ce3bec-ceec-4575-af2d-a671cfd4135f\",\"duration_ms\":9}\n  ev-14231 13:18:53.041 pay-r28 {\"operation\":\"1abeb17f-3825-419e-bf2c-0341a7db9e0b\",\"order\":\"dfa8939b-f112-48d1-b5e4-c9d7b45a23bf\",\"duration_ms\":9}\n10x payments \"INFO\" \"charge declined\" (5 of 10 left out)\n  ev-00078 13:16:09.593 pay-r26 {\"operation\":\"52f1ebee-fadd-4fbe-b263-a9da88e765af\",\"order\":\"d2e6c623-713b-4643-915d-3a1da199ccc9\",\"duration_ms\":18}\n  ev-01731 13:16:37.066 pay-r26 {\"operation\":\"fff091b0-f753-4f79-947e-efcc97d3018b\",\"order\":\"bbbcad29-b7a9-40e7-a1aa-6a878b51b30a\",\"duration_ms\":8}\n  ev-05275 13:17:19.884 pay-r28 {\"operation\":\"2651e548-90b7-442f-8ded-dd51311654c7\",\"order\":\"c8cc3308-02dd-4d1d-af88-8041780e544f\",\"duration_ms\":7}\n  ev-10571 13:17:52.063 pay-r28 {\"operation\":\"891dff3c-d826-46a1-a262-be1dbfdb3a36\",\"order\":\"93062cae-dfbf-4d36-bc96-cc5da710beb7\",\"duration_ms\":10}\n  ev-14175 13:18:52.042 pay-r28 {\"operation\":\"1dc4417c-377e-433e-a68f-45acf49456e2\",\"order\":\"67e5e6fa-566f-4ddc-9144-e1f9c4f529ef\",\"duration_ms\":8}"
+  },
+  {
+   "name": "traces",
+   "arguments": "{\"service\":\"orders\"}",
+   "output": "24 traces (16 of 24 left out); spans are service name start_ms+ms status\n  ev-00003 13:16:06.152 ord-r25\n    \"orders\" \"GET /health\" 0+31 200 {\"revision\":\"ord-r25\"}\n  ev-00364 13:16:14.189 ord-r25\n    \"orders\" \"POST /revision\" 0+2 200 {\"revision\":\"ord-r25\"}\n  ev-01786 13:16:37.943 ord-r27\n    \"orders\" \"POST /checkout\" 0+15 201 {\"revision\":\"ord-r27\"}\n    \"orders\" \"db: save order and operation\" 1+3 null {\"revision\":\"ord-r27\",\"waited_ms\":1}\n    \"orders\" \"call payments\" 4+10 \"200\" {\"revision\":\"ord-r27\",\"operation\":\"21a5cbbe-8399-441c-be3a-e0fc9a4f04bf\"}\n    \"payments\" \"POST /charges\" 4+8 200 {\"revision\":\"pay-r26\"}\n    \"orders\" \"db: save outcome\" 13+1 null {\"revision\":\"ord-r27\",\"waited_ms\":0}\n  ev-03569 13:17:07.543 ord-r27\n    \"orders\" \"POST /checkout\" 0+36 201 {\"revision\":\"ord-r27\"}\n    \"orders\" \"db: save order and operation\" 2+9 null {\"revision\":\"ord-r27\",\"waited_ms\":5}\n    \"orders\" \"call payments\" 11+19 \"200\" {\"revision\":\"ord-r27\",\"operation\":\"6b48894d-f4c2-40d9-8b7b-ee25df4ca3c2\"}\n    \"payments\" \"POST /charges\" 13+16 200 {\"revision\":\"pay-r26\"}\n    \"orders\" \"db: save outcome\" 30+5 null {\"revision\":\"ord-r27\",\"waited_ms\":2}\n  ev-05352 13:17:20.239 ord-r29\n    \"orders\" \"POST /checkout\" 0+16 201 {\"revision\":\"ord-r29\"}\n    \"orders\" \"db: save order and operation\" 1+3 null {\"revision\":\"ord-r29\",\"waited_ms\":1}\n    \"orders\" \"call payments\" 4+9 \"200\" {\"revision\":\"ord-r29\",\"operation\":\"1eb42713-b271-4bd6-b025-1d6bb4499042\"}\n    \"payments\" \"POST /charges\" 5+7 200 {\"revision\":\"pay-r28\"}\n    \"orders\" \"db: save outcome\" 14+2 null {\"revision\":\"ord-r29\",\"waited_ms\":1}\n  ev-08744 13:17:39.608 ord-r29\n    \"orders\" \"POST /checkout\" 0+14 402 {\"revision\":\"ord-r29\"}\n    \"orders\" \"db: save order and operation\" 1+3 null {\"revision\":\"ord-r29\",\"waited_ms\":1}\n    \"orders\" \"call payments\" 4+8 \"200\" {\"revision\":\"ord-r29\",\"operation\":\"021669e9-ccd4-4828-bb9a-6594051b4ba9\"}\n    \"payments\" \"POST /charges\" 5+6 200 {\"revision\":\"pay-r28\"}\n    \"orders\" \"db: save outcome\" 12+1 null {\"revision\":\"ord-r29\",\"waited_ms\":0}\n  ev-12376 13:18:22.042 ord-r29\n    \"orders\" \"POST /checkout\" 0+28 402 {\"revision\":\"ord-r29\"}\n    \"orders\" \"db: save order and operation\" 2+6 null {\"revision\":\"ord-r29\",\"waited_ms\":2}\n    \"orders\" \"call payments\" 9+16 \"200\" {\"revision\":\"ord-r29\",\"operation\":\"53f9c767-ebd3-4c50-acb0-ae87a4373d6d\"}\n    \"payments\" \"POST /charges\" 11+12 200 {\"revision\":\"pay-r28\"}\n    \"orders\" \"db: save outcome\" 25+3 null {\"revision\":\"ord-r29\",\"waited_ms\":1}\n  ev-14227 13:18:52.823 ord-r29\n    \"orders\" \"POST /checkout\" 0+21 201 {\"revision\":\"ord-r29\"}\n    \"orders\" \"db: save order and operation\" 2+5 null {\"revision\":\"ord-r29\",\"waited_ms\":1}\n    \"orders\" \"call payments\" 7+12 \"200\" {\"revision\":\"ord-r29\",\"operation\":\"7f323b21-20b4-4b6a-8e47-c12ad9f27856\"}\n    \"payments\" \"POST /charges\" 8+11 200 {\"revision\":\"pay-r28\"}\n    \"orders\" \"db: save outcome\" 19+2 null {\"revision\":\"ord-r29\",\"waited_ms\":1}"
+  },
+  {
+   "name": "deployments",
+   "arguments": "{\"service\":\"orders\"}",
+   "output": "ev-00360 13:16:14.190 orders ord-r27 {\"previous\":\"ord-r25\",\"status\":\"finished\",\"diff\":[\"checkout.rules: rules-6 -> rules-4\",\"code.build: orders-152 -> orders-154\",\"receipt.title: Your order is on its way -> Thanks for your order\"]}\nev-03723 13:17:10.194 orders ord-r29 {\"previous\":\"ord-r27\",\"status\":\"finished\",\"diff\":[\"checkout.rules: rules-4 -> rules-6\",\"code.build: orders-154 -> orders-155\",\"receipt.send: in_batches -> after_answer\"]}"
+  },
+  {
+   "name": "deployments",
+   "arguments": "{\"service\":\"payments\"}",
+   "output": "ev-04108 13:17:13.190 payments pay-r28 {\"previous\":\"pay-r26\",\"status\":\"finished\",\"diff\":[\"code.build: payments-132 -> payments-133\",\"fraud.review: after_answer -> next_morning\",\"statement.language: en-and-hi -> en\",\"statement.text: SHOP ONLINE STORE -> SHOP ONLINE\"]}"
+  }
+ ],
+ "requests": [
+  {
+   "sent_at": "2026-12-26T15:50:11.248+00:00",
+   "waited_s": 0.0,
+   "latency_s": 0.091,
+   "status": 429,
+   "model": null,
+   "service_tier": null,
+   "finish_reason": null,
+   "message": null,
+   "usage": null,
+   "limits": {
+    "retry-after": "8",
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "98",
+    "x-ratelimit-remaining-tokens": "316",
+    "x-ratelimit-reset-requests": "28m48s",
+    "x-ratelimit-reset-tokens": "57.63s"
+   },
+   "error": {
+    "message": "Rate limit reached for model `openai/gpt-oss-120b` in organization `[account]` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 7684, Requested 1322. Please try again in 7.545s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing",
+    "type": "tokens",
+    "code": "rate_limit_exceeded"
+   }
+  },
+  {
+   "sent_at": "2026-12-26T15:50:19.344+00:00",
+   "waited_s": 8.0,
+   "latency_s": 0.412,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "We need to investigate incident. Need to fetch metrics, logs, traces, deployments, impact. Use tools. Let's start with metrics for orders and payments.",
+    "tool_calls": [
+     {
+      "id": "fc_7b91c694-0662-4349-80f2-470905b0867c",
+      "type": "function",
+      "function": {
+       "name": "metrics",
+       "arguments": "{\"service\":\"orders\"}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.156795887,
+    "prompt_tokens": 902,
+    "prompt_time": 0.021037533,
+    "completion_tokens": 58,
+    "completion_time": 0.078109242,
+    "total_tokens": 960,
+    "total_time": 0.099146775,
+    "completion_tokens_details": {
+     "reasoning_tokens": 32
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "97",
+    "x-ratelimit-remaining-tokens": "90",
+    "x-ratelimit-reset-requests": "43m12s",
+    "x-ratelimit-reset-tokens": "59.325s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-26T15:50:52.684+00:00",
+   "waited_s": 32.92,
+   "latency_s": 0.298,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "Now payments metrics.",
+    "tool_calls": [
+     {
+      "id": "fc_82a88a93-a6f6-4076-ab47-08fae1ff58a3",
+      "type": "function",
+      "function": {
+       "name": "metrics",
+       "arguments": "{\"service\":\"payments\"}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.16214086,
+    "prompt_tokens": 1243,
+    "prompt_time": 0.028743579,
+    "completion_tokens": 26,
+    "completion_time": 0.033847301,
+    "total_tokens": 1269,
+    "total_time": 0.06259088,
+    "completion_tokens_details": {
+     "reasoning_tokens": 5
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "96",
+    "x-ratelimit-remaining-tokens": "3019",
+    "x-ratelimit-reset-requests": "57m36s",
+    "x-ratelimit-reset-tokens": "37.357s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-26T15:51:05.867+00:00",
+   "waited_s": 12.88,
+   "latency_s": 0.423,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "Now logs.",
+    "tool_calls": [
+     {
+      "id": "fc_5ba9e75d-95aa-4241-b328-de3015e647b1",
+      "type": "function",
+      "function": {
+       "name": "logs",
+       "arguments": "{\"service\":\"orders\"}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.277993565,
+    "prompt_tokens": 1539,
+    "prompt_time": 0.036379714,
+    "completion_tokens": 22,
+    "completion_time": 0.029406817,
+    "total_tokens": 1561,
+    "total_time": 0.065786531,
+    "completion_tokens_details": {
+     "reasoning_tokens": 4
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "95",
+    "x-ratelimit-remaining-tokens": "3212",
+    "x-ratelimit-reset-requests": "1h12m0s",
+    "x-ratelimit-reset-tokens": "35.91s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-26T15:51:21.242+00:00",
+   "waited_s": 14.94,
+   "latency_s": 0.46,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "We need logs for payments.",
+    "tool_calls": [
+     {
+      "id": "fc_ea1a007b-819f-47bc-8bda-5032e2bd39f3",
+      "type": "function",
+      "function": {
+       "name": "logs",
+       "arguments": "{\"service\":\"payments\"}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.279041306,
+    "prompt_tokens": 2124,
+    "prompt_time": 0.049584683,
+    "completion_tokens": 25,
+    "completion_time": 0.038287726,
+    "total_tokens": 2149,
+    "total_time": 0.087872409,
+    "completion_tokens_details": {
+     "reasoning_tokens": 13
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "94",
+    "x-ratelimit-remaining-tokens": "3114",
+    "x-ratelimit-reset-requests": "1h26m24s",
+    "x-ratelimit-reset-tokens": "36.645s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-26T15:51:42.701+00:00",
+   "waited_s": 20.99,
+   "latency_s": 0.443,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "Now traces.",
+    "tool_calls": [
+     {
+      "id": "fc_b513e201-52b0-4535-a26b-be7fd318172e",
+      "type": "function",
+      "function": {
+       "name": "traces",
+       "arguments": "{\"service\":\"orders\"}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.279381877,
+    "prompt_tokens": 3068,
+    "prompt_time": 0.02762403,
+    "completion_tokens": 23,
+    "completion_time": 0.045039376,
+    "total_tokens": 3091,
+    "total_time": 0.072663406,
+    "prompt_tokens_details": {
+     "cached_tokens": 2048
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 10
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "93",
+    "x-ratelimit-remaining-tokens": "3184",
+    "x-ratelimit-reset-requests": "1h40m48s",
+    "x-ratelimit-reset-tokens": "36.12s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-26T15:52:11.231+00:00",
+   "waited_s": 28.08,
+   "latency_s": 0.355,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "Now deployments.",
+    "tool_calls": [
+     {
+      "id": "fc_43c82a10-5636-463f-9490-394ad5c55ed8",
+      "type": "function",
+      "function": {
+       "name": "deployments",
+       "arguments": "{\"service\":\"orders\"}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.159122652,
+    "prompt_tokens": 4204,
+    "prompt_time": 0.077927107,
+    "completion_tokens": 23,
+    "completion_time": 0.037686589,
+    "total_tokens": 4227,
+    "total_time": 0.115613696,
+    "prompt_tokens_details": {
+     "cached_tokens": 1024
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 10
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "92",
+    "x-ratelimit-remaining-tokens": "3481",
+    "x-ratelimit-reset-requests": "1h55m12s",
+    "x-ratelimit-reset-tokens": "33.892s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-26T15:52:39.128+00:00",
+   "waited_s": 27.54,
+   "latency_s": 0.302,
+   "status": 400,
+   "model": null,
+   "service_tier": null,
+   "finish_reason": null,
+   "message": null,
+   "usage": null,
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "91",
+    "x-ratelimit-remaining-tokens": "3020",
+    "x-ratelimit-reset-requests": "2h9m36s",
+    "x-ratelimit-reset-tokens": "37.35s"
+   },
+   "error": {
+    "message": "Tool call validation failed: tool call validation failed: attempted to call tool 'impact<|channel|>commentary' which was not in request.tools",
+    "type": "invalid_request_error",
+    "code": "tool_use_failed",
+    "failed_generation": "{\"name\": \"impact<|channel|>commentary\", \"arguments\": {}}"
+   }
+  },
+  {
+   "sent_at": "2026-12-26T15:53:10.429+00:00",
+   "waited_s": 30.99,
+   "latency_s": 0.336,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "Now payments deployments.",
+    "tool_calls": [
+     {
+      "id": "fc_46bfe5a5-b4bb-4273-bd9d-f62e2e1be1fc",
+      "type": "function",
+      "function": {
+       "name": "deployments",
+       "arguments": "{\"service\":\"payments\"}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.160135098,
+    "prompt_tokens": 6925,
+    "prompt_time": 0.00470226,
+    "completion_tokens": 24,
+    "completion_time": 0.048045991,
+    "total_tokens": 6949,
+    "total_time": 0.052748251,
+    "prompt_tokens_details": {
+     "cached_tokens": 4352
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 11
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "90",
+    "x-ratelimit-remaining-tokens": "2516",
+    "x-ratelimit-reset-requests": "2h24m0s",
+    "x-ratelimit-reset-tokens": "41.13s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-26T15:53:46.850+00:00",
+   "waited_s": 36.08,
+   "latency_s": 0.321,
+   "status": 400,
+   "model": null,
+   "service_tier": null,
+   "finish_reason": null,
+   "message": null,
+   "usage": null,
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "89",
+    "x-ratelimit-remaining-tokens": "3471",
+    "x-ratelimit-reset-requests": "2h38m24s",
+    "x-ratelimit-reset-tokens": "33.967s"
+   },
+   "error": {
+    "message": "Tool choice is none, but model called a tool",
+    "type": "invalid_request_error",
+    "code": "tool_use_failed",
+    "failed_generation": "{\"name\": \"impact\", \"arguments\": {}}"
+   }
+  }
+ ]
+}

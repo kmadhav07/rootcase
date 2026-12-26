@@ -1,0 +1,164 @@
+{
+  "case_id": "case-20261226-133049-e0f5b2",
+  "answer": {
+    "verdict": "healthy",
+    "causes": [],
+    "evidence": [
+      {
+        "evidence_id": "ev-17756",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-17758",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-17760",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-17762",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-17764",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-17766",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-17768",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-01920",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-00002",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-02183",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-05551",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-11099",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-17751",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-00006",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-03232",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-06667",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-11100",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-17752",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-00007",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-03233",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-06668",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-11101",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-17753",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-00001",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-02230",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-06644",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-11090",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-17746",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-00009",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-03323",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-06645",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-11091",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-17747",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-00074",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-02181",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-06735",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-13221",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-17718",
+        "kind": "direct"
+      }
+    ],
+    "missing_checks": [],
+    "next_step": "Continue normal monitoring; no technical fault detected."
+  },
+  "harmed": []
+}

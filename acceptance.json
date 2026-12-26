@@ -172,8 +172,8 @@
         "Every answer is saved and scored with the scorer, also the bad ones"
       ],
       "verify": "Read docs/m2/quota.md",
-      "passes": false,
-      "evidence": null
+      "passes": true,
+      "evidence": "26 December 2026: docs/m2/quota.md. Both LLM methods ran on 7 of the 20 development cases on Groq's free plan, until the daily limit of 200,000 tokens ended the run. Tokens were counted as in M0: the highest case needs 28,910 uncached tokens for both methods, or 36,590 if nothing is cached. That is over the 25,000 of the first row, so the second row applies: shrink tool output first. The 13 cases that did not run can only raise this figure. The user chose Amazon Bedrock with gpt-oss-120b for the whole comparison, with the prices and limits read from the official pages on the same day in front of them. No money was spent and nothing is set up on AWS. Not known yet: whether AWS credits cover the model, how it behaves there, and the account's real limits. Every answer is saved and scored: on the same 7 cases the verdict is right in 6 (single call), 5 (tool loop) and 7 (rules, which were built on these cases); 7 cases cannot rank the methods. The first tool loop is kept and scored too: 2 of its 3 runs gave no answer because of garbled tool names and an unannounced end of its calls; only this protocol was repaired, before the other cases ran. One answer cannot be read by the scorer: the single call made exactly as in M0, whose format does not name the trigger; it was wrong. The impact tool now gives counts without order IDs, and logs have no trace ID, both decided from sizes before any scored answer. In the last full test run one timing test of the shop failed while four groups ran at once (528 ms against a limit of 500); alone it passed three times of three, and the shop's code did not change."
     },
     {
       "id": "M2-13",

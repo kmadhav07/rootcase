@@ -1,0 +1,15 @@
+no valid answer                               0 of 7
+verdict right                                 6 of 7
+false alarms on healthy cases                 0 of 2
+faults called healthy                         0 of 4
+causes claimed without enough evidence        1 of 1
+cause right, known faults                     3 of 4
+trigger right                                 3 of 4
+cited IDs that do not exist                   0 of 48
+reference evidence cited                     15 of 52
+harmed orders missed                          0 of 1760
+orders wrongly listed as harmed               0 of 1790
+
+What was wrong
+  case-20261226-131831-181688: expected insufficient_evidence, but the answer is diagnosed, provider_timeout
+  case-20261226-132107-4b9db0: the cause is slow_query, but the answer is pool_starvation

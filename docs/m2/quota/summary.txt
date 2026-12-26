@@ -1,0 +1,33 @@
+single
+  runs                                            7
+  requests, middle and most                       2 and 3
+  uncached tokens, middle and most                5487 and 5876
+  tokens if nothing is cached, middle and most    5595 and 5876
+  model seconds, middle and most                  1.71 and 2.42
+  seconds waiting for the limit, middle and most  9 and 25
+  requests refused with 429                       6
+  garbled tool calls                              0
+  no valid answer                                 0
+  abstained (insufficient_evidence)               0
+  stopped by the daily limit                      1
+tools
+  runs                                            7
+  requests, middle and most                       9 and 11
+  uncached tokens, middle and most                13716 and 23423
+  tokens if nothing is cached, middle and most    20628 and 30847
+  model seconds, middle and most                  4.61 and 5.6
+  seconds waiting for the limit, middle and most  167.74 and 202.98
+  requests refused with 429                       5
+  garbled tool calls                              1
+  no valid answer                                 1
+  abstained (insufficient_evidence)               0
+  stopped by the daily limit                      0
+both methods together, tokens per case
+  case                         uncached  if nothing is cached  requests
+  case-20261226-131329-786ab8     13757                 21181        10
+  case-20261226-131329-be53fc     23302                 27142        10
+  case-20261226-131601-5d405f     14640                 20272         9
+  case-20261226-131608-2ef032     17872                 29392        12
+  case-20261226-131831-181688     28910                 36590        12
+  case-20261226-132107-4b9db0     19496                 26408        13
+  case-20261226-133049-e0f5b2     19948                 23020         9

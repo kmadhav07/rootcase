@@ -1,0 +1,56 @@
+{
+ "case_id": "case-20261226-132657-2cde3b",
+ "method": "single",
+ "loop": null,
+ "date": "2026-12-26",
+ "settings": {
+  "model": "openai/gpt-oss-120b",
+  "temperature": 0,
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 3000
+ },
+ "instructions_sha256": "2f95ec3a06f2c265358aa3a02561c7e67759660cc18d5155362a3238aa962660",
+ "first_message_chars": 9175,
+ "totals": {
+  "requests": 1,
+  "rate_limited": 1,
+  "input": 0,
+  "cached": 0,
+  "output": 0,
+  "uncached": 0,
+  "api_seconds": 0.08,
+  "waited_seconds": 0.0
+ },
+ "answer": null,
+ "problem": "request failed with status 429",
+ "unknown_evidence_ids": [],
+ "raw_answer": "",
+ "tool_outputs": [],
+ "requests": [
+  {
+   "sent_at": "2026-12-26T16:17:57.949+00:00",
+   "waited_s": 0.0,
+   "latency_s": 0.079,
+   "status": 429,
+   "model": null,
+   "service_tier": null,
+   "finish_reason": null,
+   "message": null,
+   "usage": null,
+   "limits": {
+    "retry-after": "712",
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "12",
+    "x-ratelimit-remaining-tokens": "4340",
+    "x-ratelimit-reset-requests": "21h7m12s",
+    "x-ratelimit-reset-tokens": "27.45s"
+   },
+   "error": {
+    "message": "Rate limit reached for model `openai/gpt-oss-120b` in organization `[account]` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 196391, Requested 5255. Please try again in 11m51.072s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing",
+    "type": "tokens",
+    "code": "rate_limit_exceeded"
+   }
+  }
+ ]
+}

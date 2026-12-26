@@ -1,0 +1,170 @@
+{
+ "case_id": "case-20261226-131608-2ef032",
+ "method": "single",
+ "loop": null,
+ "date": "2026-12-26",
+ "settings": {
+  "model": "openai/gpt-oss-120b",
+  "temperature": 0,
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 3000
+ },
+ "instructions_sha256": "2f95ec3a06f2c265358aa3a02561c7e67759660cc18d5155362a3238aa962660",
+ "first_message_chars": 8566,
+ "totals": {
+  "requests": 2,
+  "rate_limited": 1,
+  "input": 3820,
+  "cached": 256,
+  "output": 941,
+  "uncached": 4505,
+  "api_seconds": 1.73,
+  "waited_seconds": 1.0
+ },
+ "answer": {
+  "verdict": "diagnosed",
+  "causes": [
+   {
+    "name": "validation_regression",
+    "description": "A new checkout.rules configuration introduced in deployment ord\u2011r24 caused valid checkout requests to be rejected with 422 responses. The rule change (rules\u20115) incorrectly flagged USD currency as invalid, leading to many checkout refusals.",
+    "trigger": "ev-03061",
+    "evidence_for": [
+     {
+      "evidence_id": "ev-03061",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-07860",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-07862",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-07864",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-07866",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-03100",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-04272",
+      "kind": "direct"
+     }
+    ],
+    "evidence_against": []
+   }
+  ],
+  "evidence": [
+   {
+    "evidence_id": "ev-03061",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-07860",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-07862",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-07864",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-07866",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-03100",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-04272",
+    "kind": "direct"
+   }
+  ],
+  "missing_checks": [
+   "Automated validation test for checkout.rules after deployment",
+   "Integration test verifying successful checkout for USD currency",
+   "Canary monitoring of 422 response rate post\u2011deployment"
+  ],
+  "next_step": "Rollback or fix the checkout.rules change introduced in ord\u2011r24 (deployment ev-03061). Deploy a corrected rules set, then re\u2011run validation tests and monitor the 422 metric to ensure it returns to zero."
+ },
+ "problem": null,
+ "unknown_evidence_ids": [],
+ "raw_answer": "{\n  \"verdict\": \"diagnosed\",\n  \"causes\": [\n    {\n      \"name\": \"validation_regression\",\n      \"description\": \"A new checkout.rules configuration introduced in deployment ord\u2011r24 caused valid checkout requests to be rejected with 422 responses. The rule change (rules\u20115) incorrectly flagged USD currency as invalid, leading to many checkout refusals.\",\n      \"trigger\": \"ev-03061\",\n      \"evidence_for\": [\n        { \"evidence_id\": \"ev-03061\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-07860\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-07862\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-07864\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-07866\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-03100\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-04272\", \"kind\": \"direct\" }\n      ],\n      \"evidence_against\": []\n    }\n  ],\n  \"evidence\": [\n    { \"evidence_id\": \"ev-03061\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-07860\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-07862\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-07864\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-07866\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-03100\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-04272\", \"kind\": \"direct\" }\n  ],\n  \"missing_checks\": [\n    \"Automated validation test for checkout.rules after deployment\",\n    \"Integration test verifying successful checkout for USD currency\",\n    \"Canary monitoring of 422 response rate post\u2011deployment\"\n  ],\n  \"next_step\": \"Rollback or fix the checkout.rules change introduced in ord\u2011r24 (deployment ev-03061). Deploy a corrected rules set, then re\u2011run validation tests and monitor the 422 metric to ensure it returns to zero.\"\n}",
+ "tool_outputs": [],
+ "requests": [
+  {
+   "sent_at": "2026-12-26T16:12:32.854+00:00",
+   "waited_s": 0.0,
+   "latency_s": 0.063,
+   "status": 429,
+   "model": null,
+   "service_tier": null,
+   "finish_reason": null,
+   "message": null,
+   "usage": null,
+   "limits": {
+    "retry-after": "1",
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "31",
+    "x-ratelimit-remaining-tokens": "5106",
+    "x-ratelimit-reset-requests": "16h33m35.999s",
+    "x-ratelimit-reset-tokens": "21.705s"
+   },
+   "error": {
+    "message": "Rate limit reached for model `openai/gpt-oss-120b` in organization `[account]` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 2894, Requested 5188. Please try again in 615ms. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing",
+    "type": "tokens",
+    "code": "rate_limit_exceeded"
+   }
+  },
+  {
+   "sent_at": "2026-12-26T16:12:33.918+00:00",
+   "waited_s": 1.0,
+   "latency_s": 1.663,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "stop",
+   "message": {
+    "role": "assistant",
+    "content": "{\n  \"verdict\": \"diagnosed\",\n  \"causes\": [\n    {\n      \"name\": \"validation_regression\",\n      \"description\": \"A new checkout.rules configuration introduced in deployment ord\u2011r24 caused valid checkout requests to be rejected with 422 responses. The rule change (rules\u20115) incorrectly flagged USD currency as invalid, leading to many checkout refusals.\",\n      \"trigger\": \"ev-03061\",\n      \"evidence_for\": [\n        { \"evidence_id\": \"ev-03061\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-07860\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-07862\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-07864\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-07866\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-03100\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-04272\", \"kind\": \"direct\" }\n      ],\n      \"evidence_against\": []\n    }\n  ],\n  \"evidence\": [\n    { \"evidence_id\": \"ev-03061\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-07860\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-07862\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-07864\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-07866\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-03100\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-04272\", \"kind\": \"direct\" }\n  ],\n  \"missing_checks\": [\n    \"Automated validation test for checkout.rules after deployment\",\n    \"Integration test verifying successful checkout for USD currency\",\n    \"Canary monitoring of 422 response rate post\u2011deployment\"\n  ],\n  \"next_step\": \"Rollback or fix the checkout.rules change introduced in ord\u2011r24 (deployment ev-03061). Deploy a corrected rules set, then re\u2011run validation tests and monitor the 422 metric to ensure it returns to zero.\"\n}",
+    "reasoning": "We need to decide verdict. Evidence shows metrics: checkout_requests have status_201 (success) and status_402 (decline) counts. No errors. No status_422 except in ord-r24 revision where some 422 (validation error). In metrics for ord-r24, status_422 counts: ev-07860: 12, ev-07862: 10, ev-07864: 10, ev-07866:5. So many validation rejections. The logs show WARN \"checkout refused\" with rule \"currency\" USD. So validation regression: new checkout.rules changed causing valid requests to be rejected? The rule maybe incorrectly applied causing 422. The impact says \"rejected\":120. So customers were hurt (rejected). Need to see if a change triggered it. Deployments: ord-r24 introduced checkout.rules: rules-4 -> rules-5. That likely introduced validation regression. So cause: validation_regression. Trigger evidence ID ev-03061 (deployment). Evidence for: metrics showing 422, logs warnings, traces showing 422 status. Evidence against: maybe no direct errors elsewhere. So verdict: diagnosed.\n\nWe need JSON with verdict, causes list (one cause). Provide evidence list (maybe include key evidences). missing_checks: maybe \"load generator verification of checkout rules\", \"database connection pool monitoring\". Next_step: \"Rollback ord-r24 or fix checkout.rules, monitor metrics.\"\n\nLet's compile.\n\nEvidence IDs:\n- ev-07860, ev-07862, ev-07864, ev-07866 (metrics)\n- ev-03100 etc (logs WARN)\n- ev-04272 trace 422\n- ev-03061 deployment\n- ev-00535 earlier deployment not causing issue.\n\nWe need evidence_for and against. For cause, evidence_for includes those showing regression. evidence_against maybe none.\n\nProvide evidence list overall: include deployment ev-03061, metric ev-07860, log ev-03100, trace ev-04272.\n\nmissing_checks: maybe \"validation test suite for checkout rules\", \"integration test for 422 handling\". Provide.\n\nNow produce JSON."
+   },
+   "usage": {
+    "queue_time": 0.051247263,
+    "prompt_tokens": 3820,
+    "prompt_time": 0.088230485,
+    "completion_tokens": 941,
+    "completion_time": 1.357999272,
+    "total_tokens": 4761,
+    "total_time": 1.446229757,
+    "prompt_tokens_details": {
+     "cached_tokens": 256
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 438
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "30",
+    "x-ratelimit-remaining-tokens": "616",
+    "x-ratelimit-reset-requests": "16h47m59.999s",
+    "x-ratelimit-reset-tokens": "55.38s"
+   },
+   "error": null
+  }
+ ]
+}

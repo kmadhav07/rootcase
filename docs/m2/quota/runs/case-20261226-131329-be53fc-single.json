@@ -1,0 +1,195 @@
+{
+ "case_id": "case-20261226-131329-be53fc",
+ "method": "single",
+ "date": "2026-12-26",
+ "settings": {
+  "model": "openai/gpt-oss-120b",
+  "temperature": 0,
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 3000
+ },
+ "instructions_sha256": "2f95ec3a06f2c265358aa3a02561c7e67759660cc18d5155362a3238aa962660",
+ "first_message_chars": 10183,
+ "totals": {
+  "requests": 1,
+  "rate_limited": 0,
+  "input": 4459,
+  "cached": 0,
+  "output": 1417,
+  "uncached": 5876,
+  "api_seconds": 2.42,
+  "waited_seconds": 0.0
+ },
+ "answer": {
+  "verdict": "diagnosed",
+  "causes": [
+   {
+    "name": "pool_starvation",
+    "description": "Orders service requests wait for a database connection because the connection pool (size 10) is exhausted. The pool becomes fully used and new requests are queued, leading to long DB wait times, timeouts, and 503 responses. The condition appears right after deployment ev-03837, which introduced changes that increased the duration of DB transactions (e.g., receipt.send with_confirmation), causing connections to be held longer.",
+    "trigger": "ev-03837",
+    "evidence_for": [
+     {
+      "evidence_id": "ev-04200",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-08227",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-09035",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-11896",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-11963",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-11965",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-11967",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-03997",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-04665",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-08042",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-11562",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-11913",
+      "kind": "direct"
+     }
+    ],
+    "evidence_against": [
+     {
+      "evidence_id": "ev-01254",
+      "kind": "circumstantial"
+     },
+     {
+      "evidence_id": "ev-01374",
+      "kind": "circumstantial"
+     }
+    ]
+   }
+  ],
+  "evidence": [
+   {
+    "evidence_id": "ev-04200",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-08227",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-09035",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-11896",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-11963",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-11965",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-11967",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-03837",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-03997",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-04665",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-08042",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-11562",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-11913",
+    "kind": "direct"
+   }
+  ],
+  "missing_checks": [
+   "alert on database pool exhaustion",
+   "circuit breaker for DB access in orders service",
+   "timeout handling for long\u2011running DB queries",
+   "load test verifying pool size under peak checkout traffic"
+  ],
+  "next_step": "Rollback or hot\u2011fix ord\u2011r28 (e.g., revert receipt.send change) and/or increase the DB connection pool size. Deploy monitoring/alerts for pool usage and add a circuit\u2011breaker to fail fast when the pool is saturated."
+ },
+ "problem": null,
+ "unknown_evidence_ids": [],
+ "raw_answer": "{\n  \"verdict\": \"diagnosed\",\n  \"causes\": [\n    {\n      \"name\": \"pool_starvation\",\n      \"description\": \"Orders service requests wait for a database connection because the connection pool (size 10) is exhausted. The pool becomes fully used and new requests are queued, leading to long DB wait times, timeouts, and 503 responses. The condition appears right after deployment ev-03837, which introduced changes that increased the duration of DB transactions (e.g., receipt.send with_confirmation), causing connections to be held longer.\",\n      \"trigger\": \"ev-03837\",\n      \"evidence_for\": [\n        { \"evidence_id\": \"ev-04200\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-08227\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-09035\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-11896\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-11963\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-11965\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-11967\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-03997\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-04665\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-08042\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-11562\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-11913\", \"kind\": \"direct\" }\n      ],\n      \"evidence_against\": [\n        { \"evidence_id\": \"ev-01254\", \"kind\": \"circumstantial\" },\n        { \"evidence_id\": \"ev-01374\", \"kind\": \"circumstantial\" }\n      ]\n    }\n  ],\n  \"evidence\": [\n    { \"evidence_id\": \"ev-04200\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-08227\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-09035\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-11896\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-11963\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-11965\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-11967\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-03837\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-03997\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-04665\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-08042\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-11562\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-11913\", \"kind\": \"direct\" }\n  ],\n  \"missing_checks\": [\n    \"alert on database pool exhaustion\",\n    \"circuit breaker for DB access in orders service\",\n    \"timeout handling for long\u2011running DB queries\",\n    \"load test verifying pool size under peak checkout traffic\"\n  ],\n  \"next_step\": \"Rollback or hot\u2011fix ord\u2011r28 (e.g., revert receipt.send change) and/or increase the DB connection pool size. Deploy monitoring/alerts for pool usage and add a circuit\u2011breaker to fail fast when the pool is saturated.\"\n}",
+ "tool_outputs": [],
+ "requests": [
+  {
+   "sent_at": "2026-12-26T15:56:22.744+00:00",
+   "waited_s": 0.0,
+   "latency_s": 2.416,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "stop",
+   "message": {
+    "role": "assistant",
+    "content": "{\n  \"verdict\": \"diagnosed\",\n  \"causes\": [\n    {\n      \"name\": \"pool_starvation\",\n      \"description\": \"Orders service requests wait for a database connection because the connection pool (size 10) is exhausted. The pool becomes fully used and new requests are queued, leading to long DB wait times, timeouts, and 503 responses. The condition appears right after deployment ev-03837, which introduced changes that increased the duration of DB transactions (e.g., receipt.send with_confirmation), causing connections to be held longer.\",\n      \"trigger\": \"ev-03837\",\n      \"evidence_for\": [\n        { \"evidence_id\": \"ev-04200\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-08227\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-09035\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-11896\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-11963\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-11965\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-11967\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-03997\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-04665\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-08042\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-11562\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-11913\", \"kind\": \"direct\" }\n      ],\n      \"evidence_against\": [\n        { \"evidence_id\": \"ev-01254\", \"kind\": \"circumstantial\" },\n        { \"evidence_id\": \"ev-01374\", \"kind\": \"circumstantial\" }\n      ]\n    }\n  ],\n  \"evidence\": [\n    { \"evidence_id\": \"ev-04200\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-08227\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-09035\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-11896\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-11963\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-11965\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-11967\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-03837\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-03997\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-04665\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-08042\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-11562\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-11913\", \"kind\": \"direct\" }\n  ],\n  \"missing_checks\": [\n    \"alert on database pool exhaustion\",\n    \"circuit breaker for DB access in orders service\",\n    \"timeout handling for long\u2011running DB queries\",\n    \"load test verifying pool size under peak checkout traffic\"\n  ],\n  \"next_step\": \"Rollback or hot\u2011fix ord\u2011r28 (e.g., revert receipt.send change) and/or increase the DB connection pool size. Deploy monitoring/alerts for pool usage and add a circuit\u2011breaker to fail fast when the pool is saturated.\"\n}",
+    "reasoning": "We need to decide verdict. Evidence shows many errors: orders service shows PoolTimeout errors (database connection pool exhausted) starting at 13:14:45, increasing. Also many 503 responses in ord-r28 revision. Metrics show huge increase in errors and latency: checkout_requests rev ord-r28 have status_503 counts (111, 349, 307) and p95 latency huge (4201ms, 5235ms, 5449ms). This suggests pool starvation. The cause likely pool_starvation due to connections being held during other work (maybe waiting for DB). The logs show \"database unavailable\" errors with pool_size 10, pool_available 0, requests_waiting increasing. So cause is pool_starvation.\n\nWe need to produce JSON with verdict \"diagnosed\" because we have technical fault and recorded change that began it. The change that began it likely deployment ev-03837 (orders ord-r28) which introduced changes to receipt.send etc. But the pool starvation may be due to increased load or code change causing DB connections to be held longer. The evidence of change is ev-03837 at 13:14:37.890, just before errors start at 13:14:45. So trigger is ev-03837.\n\nWe need to list cause with name \"pool_starvation\". description: requests wait for DB connection because pool exhausted; triggered by deployment ev-03837 which changed receipt.send to with_confirmation causing longer DB transaction or extra DB usage leading to connections held. Provide evidence_for: direct evidence of pool timeout errors ev-04200 etc. Also metrics showing high latency and 503. evidence_against maybe none or maybe other evidence that contradicts? Could include ev-01254, ev-01374 as not causing. But we can list them as circumstantial against.\n\nWe need missing_checks: maybe \"check for DB pool exhaustion monitoring\", \"circuit breaker for DB\". Provide next_step: \"roll back ord-r28 or increase pool size, add monitoring\".\n\nStructure:\n\n{\n \"verdict\":\"diagnosed\",\n \"causes\":[{...}],\n \"evidence\":[list of evidence IDs used],\n \"missing_checks\":[...],\n \"next_step\":\"...\"\n}\n\nWe need at most three causes, only one needed.\n\nLet's collect evidence IDs:\n\n- ev-04200, ev-08227, ev-09035, ev-11896 (pool timeout errors)\n- ev-11963, ev-11965, ev-11967 (metrics with 503)\n- ev-03837 (deployment)\n- ev-03997, ev-04665, ev-08042, ev-11562, ev-11913 (traces showing long DB wait and 503)\n- ev-00003 maybe baseline.\n\nWe'll include these.\n\nMissing checks: maybe \"no alert on DB pool exhaustion\", \"no timeout handling for DB\", \"no circuit breaker for payments\". Provide list.\n\nNow craft JSON."
+   },
+   "usage": {
+    "queue_time": 0.285709422,
+    "prompt_tokens": 4459,
+    "prompt_time": 0.135160416,
+    "completion_tokens": 1417,
+    "completion_time": 1.931181386,
+    "total_tokens": 5876,
+    "total_time": 2.066341802,
+    "completion_tokens_details": {
+     "reasoning_tokens": 601
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "78",
+    "x-ratelimit-remaining-tokens": "333",
+    "x-ratelimit-reset-requests": "5h16m48s",
+    "x-ratelimit-reset-tokens": "57.502s"
+   },
+   "error": null
+  }
+ ]
+}

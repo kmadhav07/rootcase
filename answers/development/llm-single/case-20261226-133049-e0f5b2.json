@@ -1,0 +1,24 @@
+{
+  "case_id": "case-20261226-133049-e0f5b2",
+  "answer": {
+    "verdict": "healthy",
+    "causes": [],
+    "evidence": [
+      {
+        "evidence_id": "ev-17756",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-17758",
+        "kind": "direct"
+      },
+      {
+        "evidence_id": "ev-01920",
+        "kind": "direct"
+      }
+    ],
+    "missing_checks": [],
+    "next_step": "No technical fault detected; continue normal operation and monitor for any future anomalies."
+  },
+  "harmed": []
+}

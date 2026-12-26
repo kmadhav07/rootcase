@@ -1,0 +1,187 @@
+{
+ "case_id": "case-20261226-131831-181688",
+ "method": "single",
+ "date": "2026-12-26",
+ "settings": {
+  "model": "openai/gpt-oss-120b",
+  "temperature": 0,
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 3000
+ },
+ "instructions_sha256": "2f95ec3a06f2c265358aa3a02561c7e67759660cc18d5155362a3238aa962660",
+ "first_message_chars": 10561,
+ "totals": {
+  "requests": 3,
+  "rate_limited": 2,
+  "input": 4882,
+  "cached": 256,
+  "output": 861,
+  "uncached": 5487,
+  "api_seconds": 1.71,
+  "waited_seconds": 15.0
+ },
+ "answer": {
+  "verdict": "diagnosed",
+  "causes": [
+   {
+    "name": "provider_timeout",
+    "description": "orders service aborts the checkout after 2000\u202fms without a payment response; payments service often replies later (p95 ~ 2900\u202fms), causing many 504 errors in orders",
+    "trigger": "ev-03672",
+    "evidence_for": [
+     {
+      "evidence_id": "ev-00127",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-00019",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-10524",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-03672",
+      "kind": "circumstantial"
+     }
+    ],
+    "evidence_against": [
+     {
+      "evidence_id": "ev-02390",
+      "kind": "circumstantial"
+     },
+     {
+      "evidence_id": "ev-05557",
+      "kind": "circumstantial"
+     }
+    ]
+   }
+  ],
+  "evidence": [
+   {
+    "evidence_id": "ev-00127",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-00019",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-10524",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-03672",
+    "kind": "circumstantial"
+   },
+   {
+    "evidence_id": "ev-02390",
+    "kind": "circumstantial"
+   },
+   {
+    "evidence_id": "ev-05557",
+    "kind": "circumstantial"
+   }
+  ],
+  "missing_checks": [
+   "verify orders timeout configuration vs payments latency",
+   "measure payments service latency under load",
+   "check database connection pool health for both services"
+  ],
+  "next_step": "Increase the orders service timeout or optimise payments latency (e.g., DB query tuning, connection pool sizing) and monitor the 504 error rate after the change."
+ },
+ "problem": null,
+ "unknown_evidence_ids": [],
+ "raw_answer": "{\n  \"verdict\": \"diagnosed\",\n  \"causes\": [\n    {\n      \"name\": \"provider_timeout\",\n      \"description\": \"orders service aborts the checkout after 2000\u202fms without a payment response; payments service often replies later (p95 ~ 2900\u202fms), causing many 504 errors in orders\",\n      \"trigger\": \"ev-03672\",\n      \"evidence_for\": [\n        { \"evidence_id\": \"ev-00127\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-00019\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-10524\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-03672\", \"kind\": \"circumstantial\" }\n      ],\n      \"evidence_against\": [\n        { \"evidence_id\": \"ev-02390\", \"kind\": \"circumstantial\" },\n        { \"evidence_id\": \"ev-05557\", \"kind\": \"circumstantial\" }\n      ]\n    }\n  ],\n  \"evidence\": [\n    { \"evidence_id\": \"ev-00127\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-00019\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-10524\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-03672\", \"kind\": \"circumstantial\" },\n    { \"evidence_id\": \"ev-02390\", \"kind\": \"circumstantial\" },\n    { \"evidence_id\": \"ev-05557\", \"kind\": \"circumstantial\" }\n  ],\n  \"missing_checks\": [\n    \"verify orders timeout configuration vs payments latency\",\n    \"measure payments service latency under load\",\n    \"check database connection pool health for both services\"\n  ],\n  \"next_step\": \"Increase the orders service timeout or optimise payments latency (e.g., DB query tuning, connection pool sizing) and monitor the 504 error rate after the change.\"\n}",
+ "tool_outputs": [],
+ "requests": [
+  {
+   "sent_at": "2026-12-26T15:53:47.200+00:00",
+   "waited_s": 0.0,
+   "latency_s": 0.058,
+   "status": 429,
+   "model": null,
+   "service_tier": null,
+   "finish_reason": null,
+   "message": null,
+   "usage": null,
+   "limits": {
+    "retry-after": "13",
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "89",
+    "x-ratelimit-remaining-tokens": "3512",
+    "x-ratelimit-reset-requests": "2h38m24s",
+    "x-ratelimit-reset-tokens": "33.66s"
+   },
+   "error": {
+    "message": "Rate limit reached for model `openai/gpt-oss-120b` in organization `[account]` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 4488, Requested 5197. Please try again in 12.6375s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing",
+    "type": "tokens",
+    "code": "rate_limit_exceeded"
+   }
+  },
+  {
+   "sent_at": "2026-12-26T15:54:00.261+00:00",
+   "waited_s": 13.0,
+   "latency_s": 0.072,
+   "status": 429,
+   "model": null,
+   "service_tier": null,
+   "finish_reason": null,
+   "message": null,
+   "usage": null,
+   "limits": {
+    "retry-after": "2",
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "89",
+    "x-ratelimit-remaining-tokens": "5256",
+    "x-ratelimit-reset-requests": "2h38m24s",
+    "x-ratelimit-reset-tokens": "20.58s"
+   },
+   "error": {
+    "message": "Rate limit reached for model `openai/gpt-oss-120b` in organization `[account]` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 2744, Requested 5497. Please try again in 1.8075s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing",
+    "type": "tokens",
+    "code": "rate_limit_exceeded"
+   }
+  },
+  {
+   "sent_at": "2026-12-26T15:54:02.336+00:00",
+   "waited_s": 2.0,
+   "latency_s": 1.578,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "stop",
+   "message": {
+    "role": "assistant",
+    "content": "{\n  \"verdict\": \"diagnosed\",\n  \"causes\": [\n    {\n      \"name\": \"provider_timeout\",\n      \"description\": \"orders service aborts the checkout after 2000\u202fms without a payment response; payments service often replies later (p95 ~ 2900\u202fms), causing many 504 errors in orders\",\n      \"trigger\": \"ev-03672\",\n      \"evidence_for\": [\n        { \"evidence_id\": \"ev-00127\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-00019\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-10524\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-03672\", \"kind\": \"circumstantial\" }\n      ],\n      \"evidence_against\": [\n        { \"evidence_id\": \"ev-02390\", \"kind\": \"circumstantial\" },\n        { \"evidence_id\": \"ev-05557\", \"kind\": \"circumstantial\" }\n      ]\n    }\n  ],\n  \"evidence\": [\n    { \"evidence_id\": \"ev-00127\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-00019\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-10524\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-03672\", \"kind\": \"circumstantial\" },\n    { \"evidence_id\": \"ev-02390\", \"kind\": \"circumstantial\" },\n    { \"evidence_id\": \"ev-05557\", \"kind\": \"circumstantial\" }\n  ],\n  \"missing_checks\": [\n    \"verify orders timeout configuration vs payments latency\",\n    \"measure payments service latency under load\",\n    \"check database connection pool health for both services\"\n  ],\n  \"next_step\": \"Increase the orders service timeout or optimise payments latency (e.g., DB query tuning, connection pool sizing) and monitor the 504 error rate after the change.\"\n}",
+    "reasoning": "We need to decide verdict. Evidence shows errors: orders \"call payments: no response within 2000 ms\" (4 errors) and corresponding traces show deadline_exceeded for call payments at 2000ms. Payments responded later (POST /charges took ~2000ms). So orders timed out waiting for payments. This is provider_timeout (payments answers later than orders will wait). The metric shows many 504 status (orders status_504). For ord-r18, 125 errors, many 504. For ord-r20, errors 441 etc. So technical fault: provider_timeout due to payments latency > timeout. Trigger: maybe a change in orders revision? Deployment ev-03672 introduced changes to checkout.rules etc. Could that cause longer processing? But the timeout is due to payments taking ~2000ms (close to timeout). The payments p95 around 2900ms, so many exceed 2000ms. So provider_timeout cause.\n\nWe have evidence IDs: ev-00127 etc for errors, ev-00019 trace shows deadline_exceeded. Also ev-03672 deployment is the change that began it (maybe new checkout.rules causing more calls? but payments latency unchanged). However the payments latency seems high (p95 ~ 2900ms). Could be slow_query in payments DB causing delay. But the cause known list includes slow_query. The payments p95 is high, but we don't have evidence of query. However provider_timeout is more direct: orders timed out waiting for payments response.\n\nThus verdict diagnosed, cause provider_timeout. Provide evidence for and against. Evidence for: ev-00127 error, ev-00019 trace deadline_exceeded, ev-10524 trace deadline_exceeded, ev-03672 deployment as trigger. Evidence against: maybe payments succeeded later (ev-02390 etc) showing they responded but after timeout. That's circumstantial.\n\nMissing checks: maybe need to check payments timeout config, DB connection pool size. Next step: increase orders timeout or improve payments latency.\n\nConstruct JSON.\n\n"
+   },
+   "usage": {
+    "queue_time": 0.051115475,
+    "prompt_tokens": 4882,
+    "prompt_time": 0.113076384,
+    "completion_tokens": 861,
+    "completion_time": 1.2487049940000001,
+    "total_tokens": 5743,
+    "total_time": 1.3617813779999999,
+    "prompt_tokens_details": {
+     "cached_tokens": 256
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 411
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "88",
+    "x-ratelimit-remaining-tokens": "334",
+    "x-ratelimit-reset-requests": "2h52m48s",
+    "x-ratelimit-reset-tokens": "57.495s"
+   },
+   "error": null
+  }
+ ]
+}

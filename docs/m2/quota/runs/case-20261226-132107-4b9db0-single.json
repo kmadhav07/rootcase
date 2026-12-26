@@ -1,0 +1,199 @@
+{
+ "case_id": "case-20261226-132107-4b9db0",
+ "method": "single",
+ "loop": null,
+ "date": "2026-12-26",
+ "settings": {
+  "model": "openai/gpt-oss-120b",
+  "temperature": 0,
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 3000
+ },
+ "instructions_sha256": "2f95ec3a06f2c265358aa3a02561c7e67759660cc18d5155362a3238aa962660",
+ "first_message_chars": 10474,
+ "totals": {
+  "requests": 2,
+  "rate_limited": 1,
+  "input": 4490,
+  "cached": 0,
+  "output": 1290,
+  "uncached": 5780,
+  "api_seconds": 2.22,
+  "waited_seconds": 25.0
+ },
+ "answer": {
+  "verdict": "diagnosed",
+  "causes": [
+   {
+    "name": "pool_starvation",
+    "description": "The orders service exhausted its database connection pool after deployment ord\u2011r28, causing PoolTimeout errors and request timeouts. Connections were held too long during DB operations, leading to many waiting requests and 503 responses.",
+    "trigger": "ev-03308",
+    "evidence_for": [
+     {
+      "evidence_id": "ev-03308",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-03548",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-05420",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-06583",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-07393",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-09705",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-09734",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-09736",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-05434",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-03368",
+      "kind": "circumstantial"
+     },
+     {
+      "evidence_id": "ev-03515",
+      "kind": "circumstantial"
+     }
+    ],
+    "evidence_against": []
+   }
+  ],
+  "evidence": [
+   {
+    "evidence_id": "ev-03308",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-03548",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-05420",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-06583",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-07393",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-09705",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-09734",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-09736",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-05434",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-03368",
+    "kind": "circumstantial"
+   },
+   {
+    "evidence_id": "ev-03515",
+    "kind": "circumstantial"
+   }
+  ],
+  "missing_checks": [
+   "database connection pool health monitoring",
+   "circuit\u2011breaker for DB latency spikes",
+   "validation that checkout rules do not increase DB load"
+  ],
+  "next_step": "Rollback or hot\u2011fix ord\u2011r28, increase the DB connection pool size, ensure connections are released promptly after use, and add monitoring/alerts for pool exhaustion and long DB queries."
+ },
+ "problem": null,
+ "unknown_evidence_ids": [],
+ "raw_answer": "{\n  \"verdict\": \"diagnosed\",\n  \"causes\": [\n    {\n      \"name\": \"pool_starvation\",\n      \"description\": \"The orders service exhausted its database connection pool after deployment ord\u2011r28, causing PoolTimeout errors and request timeouts. Connections were held too long during DB operations, leading to many waiting requests and 503 responses.\",\n      \"trigger\": \"ev-03308\",\n      \"evidence_for\": [\n        { \"evidence_id\": \"ev-03308\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-03548\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-05420\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-06583\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-07393\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-09705\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-09734\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-09736\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-05434\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-03368\", \"kind\": \"circumstantial\" },\n        { \"evidence_id\": \"ev-03515\", \"kind\": \"circumstantial\" }\n      ],\n      \"evidence_against\": []\n    }\n  ],\n  \"evidence\": [\n    { \"evidence_id\": \"ev-03308\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-03548\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-05420\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-06583\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-07393\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-09705\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-09734\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-09736\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-05434\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-03368\", \"kind\": \"circumstantial\" },\n    { \"evidence_id\": \"ev-03515\", \"kind\": \"circumstantial\" }\n  ],\n  \"missing_checks\": [\n    \"database connection pool health monitoring\",\n    \"circuit\u2011breaker for DB latency spikes\",\n    \"validation that checkout rules do not increase DB load\"\n  ],\n  \"next_step\": \"Rollback or hot\u2011fix ord\u2011r28, increase the DB connection pool size, ensure connections are released promptly after use, and add monitoring/alerts for pool exhaustion and long DB queries.\"\n}",
+ "tool_outputs": [],
+ "requests": [
+  {
+   "sent_at": "2026-12-26T16:08:57.498+00:00",
+   "waited_s": 0.0,
+   "latency_s": 0.059,
+   "status": 429,
+   "model": null,
+   "service_tier": null,
+   "finish_reason": null,
+   "message": null,
+   "usage": null,
+   "limits": {
+    "retry-after": "25",
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "41",
+    "x-ratelimit-remaining-tokens": "2702",
+    "x-ratelimit-reset-requests": "14h9m36s",
+    "x-ratelimit-reset-tokens": "39.735s"
+   },
+   "error": {
+    "message": "Rate limit reached for model `openai/gpt-oss-120b` in organization `[account]` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5298, Requested 5907. Please try again in 24.0375s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing",
+    "type": "tokens",
+    "code": "rate_limit_exceeded"
+   }
+  },
+  {
+   "sent_at": "2026-12-26T16:09:22.558+00:00",
+   "waited_s": 25.0,
+   "latency_s": 2.16,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "stop",
+   "message": {
+    "role": "assistant",
+    "content": "{\n  \"verdict\": \"diagnosed\",\n  \"causes\": [\n    {\n      \"name\": \"pool_starvation\",\n      \"description\": \"The orders service exhausted its database connection pool after deployment ord\u2011r28, causing PoolTimeout errors and request timeouts. Connections were held too long during DB operations, leading to many waiting requests and 503 responses.\",\n      \"trigger\": \"ev-03308\",\n      \"evidence_for\": [\n        { \"evidence_id\": \"ev-03308\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-03548\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-05420\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-06583\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-07393\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-09705\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-09734\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-09736\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-05434\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-03368\", \"kind\": \"circumstantial\" },\n        { \"evidence_id\": \"ev-03515\", \"kind\": \"circumstantial\" }\n      ],\n      \"evidence_against\": []\n    }\n  ],\n  \"evidence\": [\n    { \"evidence_id\": \"ev-03308\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-03548\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-05420\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-06583\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-07393\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-09705\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-09734\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-09736\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-05434\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-03368\", \"kind\": \"circumstantial\" },\n    { \"evidence_id\": \"ev-03515\", \"kind\": \"circumstantial\" }\n  ],\n  \"missing_checks\": [\n    \"database connection pool health monitoring\",\n    \"circuit\u2011breaker for DB latency spikes\",\n    \"validation that checkout rules do not increase DB load\"\n  ],\n  \"next_step\": \"Rollback or hot\u2011fix ord\u2011r28, increase the DB connection pool size, ensure connections are released promptly after use, and add monitoring/alerts for pool exhaustion and long DB queries.\"\n}",
+    "reasoning": "We need to decide verdict. Evidence shows many PoolTimeout errors in orders service after deployment ord-r28 at 13:22:07.804. Metrics show huge increase in checkout_requests per second (from 300 to 763 to 762) and p95 latency skyrockets to 2007ms, status_503 appears (ev-09734, ev-09736). Also errors count high (697 errors in 30s window). This suggests a technical fault: pool starvation (connections exhausted). The logs show errors \"PoolTimeout\" with pool_size 10, pool_available 0, many waiting requests. So cause is pool_starvation. Trigger is deployment ord-r28 (ev-03308). Also maybe slow_query? The traces show long DB operations: db: count earlier orders took 1744ms, save order and operation took 1140ms, etc. That's due to pool starvation causing wait? Actually the DB queries themselves are long (e.g., 1744ms). Could be slow_query triggered by something else. But primary cause is pool_starvation due to connections kept during other work? The evidence shows pool timeout errors, which is pool starvation. So verdict diagnosed.\n\nWe need JSON with verdict, causes array (max 3). Provide cause name \"pool_starvation\". description: mechanism and trigger. trigger: evidence ID of change that began it: deployment ev-03308. evidence_for: list of evidence IDs that directly support cause (e.g., ev-03548, ev-05420, ev-06583, ev-07393, ev-09705). evidence_against maybe none. evidence list: include all evidence IDs used? Probably include those referenced. missing_checks: maybe \"checkout validation\", \"payment timeout handling\"? But we can list any checks missing. Next_step: e.g., \"Investigate connection pool size, increase pool, release connections promptly, monitor DB latency.\"\n\nWe must not include more than three causes. Only one cause needed.\n\nNow construct JSON.\n\nWe need to include \"evidence\" array with each evidence_id and kind. Provide direct or circumstantial. Provide at least those used.\n\nLet's list:\n\n- ev-03308 deployment ord-r28 (direct cause)\n- ev-03548 error PoolTimeout (direct)\n- ev-05420 error PoolTimeout (direct)\n- ev-06583 error PoolTimeout (direct)\n- ev-07393 error PoolTimeout (direct)\n- ev-09705 error PoolTimeout (direct)\n- ev-09734 metric showing errors and 503 (direct)\n- ev-09736 metric showing errors (direct)\n- ev-05434 trace showing 503 and PoolTimeout (direct)\n- ev-03368 trace showing long DB times (circumstantial)\n- ev-03515 trace long DB times (circumstantial)\n\nWe can include a subset.\n\nMissing checks: maybe \"database connection pool monitoring\", \"circuit breaker for DB\", \"timeout handling for payments\". Provide list.\n\nNext_step: \"Increase DB pool size, fix connection handling, rollback ord-r28, monitor latency.\"\n\nNow produce JSON."
+   },
+   "usage": {
+    "queue_time": 0.279631312,
+    "prompt_tokens": 4490,
+    "prompt_time": 0.107996145,
+    "completion_tokens": 1290,
+    "completion_time": 1.677903278,
+    "total_tokens": 5780,
+    "total_time": 1.785899423,
+    "completion_tokens_details": {
+     "reasoning_tokens": 635
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "40",
+    "x-ratelimit-remaining-tokens": "776",
+    "x-ratelimit-reset-requests": "14h24m0s",
+    "x-ratelimit-reset-tokens": "54.18s"
+   },
+   "error": null
+  }
+ ]
+}
