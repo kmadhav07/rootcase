@@ -20,6 +20,7 @@ import time
 import urllib.request
 from collections.abc import Iterator
 from contextlib import contextmanager
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from threading import Event, Thread
@@ -80,6 +81,16 @@ def answers(url: str, body: dict | None = None) -> bool:
     return True
 
 
+@dataclass(frozen=True)
+class Step:
+    """One deployment, some seconds after the start."""
+
+    after: float
+    service: str
+    revision: str
+    code: Path | None = None  # A folder with another `shop`. It needs a restart.
+
+
 class Shop:
     """One database, one collector, Orders and Payments, used by this capture only."""
 
@@ -87,12 +98,17 @@ class Shop:
         self.environment = environment
         self.folder = folder
         self.telemetry = folder / "telemetry.jsonl"
-        self.ports = {
-            name: free_port()
-            for name in ("postgres", "collector", "orders", "payments")
-        }
+        self.ports = {name: free_port() for name in ("postgres", "collector")}
+        # This program keeps listening for both services, so that a request which arrives
+        # during a restart waits a moment and is not lost.
+        self.sockets = {name: socket.socket() for name in ("orders", "payments")}
+        for name, listening in self.sockets.items():
+            listening.bind(("127.0.0.1", 0))
+            listening.listen(2048)
+            self.ports[name] = listening.getsockname()[1]
         self.processes: dict[str, subprocess.Popen] = {}
         self.runs: list[dict[str, str]] = []  # Every start of a service.
+        self.revisions = {"orders": "ord-r1", "payments": "pay-r1"}
         self.settings = {
             "SHOP_DATABASE_PORT": str(self.ports["postgres"]),
             "SHOP_COLLECTOR_PORT": str(self.ports["collector"]),
@@ -121,15 +137,20 @@ class Shop:
             raise RuntimeError(f"docker compose {command[0]}: {done.stderr.strip()}")
         return done.stdout
 
-    def run(self, name: str, command: list[str], **settings: str) -> None:
-        with (self.folder / f"{name}.log").open("w") as log:
+    def run(self, name: str, command: list[str], **settings: str) -> Path:
+        starts = len(list(self.folder.glob(f"{name}*.log")))
+        file = self.folder / (f"{name}-{starts + 1}.log" if starts else f"{name}.log")
+        listening = self.sockets.get(name)
+        with file.open("w") as log:
             self.processes[name] = subprocess.Popen(
                 command,
                 env=os.environ | self.settings | settings,
                 stdout=log,
                 stderr=log,
                 start_new_session=True,
+                pass_fds=[listening.fileno()] if listening else [],
             )
+        return file
 
     def start(self) -> None:
         self.compose("up", "-d", "--wait")
@@ -140,15 +161,42 @@ class Shop:
         for name in ("payments", "orders"):
             self.wait_until_healthy(name)
 
-    def start_service(self, name: str) -> None:
+    def start_service(self, name: str, **settings: str) -> Path:
         command = [sys.executable, "-m", "uvicorn", f"shop.{name}:app"]
-        command += ["--port", str(self.ports[name])]
+        command += ["--fd", str(self.sockets[name].fileno())]
         # The title makes the process findable. uvicorn itself ignores it.
         command += ["--header", f"X-Shop:{self.environment}"]
         # Listed before it starts, so a run that never sends anything is missed.
         run = str(uuid4())
         self.runs.append({"service": name, "run": run})
-        self.run(name, command, SHOP_RUN=run)
+        return self.run(name, command, SHOP_RUN=run, **settings)
+
+    def deploy(self, step: Step) -> dict[str, str]:
+        name, previous = step.service, self.revisions[step.service]
+        if step.code is None:
+            request(f"{self.url(name)}/revision", {"revision": step.revision})
+        else:
+            self.replace(step, previous)
+        self.revisions[name] = step.revision
+        return {"service": name, "previous": previous, "revision": step.revision}
+
+    def replace(self, step: Step, previous: str) -> None:
+        """Start the new code, and then let the old one finish what it has begun."""
+        name, old = step.service, f"{step.service}-before"
+        self.processes[old] = self.processes.pop(name)
+        log = self.start_service(
+            name,
+            PYTHONPATH=str(step.code),
+            SHOP_REVISION=step.revision,
+            SHOP_REPLACES=previous,
+        )
+        deadline = time.monotonic() + 30
+        # Both answer at the same address, so only its own log says that it is ready.
+        while "Application startup complete" not in log.read_text():
+            if self.processes[name].poll() is not None or time.monotonic() > deadline:
+                raise RuntimeError(f"{name} did not start: {log.read_text()[-1000:]}")
+            time.sleep(0.05)
+        self.stop(old)
 
     def wait_until_healthy(
         self, name: str, path: str = "/health", body: dict | None = None
@@ -205,6 +253,8 @@ class Shop:
             if process.poll() is None:
                 process.kill()
                 process.wait()
+        for listening in self.sockets.values():
+            listening.close()
         self.compose("down", "-v")
 
 
@@ -272,11 +322,14 @@ def watching_memory(shop: Shop) -> Iterator[dict[str, float]]:
         thread.join(timeout=10)
 
 
-def plan(revision: str | None, at: float) -> list[tuple[float, str, str]]:
+def plan(revision: str | None, at: float) -> list[Step]:
     """Harmless deployments always happen, so a deployment alone proves nothing."""
-    steps = [(at / 3, "orders", "ord-r2"), (at * 2 / 3, "payments", "pay-r2")]
+    steps = [
+        Step(at / 3, "orders", "ord-r2"),
+        Step(at * 2 / 3, "payments", "pay-r2"),
+    ]
     if revision:
-        steps.append((at, service_of(revision), revision))
+        steps.append(Step(at, service_of(revision), revision))
     return steps
 
 
@@ -316,7 +369,7 @@ def load_command(
     return [*command, str(Path(__file__).with_name("load.js"))]
 
 
-def measure(shop: Shop, seconds: int, rate: int, steps: list) -> dict:
+def measure(shop: Shop, seconds: int, rate: int, steps: list[Step]) -> dict:
     """Send the load, deploy, and note how long the file is at the cutoff."""
     summary = shop.folder / "k6.json"
     start = round(time.time() + 1, 3)
@@ -328,10 +381,9 @@ def measure(shop: Shop, seconds: int, rate: int, steps: list) -> dict:
         shop.run("k6", command)
         print(f"sending {rate} checkouts a second for {seconds} s", flush=True)
         deployments = []
-        for after, service, revision in steps:
-            sleep_until(start + after)
-            answer = request(f"{shop.url(service)}/revision", {"revision": revision})
-            deployments.append({"service": service, **answer})
+        for step in steps:
+            sleep_until(start + step.after)
+            deployments.append(shop.deploy(step))
         bytes_at_cutoff = length_at(cutoff, shop.telemetry)
         clock_ahead = shop.clock_ahead()
 
@@ -355,9 +407,7 @@ def measure(shop: Shop, seconds: int, rate: int, steps: list) -> dict:
     }
 
 
-def capture(
-    parent: Path, seconds: int, rate: int, revision: str | None, at: float
-) -> Path:
+def capture(parent: Path, seconds: int, rate: int, steps: list[Step]) -> Path:
     """Return the new folder. If anything goes wrong, no folder is left."""
     name = f"{datetime.now(UTC):%Y%m%d-%H%M%S}-{uuid4().hex[:6]}"
     partial = parent / f".partial-{name}"
@@ -367,7 +417,7 @@ def capture(
         print(f"starting {shop.environment}", flush=True)
         try:
             shop.start()
-            facts = measure(shop, seconds, rate, plan(revision, at))
+            facts = measure(shop, seconds, rate, steps)
             shop.stop("orders")
             shop.stop("payments")
             shop.compose("stop", "collector")  # It writes what it still holds.
@@ -394,6 +444,28 @@ def interrupt(*_) -> None:
     raise KeyboardInterrupt
 
 
+def run(parent: Path, seconds: int, rate: int, steps: list[Step]) -> int:
+    """Capture as a program: clean up after Ctrl-C, and print errors in one line."""
+    # Also for Ctrl-C: a program that a shell starts in the background ignores it.
+    for number in (signal.SIGINT, signal.SIGTERM):
+        signal.signal(number, interrupt)
+    try:
+        folder = capture(parent, seconds, rate, steps)
+    except KeyboardInterrupt:
+        print("interrupted: everything was cleaned up", file=sys.stderr)
+        return 130
+    except (
+        RuntimeError,
+        OSError,
+        subprocess.SubprocessError,
+        psycopg.Error,
+    ) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+    print(f"captured {folder}")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(prog="shop.capture")
     parser.add_argument("--seconds", type=int, default=150, help="from start to cutoff")
@@ -408,27 +480,8 @@ def main() -> int:
     options = parser.parse_args()
     if not 0 < options.at < options.seconds:
         parser.error("--at must be between 0 and --seconds")
-
-    # Also for Ctrl-C: a program that a shell starts in the background ignores it.
-    for number in (signal.SIGINT, signal.SIGTERM):
-        signal.signal(number, interrupt)
-    try:
-        folder = capture(
-            options.folder, options.seconds, options.rate, options.revision, options.at
-        )
-    except KeyboardInterrupt:
-        print("interrupted: everything was cleaned up", file=sys.stderr)
-        return 130
-    except (
-        RuntimeError,
-        OSError,
-        subprocess.SubprocessError,
-        psycopg.Error,
-    ) as error:
-        print(f"error: {error}", file=sys.stderr)
-        return 1
-    print(f"captured {folder}")
-    return 0
+    steps = plan(options.revision, options.at)
+    return run(options.folder, options.seconds, options.rate, steps)
 
 
 if __name__ == "__main__":

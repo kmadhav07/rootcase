@@ -1,0 +1,31 @@
+--- a/shop/orders.py
++++ b/shop/orders.py
+@@ -258,7 +258,9 @@
+     if state == "pending":
+         # No database connection is held here, because Payments may be slow.
+         payment = {"order_id": str(order_id), **checkout.payment()}
+-        state = pay(operation_id, payment, is_new)
++        # Each attempt is a payment of its own, so an old answer is never used again.
++        payment_id = operation_id if is_new else uuid4()
++        state = pay(payment_id, payment, is_new)
+         if state != "pending":
+             save_outcome(order_id, state)
+ 
+--- a/shop/revisions.py
++++ b/shop/revisions.py
+@@ -59,6 +59,15 @@
+             "checkout.rules": "rules-5",
+             "docs.runbook": "orders-5",
+         },
++        "ord-r6": {
++            "code.build": "orders-121",
++            "receipt.title": "Thanks, we got your order",
++            "receipt.footer": "help-centre-and-returns",
++            "receipt.send": "after_answer",
++            "receipt.greeting": "same_for_all",
++            "checkout.rules": "rules-4",
++            "docs.runbook": "orders-6",
++        },
+     },
+     "payments": {
+         "pay-r1": {
