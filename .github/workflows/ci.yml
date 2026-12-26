@@ -64,3 +64,7 @@ jobs:
         run: |
           uv run --no-sync rootcase replay cases/case-001
           uv run --no-sync rootcase report cases/case-001
+      - name: Score the saved answers
+        run: |
+          uv run --no-sync python -m evals.score answers/practice/rules-m1 | tee scores.txt
+          diff scores.txt answers/practice/rules-m1/scores.txt

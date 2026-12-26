@@ -2,7 +2,7 @@
 
 from typing import Literal, Self
 
-from pydantic import model_validator
+from pydantic import Field, model_validator
 
 from rootcase.case import StrictModel, Text
 
@@ -13,6 +13,11 @@ class Label(StrictModel):
     trigger: Text | None
     expected_verdict: Literal["diagnosed", "healthy", "insufficient_evidence"]
     reference_evidence: list[Text]
+    # The practice labels of M0 do not have these.
+    trigger_evidence: Text | None = None  # The ID of the record that shows the trigger.
+    harmed: list[Text] | None = None  # Order IDs, by the ledger and k6.
+    # Something happened too close to a limit to tell.
+    harmed_unclear: list[Text] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def check_diagnosed_is_complete(self) -> Self:

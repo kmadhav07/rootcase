@@ -131,8 +131,8 @@
         "A test with known wrong answers shows that each kind of mistake is found"
       ],
       "verify": "uv run pytest tests/test_scorer.py",
-      "passes": false,
-      "evidence": null
+      "passes": true,
+      "evidence": "26 December 2026: 'uv run pytest tests/test_scorer.py' passed (27 tests), and all 725 tests passed in the full run. 'uv run python -m evals.score ANSWERS' compares one saved answer per label and prints 13 counts, each as 'n of m' and without percentages, and then every wrong answer. Verdict, cause, trigger, cited IDs, false alarms, faults called healthy, causes claimed without enough evidence, and harmed orders missed or wrongly listed are separate counts. 'Said that it is no known fault' and 'real cause explained' are two scores; the second needs the grade of a person, and an answer without one is listed as still to be graded. A missing, garbled, empty or wrongly addressed answer is counted as wrong everywhere. Only the first cause counts. The rules' answers for the three practice cases are saved in answers/practice/rules-m1; CI scores them on every pull request in the job that has neither the shop's libraries nor a key, and compares the text with the saved scores. Score of the unchanged M1 rules there: 2 of 3 verdicts right, because they do not know the fault of case-003. Five deliberate faults in the scorer were each caught. Limit: whether the quoted facts are true to the cited records is not scored by code."
     },
     {
       "id": "M2-10",
