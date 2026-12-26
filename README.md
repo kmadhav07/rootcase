@@ -31,9 +31,20 @@ Run the last two in separate terminals, then try a checkout at <http://127.0.0.1
 
 `docker compose down -v` stops the containers and deletes the shop's data.
 
+## Capture a run
+
+You also need [k6](https://k6.io), which sends the checkouts.
+
+```
+uv run python -m shop.capture
+uv run python -m shop.capture --revision pay-r3 --at 60
+```
+
+Each command starts a shop of its own, sends 10 checkouts a second for 150 seconds and removes the shop again, also after Ctrl-C. The second one switches Payments to another revision after 60 seconds. The result is a folder in `captures/`. It cannot be sealed as a case yet.
+
 ## Run the checks
 
-Start Docker first, because some tests use the real database.
+Start Docker first, because some tests use the real database. The capture tests also need k6.
 
 ```
 docker compose up -d --wait

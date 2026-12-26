@@ -106,8 +106,8 @@
         "The environment instance, start, cutoff, revisions, k6 result and memory are recorded for every capture"
       ],
       "verify": "uv run pytest tests/test_capture.py, then one real capture on the Mac",
-      "passes": false,
-      "evidence": null
+      "passes": true,
+      "evidence": "2026-12-26, branch m1-07-capture, before its commit. uv run pytest tests/test_capture.py: '12 passed'. Full suite: 368 passed (12, 9, 19 and 328, run in four groups at the same time). Ruff check and format pass. Real capture on the Mac: uv run python -m shop.capture --seconds 75 --revision pay-r3 --at 20. k6 counted 730 finished requests and 17 open at the cutoff, and the telemetry held 747 started requests; 0 dropped and 4 not sent, no gaps. 300 answers were 504. The ledger held 717 charges, each once: 747 less the 30 checkouts with a card that is declined. Nothing was left in Docker or running afterwards. Interrupting with SIGINT and SIGTERM, while starting and while sending, left no container, volume, network, process or folder. Under heavy load the first full run found two real problems, now fixed and tested: a capture started in the background ignored Ctrl-C, and requests that k6 skipped because it started late were not recorded. Four deliberate faults in throwaway copies each made a test fail. Known limits: kill -9 cannot be cleaned up after. Memory is sampled every few seconds, so a short peak can be missed. The first moments of the window can be without load while k6 starts."
     },
     {
       "id": "M1-08",

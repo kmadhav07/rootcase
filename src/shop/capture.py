@@ -1,0 +1,351 @@
+"""Capture a shop of its own under steady load, then clean up.
+
+uv run python -m shop.capture
+uv run python -m shop.capture --revision pay-r3 --at 60
+
+The folder it leaves holds everything that is needed to seal a case. It must not be
+shown to the investigator: capture.json says what was done.
+"""
+
+import argparse
+import json
+import os
+import re
+import shutil
+import signal
+import socket
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+from collections.abc import Iterator
+from contextlib import contextmanager
+from datetime import UTC, datetime
+from pathlib import Path
+from threading import Event, Thread
+from uuid import uuid4
+
+import psycopg
+
+from shop import database
+from shop.revisions import REVISIONS
+
+ROOT = Path(__file__).parents[2]
+SAMPLE_EVERY = 5  # Seconds between two memory samples.
+
+
+def free_port() -> int:
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        return probe.getsockname()[1]
+
+
+def request(url: str, body: dict | None = None) -> dict:
+    data = None if body is None else json.dumps(body).encode()
+    asked = urllib.request.Request(url, data, {"Content-Type": "application/json"})
+    with urllib.request.urlopen(asked, timeout=5) as answer:
+        return json.load(answer)
+
+
+def wait_for(url: str, body: dict | None = None, seconds: int = 30) -> None:
+    deadline = time.monotonic() + seconds
+    while True:
+        try:
+            request(url, body)
+            return
+        except OSError as error:
+            if time.monotonic() > deadline:
+                raise RuntimeError(f"{url} did not start: {error}") from error
+            time.sleep(0.1)
+
+
+class Shop:
+    """One database, one collector, Orders and Payments, used by this capture only."""
+
+    def __init__(self, environment: str, folder: Path):
+        self.environment = environment
+        self.folder = folder
+        self.telemetry = folder / "telemetry.jsonl"
+        self.ports = {
+            name: free_port()
+            for name in ("postgres", "collector", "orders", "payments")
+        }
+        self.processes: dict[str, subprocess.Popen] = {}
+        self.settings = {
+            "SHOP_DATABASE_PORT": str(self.ports["postgres"]),
+            "SHOP_COLLECTOR_PORT": str(self.ports["collector"]),
+            "SHOP_TELEMETRY": str(folder.resolve()),
+            "SHOP_USER": f"{os.getuid()}:{os.getgid()}",
+            "SHOP_DATABASE": f"host=127.0.0.1 port={self.ports['postgres']} dbname=shop",
+            "SHOP_COLLECTOR": self.url("collector"),
+            "SHOP_PAYMENTS": self.url("payments"),
+            "SHOP_ENVIRONMENT": environment,
+        }
+
+    def url(self, name: str) -> str:
+        return f"http://127.0.0.1:{self.ports[name]}"
+
+    def compose(self, *command: str) -> str:
+        # Its own session, so Ctrl-C reaches only this program, which then cleans up.
+        done = subprocess.run(
+            ["docker", "compose", "-p", self.environment, *command],
+            cwd=ROOT,
+            env=os.environ | self.settings,
+            capture_output=True,
+            text=True,
+            start_new_session=True,
+            check=False,
+        )
+        if done.returncode:
+            raise RuntimeError(f"docker compose {command[0]}: {done.stderr.strip()}")
+        return done.stdout
+
+    def run(self, name: str, command: list[str]) -> None:
+        with (self.folder / f"{name}.log").open("w") as log:
+            self.processes[name] = subprocess.Popen(
+                command,
+                env=os.environ | self.settings,
+                stdout=log,
+                stderr=log,
+                start_new_session=True,
+            )
+
+    def start(self) -> None:
+        self.compose("up", "-d", "--wait")
+        wait_for(f"{self.url('collector')}/v1/logs", {"resourceLogs": []})
+        database.apply_schema(self.settings["SHOP_DATABASE"])
+        for name in ("payments", "orders"):
+            command = [sys.executable, "-m", "uvicorn", f"shop.{name}:app"]
+            port = str(self.ports[name])
+            # The title makes the process findable. uvicorn itself ignores it.
+            self.run(
+                name,
+                [*command, "--port", port, "--header", f"X-Shop:{self.environment}"],
+            )
+        for name in ("payments", "orders"):
+            wait_for(f"{self.url(name)}/health")
+
+    def stop(self, name: str) -> None:
+        """Let it finish its open requests, but not forever."""
+        process = self.processes.get(name)
+        if process is None or process.poll() is not None:
+            return
+        process.terminate()
+        try:
+            process.wait(timeout=20)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait()
+            raise RuntimeError(f"{name} did not stop") from None
+
+    def save_ledger(self) -> None:
+        with (
+            psycopg.connect(
+                self.settings["SHOP_DATABASE"], user="payments_app"
+            ) as connection,
+            (self.folder / "ledger.jsonl").open("w") as file,
+        ):
+            rows = connection.execute(
+                """
+                SELECT operation_id::text, amount_minor, currency
+                FROM payments.ledger ORDER BY id
+                """
+            )
+            for operation_id, amount_minor, currency in rows:
+                row = {
+                    "operation_id": operation_id,
+                    "amount_minor": amount_minor,
+                    "currency": currency,
+                }
+                file.write(json.dumps(row) + "\n")
+
+    def clean_up(self) -> None:
+        for process in self.processes.values():
+            if process.poll() is None:
+                process.kill()
+                process.wait()
+        self.compose("down", "-v")
+
+
+def megabytes(text: str) -> float:
+    """Read a size such as '37.5MiB' as Docker prints it."""
+    size, unit = re.fullmatch(r"([\d.]+)([KMG]?i?B)", text.strip()).groups()
+    scale = {"B": 1 / 1024**2, "KiB": 1 / 1024, "MiB": 1, "GiB": 1024}
+    return float(size) * scale[unit]
+
+
+def memory_now(shop: Shop) -> dict[str, float]:
+    found = {}
+    for name, process in list(shop.processes.items()):
+        done = subprocess.run(
+            ["ps", "-o", "rss=", "-p", str(process.pid)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if done.stdout.strip():
+            found[name] = int(done.stdout) / 1024
+    done = subprocess.run(
+        ["docker", "stats", "--no-stream", "--format", "{{.Name}} {{.MemUsage}}"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    for line in done.stdout.splitlines():
+        name, used, *_ = line.split()
+        if name.startswith(shop.environment):
+            found[name.removeprefix(f"{shop.environment}-").split("-")[0]] = megabytes(
+                used
+            )
+    return found
+
+
+@contextmanager
+def watching_memory(shop: Shop) -> Iterator[dict[str, float]]:
+    """Keep the highest value of each part. Short peaks between samples are missed."""
+    highest: dict[str, float] = {}
+    done = Event()
+
+    def watch():
+        while True:
+            for name, value in memory_now(shop).items():
+                highest[name] = round(max(value, highest.get(name, 0)), 1)
+            if done.wait(SAMPLE_EVERY):
+                return
+
+    thread = Thread(target=watch, daemon=True)
+    thread.start()
+    try:
+        yield highest
+    finally:
+        done.set()
+        thread.join(timeout=10)
+
+
+def plan(revision: str | None, at: float) -> list[tuple[float, str, str]]:
+    """Harmless deployments always happen, so a deployment alone proves nothing."""
+    steps = [(at / 3, "orders", "ord-r2"), (at * 2 / 3, "payments", "pay-r2")]
+    if revision:
+        steps.append((at, "payments", revision))
+    return steps
+
+
+def iso(moment: float) -> str:
+    text = datetime.fromtimestamp(moment, UTC).isoformat(timespec="milliseconds")
+    return text.replace("+00:00", "Z")
+
+
+def sleep_until(moment: float) -> None:
+    time.sleep(max(0.0, moment - time.time()))
+
+
+def measure(shop: Shop, seconds: int, rate: int, steps: list) -> dict:
+    """Send the load, deploy, and note how long the file is at the cutoff."""
+    summary = shop.folder / "k6.json"
+    start = round(time.time() + 1, 3)
+    cutoff = start + seconds
+    settings = {
+        "ORDERS": shop.url("orders"),
+        "RATE": rate,
+        "SECONDS": seconds,
+        "CUTOFF_MS": round(cutoff * 1000),
+        "SUMMARY": summary,
+    }
+    command = ["k6", "run", "--quiet", "--no-usage-report"]
+    for name, value in settings.items():
+        command += ["-e", f"{name}={value}"]
+
+    with watching_memory(shop) as highest:
+        sleep_until(start)
+        shop.run("k6", [*command, str(Path(__file__).with_name("load.js"))])
+        print(f"sending {rate} checkouts a second for {seconds} s", flush=True)
+        deployments = []
+        for after, service, revision in steps:
+            sleep_until(start + after)
+            answer = request(f"{shop.url(service)}/revision", {"revision": revision})
+            deployments.append({"service": service, **answer})
+        sleep_until(cutoff)
+        # What has arrived by now is all that anyone could have known at the cutoff.
+        bytes_at_cutoff = shop.telemetry.stat().st_size
+
+    if shop.processes["k6"].wait(timeout=60):
+        raise RuntimeError(f"k6 failed: {(shop.folder / 'k6.log').read_text()}")
+    load = json.loads(summary.read_text())
+    summary.unlink()
+    return {
+        "environment": shop.environment,
+        "start": iso(start),
+        "cutoff": iso(cutoff),
+        "bytes_at_cutoff": bytes_at_cutoff,
+        "services": ["orders", "payments"],
+        "deployments": deployments,
+        "load": {"rate": rate, **load},
+        "highest_memory_mb": dict(sorted(highest.items())),
+    }
+
+
+def capture(
+    parent: Path, seconds: int, rate: int, revision: str | None, at: float
+) -> Path:
+    """Return the new folder. If anything goes wrong, no folder is left."""
+    name = f"{datetime.now(UTC):%Y%m%d-%H%M%S}-{uuid4().hex[:6]}"
+    partial = parent / f".partial-{name}"
+    partial.mkdir(parents=True)
+    shop = Shop(f"shop-{name}", partial)
+    print(f"starting {shop.environment}", flush=True)
+    try:
+        shop.start()
+        facts = measure(shop, seconds, rate, plan(revision, at))
+        shop.stop("orders")
+        shop.stop("payments")
+        shop.compose("stop", "collector")  # It writes what it still holds.
+        shop.save_ledger()
+        (partial / "capture.json").write_text(json.dumps(facts, indent=2) + "\n")
+        folder = parent / f"capture-{name}"
+        partial.rename(folder)
+        return folder
+    finally:
+        # A second Ctrl-C must not stop the cleaning.
+        for number in (signal.SIGINT, signal.SIGTERM):
+            signal.signal(number, signal.SIG_IGN)
+        shop.clean_up()
+        shutil.rmtree(partial, ignore_errors=True)
+
+
+def interrupt(*_) -> None:
+    raise KeyboardInterrupt
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(prog="shop.capture")
+    parser.add_argument("--seconds", type=int, default=150, help="from start to cutoff")
+    parser.add_argument("--rate", type=int, default=10, help="checkouts a second")
+    parser.add_argument(
+        "--revision", choices=REVISIONS["payments"], help="switch Payments to this one"
+    )
+    parser.add_argument("--at", type=float, default=60, help="seconds until the switch")
+    parser.add_argument("--folder", type=Path, default=Path("captures"))
+    options = parser.parse_args()
+    if not 0 < options.at < options.seconds:
+        parser.error("--at must be between 0 and --seconds")
+
+    # Also for Ctrl-C: a program that a shell starts in the background ignores it.
+    for number in (signal.SIGINT, signal.SIGTERM):
+        signal.signal(number, interrupt)
+    try:
+        folder = capture(
+            options.folder, options.seconds, options.rate, options.revision, options.at
+        )
+    except KeyboardInterrupt:
+        print("interrupted: everything was cleaned up", file=sys.stderr)
+        return 130
+    except (RuntimeError, OSError, urllib.error.URLError, psycopg.Error) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+    print(f"captured {folder}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
