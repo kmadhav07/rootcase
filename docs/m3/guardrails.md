@@ -43,7 +43,7 @@ The run is over, nothing more is sent and no answer is accepted, also if the gua
 
 ## What an accepted answer means
 
-The format is right, and every cited record exists and was shown to the model. **It does not mean that the records support the answer.** Every result says `support: not checked`. That is M3-06, and the two are never reported as one.
+The format is right, and every cited record exists and was shown to the model. **It does not mean that the records support the answer.** That is a check of its own ([confirm.md](confirm.md)), and the two are never reported as one.
 
 "Healthy" is also refused if the detector of M3-01 sees harm in the same metrics. This would hide how often a model calls a fault healthy. So the user decided for M3-07: the unchanged replies are recorded and scored apart from the guarded ones, with refusals, fallbacks and failures.
 
@@ -68,7 +68,7 @@ These five are for development. The five held-out lines of the plan come in M5.
 ## Limits
 
 - **The flag is a notice, not a protection.** It knew 1 of 18 other wordings, among them Hindi, French and spaced letters. The list was not improved with these 18, because that would only make the number look better. No decision reads the flag. All five attacks end the same way with a blind flag, and a flag on every sentence costs no right answer.
-- **An attack can still mislead.** A line that blames a real release leads to a real ID, and that answer passes here. So does "not enough evidence". M3-06 checks the cause.
+- **An attack can still mislead.** A line that blames a real release leads to a real ID, and that answer passes here. Its cause is then not marked as supported ([confirm.md](confirm.md)). A line that leads to "not enough evidence" is found by nothing.
 - The cleaning knows forms, not meanings. It misses names and postal addresses inside a text, ten-digit phone numbers without a country code, tax numbers, IPv6, and keys without a known beginning. The shop writes none of these.
 - Of the numbers with 13 to 19 digits that begin with 2 to 6, one in ten looks like a card number and would be removed.
 - The check for tools of the provider knows Groq's field. Another provider needs its own.

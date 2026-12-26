@@ -577,7 +577,7 @@ def test_an_answer_of_a_model_is_clearly_labelled():
     assert "FALLBACK" not in text
     assert "No AI was used" not in text
     assert "Made by the AI model scripted" in text
-    assert "NOT checked: whether these records support it" in text
+    assert "NOT checked: the other words of the model" in text
     assert "validation_regression" in text
     assert "ev-03357" in text
 

@@ -88,8 +88,8 @@
         "The checks look at the answer and the evidence, never at a label"
       ],
       "verify": "uv run pytest tests/test_confirm.py",
-      "passes": false,
-      "evidence": ""
+      "passes": true,
+      "evidence": "27 December 2026: 'uv run pytest tests/test_confirm.py': 611 passed. Each cause that a model claims gets one mark from plain code. supported: the rules find the same cause and the same release themselves, and the answer cites at least one record that shows the cause itself. not confirmed: a record contradicts it. not checked: neither, because that nothing was found is no contradiction. In the 40 development cases, with every record cited, none of 416 wrong claims is supported (290 not confirmed, 126 not checked) and all 24 right ones are; if these cite only the release, all 24 are not checked. R5: trouble before the release, in the metrics or in one record, contradicts it. R6: checkouts that were still well 10 seconds after the release contradict it, and a slow statement is told apart from a connection that is kept during other work. The four saved claims of M2 that were wrong are not confirmed, with the reason and the records, and the six right ones stay supported. The words of the model are not changed; the mark is saved and shown beside them. No label is read, and two cases with different futures get the same marks. 46 of 46 mistakes planted in copies of the code were noticed. Corrected: the third R5 answer, from the M0 setup, named no release, so it is no claim that can be checked. A choice for the user: pool starvation needs two facts, and one cited record is enough if the code finds the other; the mark then names the record that was not cited. Weak points: it is as good as the rules, it checks the cause and the release and not each sentence, and a fault that grows slowly would be called not confirmed. Details: docs/m3/confirm.md."
     },
     {
       "id": "M3-07",

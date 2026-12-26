@@ -107,12 +107,11 @@ class CheckedAnswer(StrictModel):
     """An answer, or why there is none.
 
     An answer here has the right format, and the model was shown every record it cites.
-    That a record exists does not mean that it supports the answer. Nobody checked that.
+    That a record exists does not mean that it supports the answer: rootcase.confirm.
     """
 
     answer: Answer | None = None
     problem: str | None = None
-    support: Literal["not checked"] = "not checked"
 
 
 # --- One investigation
