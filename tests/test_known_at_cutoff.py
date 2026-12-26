@@ -83,13 +83,11 @@ def test_a_handwritten_case_has_no_later_records_and_stays_as_it_is():
     assert as_known_at_cutoff(case) == case
 
 
-@pytest.mark.parametrize("program", PROGRAMS.values(), ids=PROGRAMS)
-@pytest.mark.parametrize("method", ["single", "tools"])
-def test_two_different_futures_look_the_same_to_a_model(tmp_path, program, method):
+def two_futures(folder):
     """The same first 45 seconds. In one future, a late record shows an error."""
     cases = []
     for name, late_status in (("quiet", 201), ("failed", 503)):
-        capture = Capture(tmp_path / name)
+        capture = Capture(folder / name)
         capture.checkout(1, "a")
         capture.start_checkout(40, "b")
         capture.log(40, "order saved", trace="b", order="order-1")
@@ -100,12 +98,17 @@ def test_two_different_futures_look_the_same_to_a_model(tmp_path, program, metho
         capture.tables["history"].append(history)
         capture.cut()
         capture.span(40, 2000, "POST /checkout", trace="b", status=late_status)
-        cases.append(load_case(seal(capture.save(), tmp_path / f"{name}-cases")))
+        cases.append(load_case(seal(capture.save(), folder / f"{name}-cases")))
+    return cases
 
-    quiet, failed = cases
+
+@pytest.mark.parametrize("program", PROGRAMS.values(), ids=PROGRAMS)
+@pytest.mark.parametrize("method", ["single", "tools"])
+def test_two_different_futures_look_the_same_to_a_model(tmp_path, program, method):
+    quiet, failed = two_futures(tmp_path)
     assert quiet.impact.counts != failed.impact.counts  # The report may know this.
     assert as_known_at_cutoff(quiet) == as_known_at_cutoff(failed)
-    first, second = (everything_sent(program, case, method) for case in cases)
+    first, second = (everything_sent(program, case, method) for case in (quiet, failed))
     assert first == second
 
 
