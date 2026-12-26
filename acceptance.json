@@ -119,6 +119,7 @@
         "A half-written last line is left out and noted as a gap",
         "Killing the sealer at any step leaves either a complete case or none",
         "Sealing the same capture twice gives byte-identical files",
+        "Raw telemetry becomes evidence items, and request metrics (rate, errors, p95) are worked out from the spans that arrived before the cutoff, because the M1-10 rules need them",
         "Impact is written as an explicit 'not_measured', which cannot be confused with zero affected orders. The three M0 cases load unchanged, without editing their files"
       ],
       "verify": "uv run pytest tests/test_sealing.py",
