@@ -9,7 +9,9 @@ import time
 import urllib.error
 import urllib.request
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
+from threading import Barrier
 
 import psycopg
 import pytest
@@ -18,6 +20,12 @@ from psycopg import sql
 from shop import database
 
 SERVICES = {"orders": "orders_app", "payments": "payments_app"}
+ADD_ORDER = """
+    INSERT INTO orders.orders (id, customer_id, checkout_key, fingerprint,
+                               payment_operation_id, amount_minor, currency)
+    VALUES (gen_random_uuid(), 'customer', gen_random_uuid()::text, 'fingerprint',
+            gen_random_uuid(), 100, 'INR')
+"""
 
 
 @contextmanager
@@ -51,21 +59,31 @@ def free_port():
         return probe.getsockname()[1]
 
 
-def start(service, address):
+def start(service, address, payments="http://127.0.0.1:1", output=None):
     port = free_port()
     command = [sys.executable, "-m", "uvicorn", f"shop.{service}:app"]
     process = subprocess.Popen(
         [*command, "--port", str(port), "--log-level", "warning"],
-        env=os.environ | {"SHOP_DATABASE": address},
+        env=os.environ | {"SHOP_DATABASE": address, "SHOP_PAYMENTS": payments},
+        stdout=output,
     )
     return process, f"http://127.0.0.1:{port}/health"
 
 
-def stop(processes):
+def stop(processes, timeout=10):
+    """Stop them all, by force if needed. A service that got stuck is a failure."""
+    processes = list(processes)
     for process in processes:
         process.terminate()
+    stuck = []
     for process in processes:
-        process.wait(timeout=10)
+        try:
+            process.wait(timeout)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait()
+            stuck.append(process.args)
+    assert not stuck, f"did not stop: {stuck}"
 
 
 def health(process, url):
@@ -80,3 +98,27 @@ def health(process, url):
         except urllib.error.URLError:
             time.sleep(0.1)
     raise AssertionError(f"{url} did not start")
+
+
+def call(url, body=None):
+    """GET, or POST when there is a body. Return (status, answer)."""
+    data = None if body is None else json.dumps(body).encode()
+    request = urllib.request.Request(url, data, {"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(request, timeout=10) as answer:
+            return answer.status, json.load(answer)
+    except urllib.error.HTTPError as answer:
+        text = answer.read()
+        return answer.code, json.loads(text) if text[:1] in b"{[" else text
+
+
+def together(url, bodies):
+    """Send all requests at the same moment, each from its own thread."""
+    barrier = Barrier(len(bodies))
+
+    def send(body):
+        barrier.wait()
+        return call(url, body)
+
+    with ThreadPoolExecutor(len(bodies)) as threads:
+        return list(threads.map(send, bodies))

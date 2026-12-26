@@ -1,31 +1,14 @@
 """M1-02: a charge happens once, and the database makes sure of it."""
 
-import json
-import urllib.error
-import urllib.request
 import uuid
-from concurrent.futures import ThreadPoolExecutor
-from threading import Barrier
 
 import psycopg
 import pytest
-from shop_tools import health, run_as, start, stop
+from shop_tools import call, health, run_as, start, stop, together
 
 from shop import database
 
 LEDGER = "SELECT operation_id::text, amount_minor, currency FROM payments.ledger"
-
-
-def call(url, body=None):
-    """GET, or POST when there is a body. Return (status, answer)."""
-    data = None if body is None else json.dumps(body).encode()
-    request = urllib.request.Request(url, data, {"Content-Type": "application/json"})
-    try:
-        with urllib.request.urlopen(request, timeout=10) as answer:
-            return answer.status, json.load(answer)
-    except urllib.error.HTTPError as answer:
-        text = answer.read()
-        return answer.code, json.loads(text) if text[:1] in b"{[" else text
 
 
 @pytest.fixture(scope="module")
@@ -153,18 +136,6 @@ def test_a_different_payload_is_a_conflict(charges, test_database, change):
         (body["operation_id"], 49900, "INR")
     ]
     assert call(charges, body) == first
-
-
-def together(url, bodies):
-    """Send all requests at the same moment, each from its own thread."""
-    barrier = Barrier(len(bodies))
-
-    def send(body):
-        barrier.wait()
-        return call(url, body)
-
-    with ThreadPoolExecutor(len(bodies)) as threads:
-        return list(threads.map(send, bodies))
 
 
 @pytest.mark.parametrize("attempt", range(5))

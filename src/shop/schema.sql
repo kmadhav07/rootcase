@@ -15,9 +15,19 @@ END $$;
 CREATE SCHEMA IF NOT EXISTS orders;
 CREATE SCHEMA IF NOT EXISTS payments;
 
+-- "pending" means the outcome of the payment is not known yet.
 CREATE TABLE IF NOT EXISTS orders.orders (
     id uuid PRIMARY KEY,
-    created_at timestamptz NOT NULL DEFAULT now()
+    customer_id text NOT NULL,
+    checkout_key text NOT NULL,
+    fingerprint text NOT NULL, -- Tells a repeat from a different request with the same key.
+    payment_operation_id uuid NOT NULL UNIQUE,
+    amount_minor bigint NOT NULL CHECK (amount_minor > 0),
+    currency text NOT NULL CHECK (currency IN ('INR', 'USD')),
+    state text NOT NULL DEFAULT 'pending'
+        CHECK (state IN ('pending', 'confirmed', 'declined')),
+    created_at timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (customer_id, checkout_key)
 );
 
 -- What was asked and what came of it. "requested" without an outcome means pending.

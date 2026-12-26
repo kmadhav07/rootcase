@@ -18,7 +18,7 @@ It prints the time window, the evidence in the order it was captured, the affect
 
 ## Start the shop
 
-The shop is the small system that RootCase will investigate. So far Payments can take a charge and look one up, but Orders has no checkout yet. You need Docker.
+The shop is the small system that RootCase will investigate. So far it can take a checkout: Orders saves the order, then Payments charges a made-up card. It does not handle lost answers or crashes yet. You need Docker.
 
 ```
 docker compose up -d --wait
@@ -27,7 +27,7 @@ uv run uvicorn shop.orders:app --port 8001
 uv run uvicorn shop.payments:app --port 8002
 ```
 
-Run the last two in separate terminals, then open <http://127.0.0.1:8001/health>. Everything listens on your own computer only. The database has no passwords, so use it for test data only.
+Run the last two in separate terminals, then try a checkout at <http://127.0.0.1:8001/docs>. Use the card `test_ok` or `test_declined`. Everything listens on your own computer only. The database has no passwords, so use it for test data only.
 
 `docker compose down -v` stops the containers and deletes the shop's data.
 

@@ -4,28 +4,18 @@ uv run uvicorn shop.payments:app --port 8002
 """
 
 from contextlib import asynccontextmanager
-from typing import Literal
 from uuid import UUID
 
 from fastapi import FastAPI, HTTPException, Response
 from psycopg import Connection
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
 from shop import database
+from shop.money import Payment
 
-LARGEST = 2**63 - 1  # The most a PostgreSQL bigint can hold.
 
-
-class Charge(BaseModel):
-    """Strict, so 100.0, "100" and true are not accepted as amounts."""
-
-    model_config = ConfigDict(strict=True, extra="forbid")
-
+class Charge(Payment):
     operation_id: UUID = Field(strict=False)  # JSON can only send an ID as text.
-    amount_minor: int = Field(gt=0, le=LARGEST)
-    currency: Literal["INR", "USD"]
-    # A made-up card that says how the bank will answer. Never a real number.
-    card: Literal["test_ok", "test_declined"]
 
 
 @asynccontextmanager

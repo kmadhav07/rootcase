@@ -51,8 +51,8 @@
         "Every request is logged before it needs a database connection, so it is still visible when the database is down"
       ],
       "verify": "uv run pytest tests/test_checkout.py",
-      "passes": false,
-      "evidence": null
+      "passes": true,
+      "evidence": "2026-12-26, working tree that became the commit 'M1-03: checkout'. uv run pytest tests/test_checkout.py: '30 passed'; all 30 failed before the code was written. Full suite: 316 passed (30, 239 and 47, run in three parts). Ruff check and format pass. 20 simultaneous checkouts, repeated 5 times against the real services and PostgreSQL: 1 order and 1 charge each time; with two payloads, every request with the losing payload got 409. During the call to Payments, a separate connection saw the saved order with its operation ID and no open transaction. With the database down, the request was logged while it was still waiting. Six deliberate faults in throwaway copies (no conflict check, a new operation ID for each request, finished orders sent again, a transaction held open during the call, declined shown as paid, logging too late) each made at least one test fail. Known limits, all for M1-04: if Payments fails or answers too late, checkout gives a plain 500 and the order stays pending until the same request is sent again. With the database down, the pool waits 30 seconds before it gives up."
     },
     {
       "id": "M1-04",
