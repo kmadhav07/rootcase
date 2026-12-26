@@ -1,0 +1,34 @@
+False negatives
+  cases with harm that were not noticed                 0 of 16
+  windows with harm that look healthy                   0 of 61
+
+False positives
+  healthy cases with an alarm                           0 of 4
+  alarms before anything was wrong                      0 of 16
+  windows without harm that look bad                    0 of 44
+
+Delay, from the real beginning to the end of the first bad window
+  shortest, middle, longest of 14: 4 s, 12.5 s, 33 s
+  later than the first possible window: 2 of 14
+
+Each case
+  case-20261226-171345-c950e8  nothing is wrong  no alarm
+  case-20261226-171345-fee057  began at 58 s  noticed after 32 s
+  case-20261226-171644-ca7a64  began at 75 s  noticed after 15 s
+  case-20261226-171654-d1d266  began before the start  noticed at 30 s
+  case-20261226-172000-2433fc  began at 81 s  noticed after 9 s
+  case-20261226-172000-75aecc  began at 52 s  noticed after 8 s
+  case-20261226-172218-e71644  nothing is wrong  no alarm
+  case-20261226-172303-46571b  began at 61 s  noticed after 29 s
+  case-20261226-172452-a88cfe  nothing is wrong  no alarm
+  case-20261226-172527-a8ea32  began at 46 s  noticed after 14 s
+  case-20261226-172759-3b09bb  nothing is wrong  no alarm
+  case-20261226-172847-2a9e0b  began at 53 s  noticed after 7 s
+  case-20261226-173042-49c682  began at 84 s  noticed after 6 s
+  case-20261226-173130-34caf6  began at 65 s  noticed after 25 s
+  case-20261226-173354-46507d  began at 57 s  noticed after 33 s
+  case-20261226-173459-3a4270  began at 79 s  noticed after 11 s
+  case-20261226-173656-8cad6a  began at 60 s  noticed after 30 s
+  case-20261226-173833-85d2e4  began at 56 s  noticed after 4 s
+  case-20261226-173929-c46037  began at 52 s  noticed after 8 s
+  case-20261226-174105-97e233  began before the start  noticed at 30 s

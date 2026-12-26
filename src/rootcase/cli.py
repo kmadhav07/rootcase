@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 from rootcase.replay import load_case, printable, render
-from rootcase.report import render_report
+from rootcase.report import render_detection, render_report
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -13,6 +13,7 @@ def main(argv: list[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     for name, show, text in (
         ("replay", render, "show what a sealed case holds, without judging it"),
+        ("detect", render_detection, "say if customers were hurt, and since when"),
         ("report", render_report, "say what happened in a sealed case, and why"),
     ):
         command = commands.add_parser(name, help=text)
