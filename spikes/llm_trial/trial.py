@@ -21,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).parents[1]))
 
 from llm_trial import tools
 from llm_trial.score import totals
+from rootcase.known import as_known_at_cutoff
 from rootcase.replay import load_case
 
 URL = "https://api.groq.com/openai/v1/chat/completions"
@@ -296,7 +297,7 @@ def investigate(case, method, client):
 
 def main():
     folder, output = Path(sys.argv[1]), Path(sys.argv[2])
-    case = load_case(folder)
+    case = as_known_at_cutoff(load_case(folder))
     output.mkdir(parents=True, exist_ok=True)
     for method in ("single", "tools"):
         path = output / f"{folder.name}-{method}.json"
