@@ -35,8 +35,8 @@
         "Money is whole minor units with a currency, INR or USD. Zero, negative and fractional amounts are rejected"
       ],
       "verify": "uv run pytest tests/test_payments.py",
-      "passes": false,
-      "evidence": null
+      "passes": true,
+      "evidence": "2026-12-26, working tree that became the commit 'M1-02: payments simulator'. uv run pytest tests/test_payments.py: '47 passed'; all 47 failed before the code was written. Full suite: 285 passed (239 and 46, run in two parts). Ruff check and format pass. 20 simultaneous requests with one operation ID, repeated 5 times against the real service and PostgreSQL: 1 ledger row and 20 equal answers each time. A planned failure while writing the ledger row left no 'charged' event, and asking again charged once. Seven deliberate faults in throwaway copies (no unique outcome, no uniqueness at all, no payload check, no transaction, no append-only triggers, loose number types, declined cards in the ledger) each made at least one test fail. Known limits: an operation whose outcome was never saved stays pending until the same request is sent again. The administrator can still remove the append-only triggers on purpose. A database made before this change must be recreated."
     },
     {
       "id": "M1-03",

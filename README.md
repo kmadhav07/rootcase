@@ -18,7 +18,7 @@ It prints the time window, the evidence in the order it was captured, the affect
 
 ## Start the shop
 
-The shop is the small system that RootCase will investigate. So far it has two services with a health check each, and no checkout. You need Docker.
+The shop is the small system that RootCase will investigate. So far Payments can take a charge and look one up, but Orders has no checkout yet. You need Docker.
 
 ```
 docker compose up -d --wait

@@ -7,26 +7,20 @@ import ast
 import json
 import os
 import re
-import socket
 import subprocess
 import sys
-import time
-import urllib.error
 import urllib.request
-from contextlib import contextmanager
 from importlib.util import resolve_name
 from pathlib import Path
 
 import psycopg
 import pytest
-from psycopg import sql
+from shop_tools import SERVICES, free_port, health, new_database, run_as, start, stop
 
 from shop import database
 
 ROOT = Path(__file__).parents[1]
 SHOP = ROOT / "src" / "shop"
-TEST_DATABASE = f"shop_test_{os.getpid()}"
-SERVICES = {"orders": "orders_app", "payments": "payments_app"}
 
 
 # --- Docker: pinned, and open only to this Mac
@@ -168,42 +162,11 @@ def test_a_service_may_import_its_own_files(tmp_path):
 # --- The database: a fresh one for each test run, on the real server
 
 
-@contextmanager
-def new_database(name):
-    """A new, empty database. The normal one is never touched."""
-    try:
-        server = psycopg.connect(
-            database.server(), user=database.ADMIN, autocommit=True
-        )
-    except psycopg.OperationalError as error:
-        pytest.fail(f"start the database: docker compose up -d --wait ({error})")
-    quoted = sql.Identifier(name)
-    with server:
-        server.execute(sql.SQL("CREATE DATABASE {}").format(quoted))
-        try:
-            yield psycopg.conninfo.make_conninfo(database.server(), dbname=name)
-        finally:
-            server.execute(sql.SQL("DROP DATABASE {} WITH (FORCE)").format(quoted))
-
-
-@pytest.fixture(scope="module")
-def test_database():
-    with new_database(TEST_DATABASE) as address:
-        database.apply_schema(address)
-        yield address
-
-
 @pytest.fixture(scope="module")
 def empty_database(test_database):
     """No tables. The roles exist, because the server shares them."""
-    with new_database(f"{TEST_DATABASE}_empty") as address:
+    with new_database() as address:
         yield address
-
-
-def run_as(address, role, statement):
-    with psycopg.connect(address, user=role) as connection:
-        cursor = connection.execute(statement)
-        return cursor.fetchall() if cursor.description else cursor.rowcount
 
 
 @pytest.mark.parametrize("statement", ["SELECT", "INSERT", "UPDATE", "DELETE"])
@@ -230,7 +193,10 @@ def test_each_service_can_use_its_own_table(test_database):
     assert run_as(test_database, "orders_app", add_order) == 1
     assert run_as(test_database, "orders_app", "SELECT * FROM orders.orders")
 
-    add_charge = "INSERT INTO payments.ledger DEFAULT VALUES"
+    add_charge = """
+        INSERT INTO payments.ledger (operation_id, amount_minor, currency)
+        VALUES (gen_random_uuid(), 100, 'INR')
+    """
     assert run_as(test_database, "payments_app", add_charge) == 1
     assert run_as(test_database, "payments_app", "SELECT * FROM payments.ledger")
 
@@ -286,7 +252,10 @@ def snapshot(address):
             "GRANT DELETE ON orders.orders TO orders_app",
             "REVOKE DELETE ON orders.orders FROM orders_app",
         ),
-        ("INSERT INTO payments.ledger DEFAULT VALUES", "SELECT 1"),
+        (
+            "INSERT INTO orders.orders (id) VALUES (gen_random_uuid())",
+            "SELECT 1",
+        ),
     ],
     ids=["default", "function", "trigger", "table", "permission", "row"],
 )
@@ -326,43 +295,6 @@ def test_the_schema_command_works(test_database):
 
 
 # --- Two processes
-
-
-def free_port():
-    with socket.socket() as probe:
-        probe.bind(("127.0.0.1", 0))
-        return probe.getsockname()[1]
-
-
-def start(service, address):
-    port = free_port()
-    command = [sys.executable, "-m", "uvicorn", f"shop.{service}:app"]
-    process = subprocess.Popen(
-        [*command, "--port", str(port), "--log-level", "warning"],
-        env=os.environ | {"SHOP_DATABASE": address},
-    )
-    return process, f"http://127.0.0.1:{port}/health"
-
-
-def stop(processes):
-    for process in processes:
-        process.terminate()
-    for process in processes:
-        process.wait(timeout=10)
-
-
-def health(process, url):
-    """Return (status, body), waiting until the service listens."""
-    for _ in range(100):
-        assert process.poll() is None, "the service stopped"
-        try:
-            with urllib.request.urlopen(url, timeout=5) as answer:
-                return answer.status, json.load(answer)
-        except urllib.error.HTTPError as answer:
-            return answer.code, json.load(answer)
-        except urllib.error.URLError:
-            time.sleep(0.1)
-    raise AssertionError(f"{url} did not start")
 
 
 def test_services_are_two_processes_each_with_its_own_role(test_database):

@@ -1,13 +1,31 @@
-"""Payments simulates the card provider.
+"""Payments simulates the card provider. It charges each operation at most once.
 
 uv run uvicorn shop.payments:app --port 8002
 """
 
 from contextlib import asynccontextmanager
+from typing import Literal
+from uuid import UUID
 
-from fastapi import FastAPI, Response
+from fastapi import FastAPI, HTTPException, Response
+from psycopg import Connection
+from pydantic import BaseModel, ConfigDict, Field
 
 from shop import database
+
+LARGEST = 2**63 - 1  # The most a PostgreSQL bigint can hold.
+
+
+class Charge(BaseModel):
+    """Strict, so 100.0, "100" and true are not accepted as amounts."""
+
+    model_config = ConfigDict(strict=True, extra="forbid")
+
+    operation_id: UUID = Field(strict=False)  # JSON can only send an ID as text.
+    amount_minor: int = Field(gt=0, le=LARGEST)
+    currency: Literal["INR", "USD"]
+    # A made-up card that says how the bank will answer. Never a real number.
+    card: Literal["test_ok", "test_declined"]
 
 
 @asynccontextmanager
@@ -25,3 +43,85 @@ def health(response: Response) -> dict[str, str]:
     if not available:
         response.status_code = 503
     return {"service": "payments", "database": "ok" if available else "unavailable"}
+
+
+def add_event(connection: Connection, charge: Charge, kind: str) -> bool:
+    """Return False if the operation already has such an event.
+
+    If another caller is adding it right now, PostgreSQL waits for that caller first.
+    """
+    added = connection.execute(
+        """
+        INSERT INTO payments.events (operation_id, kind, amount_minor, currency, card)
+        VALUES (%s, %s, %s, %s, %s)
+        ON CONFLICT DO NOTHING
+        """,
+        (
+            charge.operation_id,
+            kind,
+            charge.amount_minor,
+            charge.currency,
+            charge.card,
+        ),
+    )
+    return added.rowcount == 1
+
+
+def find(connection: Connection, operation_id: UUID) -> tuple[Charge, dict] | None:
+    """Return what was asked and the answer so far."""
+    rows = connection.execute(
+        """
+        SELECT kind, amount_minor, currency, card FROM payments.events
+        WHERE operation_id = %s ORDER BY id
+        """,
+        (operation_id,),
+    ).fetchall()
+    if not rows:
+        return None
+    _, amount_minor, currency, card = rows[0]
+    asked = Charge(
+        operation_id=operation_id,
+        amount_minor=amount_minor,
+        currency=currency,
+        card=card,
+    )
+    answer = {
+        "operation_id": str(operation_id),
+        "status": rows[1][0] if len(rows) > 1 else "pending",
+        "amount_minor": amount_minor,
+        "currency": currency,
+    }
+    return asked, answer
+
+
+@app.post("/charges")
+def create_charge(charge: Charge) -> dict:
+    with app.state.database.connection() as connection:
+        # Saved before anything else, so a crash leaves a pending operation behind.
+        add_event(connection, charge, "requested")
+        asked, _ = find(connection, charge.operation_id)
+        if asked != charge:
+            raise HTTPException(409, "this operation ID has a different payload")
+
+        outcome = "charged" if charge.card == "test_ok" else "declined"
+        with connection.transaction():
+            if add_event(connection, charge, outcome) and outcome == "charged":
+                connection.execute(
+                    """
+                    INSERT INTO payments.ledger (operation_id, amount_minor, currency)
+                    VALUES (%s, %s, %s)
+                    """,
+                    (charge.operation_id, charge.amount_minor, charge.currency),
+                )
+        _, answer = find(connection, charge.operation_id)
+        return answer
+
+
+@app.get("/charges/{operation_id}")
+def get_charge(operation_id: UUID, response: Response) -> dict:
+    with app.state.database.connection() as connection:
+        found = find(connection, operation_id)
+    if found is None:
+        response.status_code = 404
+        return {"operation_id": str(operation_id), "status": "not_found"}
+    return found[1]

@@ -20,14 +20,48 @@ CREATE TABLE IF NOT EXISTS orders.orders (
     created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE IF NOT EXISTS payments.ledger (
+-- What was asked and what came of it. "requested" without an outcome means pending.
+CREATE TABLE IF NOT EXISTS payments.events (
     id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    operation_id uuid NOT NULL,
+    kind text NOT NULL CHECK (kind IN ('requested', 'charged', 'declined')),
+    amount_minor bigint NOT NULL CHECK (amount_minor > 0),
+    currency text NOT NULL CHECK (currency IN ('INR', 'USD')),
+    card text NOT NULL,
     created_at timestamptz NOT NULL DEFAULT now()
 );
+
+-- One request and one outcome for each operation, however many callers arrive at once.
+CREATE UNIQUE INDEX IF NOT EXISTS one_request
+    ON payments.events (operation_id) WHERE kind = 'requested';
+CREATE UNIQUE INDEX IF NOT EXISTS one_outcome
+    ON payments.events (operation_id) WHERE kind <> 'requested';
+
+-- The provider's own record of money taken, used later to check everybody else.
+-- Whole minor units: 49900 INR is 499 rupees.
+CREATE TABLE IF NOT EXISTS payments.ledger (
+    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    operation_id uuid NOT NULL UNIQUE,
+    amount_minor bigint NOT NULL CHECK (amount_minor > 0),
+    currency text NOT NULL CHECK (currency IN ('INR', 'USD')),
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE OR REPLACE FUNCTION payments.refuse_change() RETURNS trigger
+LANGUAGE plpgsql AS $$ BEGIN
+    RAISE EXCEPTION 'payments.% is append-only', TG_TABLE_NAME;
+END $$;
+
+CREATE OR REPLACE TRIGGER append_only
+    BEFORE UPDATE OR DELETE OR TRUNCATE ON payments.events
+    FOR EACH STATEMENT EXECUTE FUNCTION payments.refuse_change();
+CREATE OR REPLACE TRIGGER append_only
+    BEFORE UPDATE OR DELETE OR TRUNCATE ON payments.ledger
+    FOR EACH STATEMENT EXECUTE FUNCTION payments.refuse_change();
 
 GRANT USAGE ON SCHEMA orders TO orders_app;
 GRANT SELECT, INSERT, UPDATE ON orders.orders TO orders_app;
 
--- The ledger is proof of what was charged, so Payments may add rows but never change them.
+-- Payments may add rows but never change them. The triggers above stop everyone else.
 GRANT USAGE ON SCHEMA payments TO payments_app;
-GRANT SELECT, INSERT ON payments.ledger TO payments_app;
+GRANT SELECT, INSERT ON payments.events, payments.ledger TO payments_app;
