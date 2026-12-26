@@ -1,6 +1,9 @@
 """Show what the detector and the rules say about a case, and the records behind it."""
 
+from collections.abc import Sequence
+
 from rootcase.case import Case
+from rootcase.confirm import Confirmation
 from rootcase.detector import detect
 from rootcase.guardrails import Answer, Reference
 from rootcase.investigator import Investigation
@@ -52,8 +55,16 @@ def render_investigation(case: Case, found: Investigation) -> str:
         made_by = [
             f"Made by the AI model {found.model.name}, not by fixed rules.",
             "  Checked: the model was shown every record that it cites.",
-            "  NOT checked: whether these records support it.",
         ]
+        if answer.causes:
+            made_by += [
+                "  Checked by plain code for each cause: its name and its beginning.",
+                "  NOT checked: the other words of the model.",
+            ]
+        else:
+            made_by.append("  NOT checked: whether these records support it.")
+        if any(result.mark == "not confirmed" for result in found.support):
+            made_by.append("  Nobody may act on a cause that is not confirmed.")
     else:
         diagnosis = found.fallback or investigate(case)
         made_by = [
@@ -64,7 +75,7 @@ def render_investigation(case: Case, found: Investigation) -> str:
     if found.flagged:
         flagged = ["Recorded text that looks like an instruction to the model:"]
         made_by = [*flagged, *(f"  {line}" for line in found.flagged), *made_by]
-    return render_diagnosis(case, diagnosis, made_by)
+    return render_diagnosis(case, diagnosis, made_by, found.support)
 
 
 def with_facts(case: Case, answer: Answer) -> Diagnosis:
@@ -101,7 +112,24 @@ def with_facts(case: Case, answer: Answer) -> Diagnosis:
     )
 
 
-def render_diagnosis(case: Case, diagnosis: Diagnosis, made_by: list[str]) -> str:
+def render_support(result: Confirmation) -> list[str]:
+    lines = [f"  {result.mark.upper()} by plain code: {result.reason}"]
+    if result.citations:
+        lines.append(f"  Citations: {result.citations}")
+    if result.cited:
+        lines += ["  Cited by the model", *render_citations(result.cited, "    ")]
+    if result.added:
+        lines += ["  Added by plain code", *render_citations(result.added, "    ")]
+    return lines
+
+
+def render_diagnosis(
+    case: Case,
+    diagnosis: Diagnosis,
+    made_by: list[str],
+    support: Sequence[Confirmation] = (),
+) -> str:
+    """`support` has one mark for each cause, or none if the rules made them."""
     lines = [
         f"Report for {case.manifest.case_id}, environment {case.manifest.environment}",
         render_window(case.manifest),
@@ -110,11 +138,14 @@ def render_diagnosis(case: Case, diagnosis: Diagnosis, made_by: list[str]) -> st
         f"Verdict: {diagnosis.verdict}",
     ]
     cited = list(diagnosis.evidence)
-    for cause in diagnosis.causes:
+    for number, cause in enumerate(diagnosis.causes):
         cited += cause.evidence_for + cause.evidence_against
+        marked = support[number : number + 1]
+        cited += [c for result in marked for c in result.cited + result.added]
         lines += [
             "",
             f"Cause: {cause.name}. {cause.description}",
+            *(line for result in marked for line in render_support(result)),
             f"  Started by {cause.trigger}",
             "  Evidence for",
             *render_citations(cause.evidence_for, "    "),

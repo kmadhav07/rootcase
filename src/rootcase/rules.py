@@ -314,6 +314,50 @@ def logs(case: Case, service: str, message: str) -> list[Evidence]:
     return sorted(found, key=lambda item: item.event_time)
 
 
+# --- What shows a cause itself. rootcase.confirm asks the same questions.
+
+
+def late_answers(case: Case) -> tuple[list[Timeout], list[Timeout]]:
+    """The requests that Orders gave up on: Payments answered too late, or in time."""
+    answered = [t for t in read_timeouts(case) if t.payments_ms is not None]
+    late = [t for t in answered if t.payments_ms > t.waited_ms]
+    return late, [t for t in answered if t.payments_ms <= t.waited_ms]
+
+
+def slow_statements(case: Case) -> list[DatabaseStep]:
+    return [
+        step
+        for step in read_database_steps(case)
+        if step.service == "orders" and step.ended_well and step.work_ms >= LONG_WORK_MS
+    ]
+
+
+def kept_connections(case: Case) -> list[DatabaseStep]:
+    """A connection that is kept during other work."""
+    return [
+        step
+        for step in read_database_steps(case)
+        if step.service == "orders"
+        and step.ended_well  # Otherwise it may never have had a connection.
+        and step.other
+        and step.other.duration_ms >= LONG_WORK_MS
+        and step.other.duration_ms > step.work_ms
+    ]
+
+
+def empty_pools(case: Case) -> list[tuple[Evidence, NoConnection]]:
+    return [
+        (item, usage)
+        for item in logs(case, "orders", "database unavailable")
+        if (usage := check(item.id, NoConnection.model_validate, item.payload))
+        and usage.pool_available == 0
+    ]
+
+
+def refusals(case: Case) -> list[Evidence]:
+    return logs(case, "orders", "checkout refused")
+
+
 # --- The rules
 
 
@@ -424,9 +468,7 @@ def provider_timeout(case: Case, windows: list[Window]) -> Cause | str:
     if not timeouts:
         return "No trace shows Orders giving up on Payments."
 
-    answered = [timeout for timeout in timeouts if timeout.payments_ms is not None]
-    late = [t for t in answered if t.payments_ms > t.waited_ms]
-    in_time = [t for t in answered if t.payments_ms <= t.waited_ms]
+    late, in_time = late_answers(case)
     if len(late) <= len(in_time):
         return (
             f"Of {len(timeouts)} requests that Orders gave up on, {len(late)} show "
@@ -481,7 +523,7 @@ def in_trouble(window: Window) -> bool:
 def slow_query(case: Case, windows: list[Window]) -> Cause | str:
     """A statement of Orders is slow itself, and this began with an Orders deployment."""
     steps = [step for step in read_database_steps(case) if step.service == "orders"]
-    slow = [s for s in steps if s.ended_well and s.work_ms >= LONG_WORK_MS]
+    slow = slow_statements(case)
     if not slow:
         return "No trace shows a statement that is slow itself."
     first = min(slow, key=lambda step: step.time)
@@ -538,23 +580,10 @@ def slow_query(case: Case, windows: list[Window]) -> Cause | str:
 
 def pool_starvation(case: Case, windows: list[Window]) -> Cause | str:
     """Orders keeps connections during other work, until there are none left."""
-    held = [
-        step
-        for step in read_database_steps(case)
-        if step.service == "orders"
-        and step.ended_well  # Otherwise it may never have had a connection.
-        and step.other
-        and step.other.duration_ms >= LONG_WORK_MS
-        and step.other.duration_ms > step.work_ms
-    ]
+    held = kept_connections(case)
     if not held:
         return "No trace shows a connection that is kept during other work."
-    empty = [
-        (item, usage)
-        for item in logs(case, "orders", "database unavailable")
-        if (usage := check(item.id, NoConnection.model_validate, item.payload))
-        and usage.pool_available == 0
-    ]
+    empty = empty_pools(case)
     if not empty:
         return "No log shows that every database connection was taken."
     first, (item, usage) = min(held, key=lambda step: step.time), empty[0]
@@ -597,10 +626,10 @@ def pool_starvation(case: Case, windows: list[Window]) -> Cause | str:
 
 def validation_regression(case: Case, windows: list[Window]) -> Cause | str:
     """Orders refuses checkouts that it accepted before an Orders deployment."""
-    refusals = logs(case, "orders", "checkout refused")
-    if not refusals:
+    refused = refusals(case)
+    if not refused:
         return "No log shows a rule that refuses checkouts."
-    first = refusals[0]
+    first = refused[0]
     refusal = check(first.id, Refusal.model_validate, first.payload)
     found = blame(
         case,

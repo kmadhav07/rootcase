@@ -74,7 +74,7 @@ So 124 attempts to buy failed, and there is no order to repair. How many custome
 - It says that `ev-00006` is an accepted checkout. That record only says "received". That it was accepted is in `ev-00011`, which it had opened and did not cite.
 - The headline says that USD was refused. The reason is known only for the 10 refusals in the sample of logs, not for all 124. The answers say this further down.
 
-These are the cases for M3-06: the ID exists, and the record does not fully support the sentence.
+In all three the ID exists, and the record does not fully support the sentence. M3-06 checks the cause and the release of an answer, not each sentence, so it would not find them ([confirm.md](confirm.md)).
 
 ### Did another tool read the label?
 

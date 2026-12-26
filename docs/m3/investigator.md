@@ -46,5 +46,5 @@ All 18 runs end as they should: 3 answered, 11 refused, 4 failed. **This is a te
 - **The real Groq was not asked.** The connection was tested against a small server on this computer. The first real run is M3-07.
 - **A refused reply is expensive.** Groq does not say what it used, so the highest possible use stays counted: 10,270 to 16,885 of the 60,000 tokens in M2's replies. Two of them late in a run can end it. **A tighter bound was measured and rejected:** the tokens of the last reply and the bytes added since. In 1 of 61 steps of M2, right after a refused reply, Groq counted 2,721 more tokens for 785 more bytes. Nobody knows why, so the full size stays. A test keeps this case. The header with the tokens that are left is no bound either: it often says less than Groq reported.
 - The free plan is recognised only by the limits that Groq sends with a reply, so the first request is already sent by then. If they differ, the run ends.
-- An accepted answer may still be wrong. It says "NOT checked: whether these records support it" until M3-06.
+- An accepted answer may still be wrong. Each cause of it is checked apart ([confirm.md](confirm.md)).
 - Runs are not repeatable: the same request can get another reply. Only the playback is.

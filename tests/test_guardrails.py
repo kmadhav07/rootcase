@@ -658,7 +658,7 @@ def test_a_price_must_be_stated():
 # --- Output: the format, and records that were really shown
 
 
-def test_a_right_answer_is_accepted_and_its_support_is_not_claimed():
+def test_a_right_answer_is_accepted():
     run = start()
     looked(run)
 
@@ -666,7 +666,6 @@ def test_a_right_answer_is_accepted_and_its_support_is_not_claimed():
 
     assert checked.problem is None
     assert checked.answer.causes[0].name == "validation_regression"
-    assert checked.support == "not checked"
 
 
 @pytest.mark.parametrize(
@@ -764,7 +763,7 @@ def test_healthy_is_accepted_when_they_do_not():
     assert run.check(healthy(min(run.shown))).answer.verdict == "healthy"
 
 
-def test_a_shown_record_that_proves_nothing_passes_and_is_not_called_support():
+def test_a_shown_record_that_proves_nothing_passes_here():
     """The honest limit of this check. M3-06 is about the rest."""
     run = start()
     looked(run)
@@ -774,7 +773,6 @@ def test_a_shown_record_that_proves_nothing_passes_and_is_not_called_support():
     checked = run.check(answer(causes=[wrong]))
 
     assert checked.problem is None
-    assert checked.support == "not checked"
 
 
 def test_the_real_answers_of_m2_fit_the_format():

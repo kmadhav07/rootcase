@@ -15,6 +15,7 @@ from pydantic import AwareDatetime, Field, JsonValue
 
 from rootcase import rules
 from rootcase.case import Case, StrictModel
+from rootcase.confirm import Confirmation, confirm
 from rootcase.guardrails import (
     CheckedAnswer,
     Limits,
@@ -143,6 +144,7 @@ class Investigation(StrictModel):
     outcome: Literal["unfinished", "answered", "refused", "failed"] = "unfinished"
     raw_answer: str | None = None
     checked: CheckedAnswer = CheckedAnswer()
+    support: list[Confirmation] = Field(default_factory=list)  # For each cause of it.
     fallback: rules.Diagnosis | None = None
     harmed: list[str] | None = None  # Order IDs, from plain code. No model saw them.
 
@@ -331,7 +333,9 @@ def investigate(
     except (NoAnswer, RunEnded) as end:
         record.checked = CheckedAnswer(problem=str(end))
         record.outcome = "failed"
-    if record.checked.answer is None:
+    if answer := record.checked.answer:
+        record.support = [confirm(case, cause) for cause in answer.causes]
+    else:
         record.fallback = rules.investigate(case)
     # Only now, when nothing is sent any more: these need records from after the cutoff.
     harmed = getattr(case.impact, "harmed", None)
