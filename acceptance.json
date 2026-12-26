@@ -94,8 +94,8 @@
         "No name, log line or diff in the captured evidence contains the fault's name"
       ],
       "verify": "uv run pytest tests/test_provider_timeout.py",
-      "passes": false,
-      "evidence": null
+      "passes": true,
+      "evidence": "2026-12-26, branch m1-06-revisions, before its commit. uv run pytest tests/test_provider_timeout.py: '9 passed'; before the code was written the file could not even be loaded. Full suite: 356 passed (19, 328 and 9, run in three groups at the same time). Ruff check and format pass. Two shops ran at the same time, each with its own database and collector, at 10 checkouts a second for 60 seconds. Normal revision: 600 of 600 gave 201. Late revision: 304 of 600 gave 504 (51%), the other 296 gave 201. Each ledger held 600 charges, one for each checkout. The diff of every deployment is computed from the settings, and each new revision also changes something harmless. The fault's name is not in the captured files. Three deliberate faults in throwaway copies each made a test fail. Known limits: the switch is simulated inside the running process by POST /revision, without a restart, and anyone on this computer can call it; approval comes with M4. The waiting time is random, so the exact share of 504 answers differs between runs."
     },
     {
       "id": "M1-07",

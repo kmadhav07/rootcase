@@ -32,6 +32,8 @@ PARENT = re.compile(r"00-([0-9a-f]{32})-([0-9a-f]{16})-[0-9a-f]{2}")
 current: ContextVar[tuple[str | None, str | None]] = ContextVar(
     "current", default=(None, None)
 )
+# The revision that the current request began with. It keeps it until it is finished.
+began_with: ContextVar[str | None] = ContextVar("began_with", default=None)
 
 
 def typed(value: str | int | list[str]) -> dict:
@@ -69,10 +71,22 @@ class Telemetry:
             self.waiting.put(None)
             thread.join(timeout=5)
 
+    def switch(self, revision: str) -> str:
+        """Use another revision for new requests. Return the previous one."""
+        with self.lock:
+            previous, self.revision = self.revision, revision
+        return previous
+
+    def revision_now(self) -> str:
+        return began_with.get() or self.revision
+
     def add(self, signal: str, record: dict, fields: dict) -> None:
         with self.lock:  # One at a time, so that the queue keeps the order.
             self.sequence += 1
-            fields = {"sequence": self.sequence, "revision": self.revision} | fields
+            fields = {
+                "sequence": self.sequence,
+                "revision": self.revision_now(),
+            } | fields
             try:
                 self.waiting.put_nowait(
                     (signal, record | {"attributes": attributes(fields)})
@@ -172,6 +186,7 @@ def observe(app: FastAPI, telemetry: Telemetry, trusts_caller: bool = False) -> 
     async def follow(request: Request, call_next):
         method = request.method if request.method in METHODS else "OTHER"
         path = known_path(request)
+        began_with.set(telemetry.revision)
         parent = PARENT.fullmatch(request.headers.get("traceparent", ""))
         if trusts_caller and parent:
             current.set((parent[1], parent[2]))

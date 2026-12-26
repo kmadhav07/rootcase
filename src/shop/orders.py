@@ -18,6 +18,7 @@ from pydantic import Field
 
 from shop import database
 from shop.money import Payment
+from shop.revisions import allow_switching
 from shop.telemetry import Telemetry, observe, trace_header
 
 Name = Annotated[str, Field(pattern=r"^[A-Za-z0-9_-]{1,64}$")]
@@ -52,6 +53,7 @@ async def life(app: FastAPI):
 
 app = FastAPI(lifespan=life)
 observe(app, telemetry)
+allow_switching(app, telemetry)
 
 
 @app.exception_handler(psycopg.OperationalError)
