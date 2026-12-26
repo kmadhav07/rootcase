@@ -4,7 +4,7 @@
 
 **If you still want to investigate cases yourself: this page names no answer beside a case ID, but `labels/` and the `scores.txt` files do.**
 
-**Result: every acceptance criterion of M2 is met on this Mac.** Six orders near a limit stay unresolved, the token figures are provisional, and GitHub Actions has not run yet.
+**Result: every acceptance criterion of M2 is met on this Mac.** Six orders near a limit stay unresolved, the token figures are provisional, and one recording test fails when the Mac is busy (see "The timing failure"). GitHub Actions runs every test again on the pull request.
 
 ## The label leak, and the second set of cases
 
@@ -210,6 +210,17 @@ This is better evidence than version 1, because the rules had never seen these c
 
 It could not be made to fail again, and other tests at the same time did not make it worse. A probe beside the last run shows the likely cause: at one moment a commit took 494 ms and a plain read 311 ms, while a sleep in Python was 37 ms late. So the database in Docker stops for a moment. In the failed run itself nothing was measured, so this is likely, not proven.
 
+**A second one, on 27 December.** Three tests in `tests/test_development_cases.py` share a recording of a healthy shop. The program that makes it refused it, because some customers waited longer than a second. In the first of these recordings, both services stood still at the same two moments, only in steps that use the database.
+
+| Commit | How it was run | Result |
+|---|---|---|
+| `4f4be3b` | Whole file, beside two other groups, twice | refused: 10 and 93 slow answers |
+| `4f4be3b` | Whole file alone | refused: 33 slow answers |
+| `4f4be3b` | Only these three tests, three times | passed, slowest answer 76 to 184 ms |
+| `f8f7768`, older | Only these three tests, twice | passed once, refused once |
+
+The older commit fails too, so the last change is not the cause. The Mac was busy: a load of 5 to 10, and 4.6 of 5.1 GB swap in use. Which program slows the database down is not proven. The limit of one second stays, because a healthy case must be healthy. The plan already says to make recordings with Chrome and the editor closed.
+
 **The limit stays at 500 ms.** The test may fail again on a busy Mac. Then look at the number: a real fault would show in many receipts, not in one.
 
 ## Earlier evidence: what had to be repeated
@@ -224,7 +235,7 @@ It could not be made to fail again, and other tests at the same time did not mak
 
 ## In a clean clone
 
-Commit `f8f7768`, cloned into a new folder, without `.env` and without recordings. The commands ran with an empty environment and with the network blocked by macOS.
+Commit `4f4be3b`, cloned into a new folder, without `.env` and without recordings. The commands ran with an empty environment and with the network blocked by macOS.
 
 | Step | Result |
 |---|---|
@@ -237,7 +248,7 @@ Commit `f8f7768`, cloned into a new folder, without `.env` and without recording
 
 The shop itself was not started in the clone. The full suite starts it many times, in the normal folder.
 
-**Full suite** at the same commit, on the Mac: 1,090 tests passed, none failed, Ruff clean. GitHub Actions has not run yet, because nothing is pushed.
+**Full suite** at the same commit, on the Mac: 1,094 of 1,097 tests passed in one run. The other three share one recording, which was refused; they passed when run by themselves. The commit before the third review, `f8f7768`, passed all of its 1,090 tests in one run. Ruff is clean.
 
 ## Known limits
 
