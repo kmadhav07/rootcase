@@ -9,6 +9,10 @@ were decided from sizes and definitions, before any answer was seen:
 - the answer names the change that began the fault, so that evals.score can read it,
 - the verdicts are defined as in labels/development/README.md.
 
+Loop 2 came after three cases, whose tool runs are in docs/m2/quota/loop-1. It repairs the
+protocol and no answer: a garbled tool name is understood, and the model is told how many
+calls are left. The instructions and the tools did not change.
+
 It never opens a label. Run it again on the next day to go on where the quota ended.
 """
 
@@ -38,6 +42,7 @@ from llm_trial.trial import (
 
 from rootcase.replay import load_case
 
+LOOP = 2
 DAILY_LIMIT = "request failed with status 429"
 
 SYSTEM = """\
@@ -159,22 +164,48 @@ def first_message(case, method):
     return "\n".join(lines)
 
 
+def understand(request, number):
+    """A tool call that Groq refused only because of its name, as a normal message.
+
+    This model sometimes writes "metrics<|channel|>commentary" instead of "metrics".
+    Asking again often gives the same. Anything less clear gives None.
+    """
+    try:
+        wanted = json.loads(request["error"]["failed_generation"])
+        name, mark, _ = wanted["name"].partition("<|")
+        arguments = json.dumps(wanted["arguments"])
+    except (KeyError, TypeError, ValueError, AttributeError):
+        return None
+    if name not in tools.TOOLS or not mark:
+        return None
+    function = {"name": name, "arguments": arguments}
+    call_ = {"id": f"garbled-{number}", "type": "function", "function": function}
+    return {"role": "assistant", "tool_calls": [call_]}
+
+
 def converse(case, method, client, messages, outputs):
     """Return (text, problem). The limits are those of the M0 trial."""
     while (used := sum(r["status"] != 429 for r in client.requests)) < MAX_REQUESTS:
+        last = used == MAX_REQUESTS - 1
+        if last:
+            text = "No tool calls are left. Reply now with only the JSON object."
+            messages.append({"role": "user", "content": text})
         body = SETTINGS | {"messages": messages}
         if method == "tools":
-            last = used == MAX_REQUESTS - 1
             body |= {
                 "tools": tools.definitions(),
                 "tool_choice": "none" if last else "auto",
             }
         choice, failure = client.ask(body)
-        if failure == GARBLED:
-            continue  # Ask again. The failed request still counts towards the limit.
-        if failure:
+        garbled = failure == GARBLED
+        if garbled:
+            message = None if last else understand(client.requests[-1], used)
+            if message is None:
+                continue  # Ask again. The failed request still counts.
+        elif failure:
             return "", failure
-        message = choice["message"]
+        else:
+            message = choice["message"]
         calls = message.get("tool_calls") or []
         if not calls or method == "single":
             return message.get("content") or "", None
@@ -185,7 +216,15 @@ def converse(case, method, client, messages, outputs):
         for item in calls:
             name, arguments = item["function"]["name"], item["function"]["arguments"]
             output = call(case, name, arguments)
-            outputs.append({"name": name, "arguments": arguments, "output": output})
+            outputs.append(
+                {
+                    "name": name,
+                    "arguments": arguments,
+                    "garbled": garbled,
+                    "output": output,
+                }
+            )
+            output += f"\n[{MAX_REQUESTS - 2 - used} tool calls left]"
             messages.append(
                 {"role": "tool", "tool_call_id": item["id"], "content": output}
             )
@@ -211,6 +250,7 @@ def investigate(case, method, client):
     return {
         "case_id": case.manifest.case_id,
         "method": method,
+        "loop": LOOP if method == "tools" else None,
         "date": datetime.now(UTC).date().isoformat(),
         "settings": SETTINGS,
         "instructions_sha256": hashlib.sha256(SYSTEM.encode()).hexdigest(),

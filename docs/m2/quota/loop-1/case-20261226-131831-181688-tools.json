@@ -1,0 +1,408 @@
+{
+ "case_id": "case-20261226-131831-181688",
+ "method": "tools",
+ "date": "2026-12-26",
+ "settings": {
+  "model": "openai/gpt-oss-120b",
+  "temperature": 0,
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 3000
+ },
+ "instructions_sha256": "2f95ec3a06f2c265358aa3a02561c7e67759660cc18d5155362a3238aa962660",
+ "first_message_chars": 793,
+ "totals": {
+  "requests": 11,
+  "rate_limited": 2,
+  "input": 4510,
+  "cached": 1792,
+  "output": 153,
+  "uncached": 2871,
+  "api_seconds": 3.64,
+  "waited_seconds": 135.11
+ },
+ "answer": null,
+ "problem": "no answer within the request limit",
+ "unknown_evidence_ids": [],
+ "raw_answer": "",
+ "tool_outputs": [
+  {
+   "name": "deployments",
+   "arguments": "{\"service\":\"orders\"}",
+   "output": "ev-03672 13:19:14.423 orders ord-r20 {\"previous\":\"ord-r18\",\"status\":\"finished\",\"diff\":[\"checkout.rules: rules-6 -> rules-4\",\"code.build: orders-140 -> orders-142\",\"receipt.send: after_answer -> in_batches\",\"receipt.title: Thanks for your order -> Thanks for shopping with us\"]}"
+  },
+  {
+   "name": "deployments",
+   "arguments": "{\"service\":\"payments\"}",
+   "output": "nothing recorded"
+  },
+  {
+   "name": "metrics",
+   "arguments": "{\"service\":\"orders\"}",
+   "output": "orders \"checkout_requests\" revision ord-r18\n  id time window_s started per_second finished errors status_201 status_402 status_504 p50_ms p95_ms\n  ev-21330 13:19:06.438 30.0 412 13.73 394 125 259 10 125 1523 2017\norders \"checkout_requests\" revision ord-r20\n  id time window_s started per_second finished errors status_201 status_402 status_504 p50_ms p95_ms\n  ev-21332 13:19:36.438 30.0 441 14.7 441 148 282 11 148 1568 2039\n  ev-21334 13:20:06.438 30.0 460 15.33 461 158 290 13 158 1511 2020\n  ev-21336 13:20:36.438 30.0 436 14.53 433 135 286 12 135 1542 2018\n  ev-21338 13:21:06.438 30.0 450 15.0 450 153 284 13 153 1443 2019\n  ev-21340 13:21:36.438 30.0 438 14.6 439 134 294 11 134 1582 2018\n  ev-21342 13:22:03.438 27.0 415 15.37 414 150 253 11 150 1520 2019"
+  },
+  {
+   "name": "metrics",
+   "arguments": "{\"service\":\"payments\"}",
+   "output": "payments \"charge_requests\" revision pay-r18\n  id time window_s started per_second finished errors status_200 p50_ms p95_ms\n  ev-21331 13:19:06.438 30.0 299 9.97 280 0 280 1889 2881\n  ev-21333 13:19:36.438 30.0 300 10.0 300 0 300 1992 2924\n  ev-21335 13:20:06.438 30.0 300 10.0 299 0 299 2037 2924\n  ev-21337 13:20:36.438 30.0 300 10.0 298 0 298 1910 2944\n  ev-21339 13:21:06.438 30.0 300 10.0 301 0 301 2054 2896\n  ev-21341 13:21:36.438 30.0 300 10.0 301 0 301 1928 2884\n  ev-21343 13:22:03.438 27.0 268 9.93 269 0 269 2113 2916"
+  }
+ ],
+ "requests": [
+  {
+   "sent_at": "2026-12-26T15:54:03.919+00:00",
+   "waited_s": 0.0,
+   "latency_s": 0.07,
+   "status": 429,
+   "model": null,
+   "service_tier": null,
+   "finish_reason": null,
+   "message": null,
+   "usage": null,
+   "limits": {
+    "retry-after": "6",
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "88",
+    "x-ratelimit-remaining-tokens": "256",
+    "x-ratelimit-reset-requests": "2h52m48s",
+    "x-ratelimit-reset-tokens": "58.08s"
+   },
+   "error": {
+    "message": "Rate limit reached for model `openai/gpt-oss-120b` in organization `[account]` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 7744, Requested 958. Please try again in 5.265s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing",
+    "type": "tokens",
+    "code": "rate_limit_exceeded"
+   }
+  },
+  {
+   "sent_at": "2026-12-26T15:54:09.994+00:00",
+   "waited_s": 6.0,
+   "latency_s": 0.079,
+   "status": 429,
+   "model": null,
+   "service_tier": null,
+   "finish_reason": null,
+   "message": null,
+   "usage": null,
+   "limits": {
+    "retry-after": "6",
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "88",
+    "x-ratelimit-remaining-tokens": "1067",
+    "x-ratelimit-reset-requests": "2h52m48s",
+    "x-ratelimit-reset-tokens": "51.997s"
+   },
+   "error": {
+    "message": "Rate limit reached for model `openai/gpt-oss-120b` in organization `[account]` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 6933, Requested 1761. Please try again in 5.205s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing",
+    "type": "tokens",
+    "code": "rate_limit_exceeded"
+   }
+  },
+  {
+   "sent_at": "2026-12-26T15:54:16.078+00:00",
+   "waited_s": 6.0,
+   "latency_s": 0.334,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "We need to investigate incident. We have case timeframe. Need to fetch metrics, logs, traces, deployments, impact. Let's start with deployments to see any change.",
+    "tool_calls": [
+     {
+      "id": "fc_186ede1f-3091-44c8-98b0-08103d4972b2",
+      "type": "function",
+      "function": {
+       "name": "deployments",
+       "arguments": "{\"service\":\"orders\"}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.157779258,
+    "prompt_tokens": 900,
+    "prompt_time": 0.020779031,
+    "completion_tokens": 61,
+    "completion_time": 0.089042373,
+    "total_tokens": 961,
+    "total_time": 0.109821404,
+    "completion_tokens_details": {
+     "reasoning_tokens": 34
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "87",
+    "x-ratelimit-remaining-tokens": "918",
+    "x-ratelimit-reset-requests": "3h7m12s",
+    "x-ratelimit-reset-tokens": "53.115s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-26T15:54:42.465+00:00",
+   "waited_s": 26.05,
+   "latency_s": 0.358,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "We have a deployment at 13:19:14. Let's also get deployments for payments.",
+    "tool_calls": [
+     {
+      "id": "fc_ab389965-fc4e-4720-aa8d-1cd41b5185d9",
+      "type": "function",
+      "function": {
+       "name": "deployments",
+       "arguments": "{\"service\":\"payments\"}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.158047753,
+    "prompt_tokens": 1039,
+    "prompt_time": 0.018472726,
+    "completion_tokens": 42,
+    "completion_time": 0.065573568,
+    "total_tokens": 1081,
+    "total_time": 0.084046294,
+    "prompt_tokens_details": {
+     "cached_tokens": 512
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 20
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "86",
+    "x-ratelimit-remaining-tokens": "3334",
+    "x-ratelimit-reset-requests": "3h21m36s",
+    "x-ratelimit-reset-tokens": "34.995s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-26T15:54:51.591+00:00",
+   "waited_s": 8.76,
+   "latency_s": 0.348,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "Only orders had a deployment. Need metrics.",
+    "tool_calls": [
+     {
+      "id": "fc_253a779e-797b-4c8a-a8ec-de51887c665e",
+      "type": "function",
+      "function": {
+       "name": "metrics",
+       "arguments": "{\"service\":\"orders\"}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.157297384,
+    "prompt_tokens": 1091,
+    "prompt_time": 0.025181095,
+    "completion_tokens": 27,
+    "completion_time": 0.038138121,
+    "total_tokens": 1118,
+    "total_time": 0.063319216,
+    "completion_tokens_details": {
+     "reasoning_tokens": 16
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "85",
+    "x-ratelimit-remaining-tokens": "3930",
+    "x-ratelimit-reset-requests": "3h36m0s",
+    "x-ratelimit-reset-tokens": "30.525s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-26T15:54:58.619+00:00",
+   "waited_s": 6.67,
+   "latency_s": 0.486,
+   "status": 400,
+   "model": null,
+   "service_tier": null,
+   "finish_reason": null,
+   "message": null,
+   "usage": null,
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "84",
+    "x-ratelimit-remaining-tokens": "2803",
+    "x-ratelimit-reset-requests": "3h50m24s",
+    "x-ratelimit-reset-tokens": "38.977s"
+   },
+   "error": {
+    "message": "Tool call validation failed: tool call validation failed: attempted to call tool 'metrics<|channel|>commentary' which was not in request.tools",
+    "type": "invalid_request_error",
+    "code": "tool_use_failed",
+    "failed_generation": "{\"name\": \"metrics<|channel|>commentary\", \"arguments\": {\"service\":\"payments\"}}"
+   }
+  },
+  {
+   "sent_at": "2026-12-26T15:55:14.239+00:00",
+   "waited_s": 15.13,
+   "latency_s": 0.449,
+   "status": 400,
+   "model": null,
+   "service_tier": null,
+   "finish_reason": null,
+   "message": null,
+   "usage": null,
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "83",
+    "x-ratelimit-remaining-tokens": "2791",
+    "x-ratelimit-reset-requests": "4h4m48s",
+    "x-ratelimit-reset-tokens": "39.067s"
+   },
+   "error": {
+    "message": "Tool call validation failed: tool call validation failed: attempted to call tool 'metrics<|channel|>commentary' which was not in request.tools",
+    "type": "invalid_request_error",
+    "code": "tool_use_failed",
+    "failed_generation": "{\"name\": \"metrics<|channel|>commentary\", \"arguments\": {\"service\":\"payments\"}}"
+   }
+  },
+  {
+   "sent_at": "2026-12-26T15:55:29.911+00:00",
+   "waited_s": 15.22,
+   "latency_s": 0.529,
+   "status": 400,
+   "model": null,
+   "service_tier": null,
+   "finish_reason": null,
+   "message": null,
+   "usage": null,
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "82",
+    "x-ratelimit-remaining-tokens": "2784",
+    "x-ratelimit-reset-requests": "4h19m12s",
+    "x-ratelimit-reset-tokens": "39.12s"
+   },
+   "error": {
+    "message": "Tool call validation failed: tool call validation failed: attempted to call tool 'metrics<|channel|>commentary' which was not in request.tools",
+    "type": "invalid_request_error",
+    "code": "tool_use_failed",
+    "failed_generation": "{\"name\": \"metrics<|channel|>commentary\", \"arguments\": {\"service\":\"payments\"}}"
+   }
+  },
+  {
+   "sent_at": "2026-12-26T15:55:45.712+00:00",
+   "waited_s": 15.27,
+   "latency_s": 0.396,
+   "status": 400,
+   "model": null,
+   "service_tier": null,
+   "finish_reason": null,
+   "message": null,
+   "usage": null,
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "81",
+    "x-ratelimit-remaining-tokens": "2552",
+    "x-ratelimit-reset-requests": "4h33m36s",
+    "x-ratelimit-reset-tokens": "40.86s"
+   },
+   "error": {
+    "message": "Tool call validation failed: tool call validation failed: attempted to call tool 'metrics<|channel|>commentary' which was not in request.tools",
+    "type": "invalid_request_error",
+    "code": "tool_use_failed",
+    "failed_generation": "{\"name\": \"metrics<|channel|>commentary\", \"arguments\": {\"service\":\"payments\"}}"
+   }
+  },
+  {
+   "sent_at": "2026-12-26T15:56:03.123+00:00",
+   "waited_s": 17.01,
+   "latency_s": 0.177,
+   "status": 200,
+   "model": "openai/gpt-oss-120b",
+   "service_tier": "on_demand",
+   "finish_reason": "tool_calls",
+   "message": {
+    "role": "assistant",
+    "reasoning": "Now payments metrics.",
+    "tool_calls": [
+     {
+      "id": "fc_683b0709-e063-47a6-889e-eaa80523f8e7",
+      "type": "function",
+      "function": {
+       "name": "metrics",
+       "arguments": "{\"service\":\"payments\"}"
+      }
+     }
+    ]
+   },
+   "usage": {
+    "queue_time": 0.048153477,
+    "prompt_tokens": 1480,
+    "prompt_time": 0.005510605,
+    "completion_tokens": 23,
+    "completion_time": 0.038200995,
+    "total_tokens": 1503,
+    "total_time": 0.0437116,
+    "prompt_tokens_details": {
+     "cached_tokens": 1280
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 11
+    }
+   },
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "80",
+    "x-ratelimit-remaining-tokens": "2531",
+    "x-ratelimit-reset-requests": "4h48m0s",
+    "x-ratelimit-reset-tokens": "41.017s"
+   },
+   "error": null
+  },
+  {
+   "sent_at": "2026-12-26T15:56:22.302+00:00",
+   "waited_s": 19.0,
+   "latency_s": 0.416,
+   "status": 400,
+   "model": null,
+   "service_tier": null,
+   "finish_reason": null,
+   "message": null,
+   "usage": null,
+   "limits": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "79",
+    "x-ratelimit-remaining-tokens": "4796",
+    "x-ratelimit-reset-requests": "5h2m24s",
+    "x-ratelimit-reset-tokens": "24.03s"
+   },
+   "error": {
+    "message": "Tool choice is none, but model called a tool",
+    "type": "invalid_request_error",
+    "code": "tool_use_failed",
+    "failed_generation": "{\"name\": \"logs\", \"arguments\": {\"service\":\"orders\"}}"
+   }
+  }
+ ]
+}

@@ -4,7 +4,7 @@ import json
 import re
 
 import pytest
-from llm_quota import run
+from llm_quota import run, summary
 from llm_trial import tools, trial
 from test_llm_trial import KEY, ROOT, FakeGroq, reply, tool_call
 
@@ -136,6 +136,69 @@ def test_an_unanswered_case_has_no_answer_to_score():
     assert run.for_the_scorer(load(), record) is None
 
 
+# --- Two faults of the M0 loop
+
+
+def garbled(name, arguments):
+    generation = json.dumps({"name": name, "arguments": arguments})
+    error = {"code": "tool_use_failed", "failed_generation": generation}
+    return 400, {}, {"error": error}
+
+
+def test_a_garbled_tool_name_is_understood_and_not_asked_again():
+    """It happened: 4 of 9 requests went to the same refused call."""
+    bad = garbled("metrics<|channel|>commentary", {"service": "payments"})
+    record, sent = ask("tools", bad, FINAL)
+
+    assert len(sent) == 2
+    assert record["problem"] is None
+    [output] = record["tool_outputs"]
+    assert (output["name"], output["garbled"]) == ("metrics", True)
+    assert "charge_requests" in output["output"]
+    assert "checkout_requests" not in output["output"]
+    [asked, answered] = sent[1]["messages"][-2:]
+    assert asked["tool_calls"][0]["function"]["name"] == "metrics"
+    assert asked["tool_calls"][0]["id"] == answered["tool_call_id"]
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        garbled("shell<|channel|>commentary", {}),
+        garbled("metricsandmore", {}),
+        (400, {}, {"error": {"code": "tool_use_failed"}}),
+        (
+            400,
+            {},
+            {"error": {"code": "tool_use_failed", "failed_generation": "[1"}},
+        ),
+    ],
+)
+def test_what_is_not_clearly_one_of_the_tools_is_only_asked_again(bad):
+    record, sent = ask("tools", bad, FINAL)
+
+    assert record["tool_outputs"] == []
+    assert sent[0]["messages"] == sent[1]["messages"]
+
+
+def test_the_model_is_told_how_many_calls_are_left():
+    _, sent = ask("tools", reply(tool_call("impact")))
+
+    assert sent[1]["messages"][-1]["content"].endswith("[7 tool calls left]")
+    last = sent[-1]["messages"][-1]
+    assert last["role"] == "user"
+    assert "No tool calls are left" in last["content"]
+
+
+def test_a_tool_that_is_asked_for_after_the_end_is_not_run():
+    replies = [reply(tool_call("impact"))] * 8 + [garbled("logs", {})]
+    record, sent = ask("tools", *replies)
+
+    assert len(sent) == trial.MAX_REQUESTS
+    assert len(record["tool_outputs"]) == 8
+    assert record["problem"] == "no answer within the request limit"
+
+
 # --- A whole run
 
 
@@ -186,3 +249,33 @@ def test_the_key_is_in_no_file(tmp_path, monkeypatch):
 
     for file in (tmp_path / "runs").iterdir():
         assert KEY not in file.read_text()
+
+
+# --- Adding up
+
+
+def test_the_summary_counts_finished_and_stopped_runs_apart(tmp_path):
+    whole(tmp_path, FINAL, FINAL, FINAL, REFUSED)
+
+    done, stopped = summary.read(tmp_path / "runs")
+
+    assert [len(runs) for runs in done.values()] == [2, 1]
+    assert [record["method"] for record in stopped] == ["tools"]
+    facts = summary.describe([done[CASES[0].name]["tools"]], stopped)
+    assert facts["tokens if nothing is cached, middle and most"] == (1100, 1100)
+    assert facts["stopped by the daily limit"] == 1
+
+
+def test_a_changed_total_is_noticed(tmp_path):
+    whole(tmp_path, FINAL)
+    file = next((tmp_path / "runs").iterdir())
+    record = json.loads(file.read_text())
+    record["totals"]["output"] = 1
+    file.write_text(json.dumps(record))
+
+    with pytest.raises(ValueError, match="do not match"):
+        summary.read(tmp_path / "runs")
+
+
+def test_the_middle():
+    assert (summary.middle([3, 1, 2]), summary.middle([4, 1, 2, 3])) == (2, 2.5)
