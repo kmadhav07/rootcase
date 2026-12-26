@@ -21,8 +21,8 @@
         "It uses the checks that the rules already have, not a second copy. The saved results of the rules do not change"
       ],
       "verify": "uv run pytest tests/test_detector.py tests/test_rules.py, then read docs/m3/detector.md",
-      "passes": false,
-      "evidence": ""
+      "passes": true,
+      "evidence": "27 December 2026: 'uv run pytest tests/test_detector.py tests/test_rules.py': 174 passed in 2.29s. docs/m3/detector.md and detector.txt, on the 20 development cases, each measured separately: false negatives 0 of 16 cases and 0 of 61 windows; false positives 0 of 4 healthy cases, 0 of 44 windows without harm and 0 of 16 early alarms; delay 4 s, 12.5 s and 33 s (shortest, middle, longest of 14; two faults are older than the recording). Two cases were noticed one window later than possible. The detector uses the windows and limits of the rules, and the rules' saved answers on all 43 cases come out with the same bytes. It gives the same result with and without later knowledge in all 40 sealed cases. Of six planted mistakes the tests missed one; a test was added and it is caught now. This is no measure of quality: the cases were known. Full suite at 4ec900d on the Mac: 1,158 of 1,160 tests passed in one run. Two timing tests of the shop failed (a connection kept 589 ms too long against a limit of 500, and one timeout in 600 checkouts) and passed when their files ran alone; nothing they use changed. GitHub Actions has not run yet."
     },
     {
       "id": "M3-02",
