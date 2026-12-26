@@ -15,7 +15,16 @@ from pathlib import Path
 
 import psycopg
 import pytest
-from shop_tools import SERVICES, free_port, health, new_database, run_as, start, stop
+from shop_tools import (
+    ADD_ORDER,
+    SERVICES,
+    free_port,
+    health,
+    new_database,
+    run_as,
+    start,
+    stop,
+)
 
 from shop import database
 
@@ -189,8 +198,7 @@ def test_payments_cannot_read_orders(test_database):
 
 def test_each_service_can_use_its_own_table(test_database):
     # Without this, the tests above could pass because nobody can read anything.
-    add_order = "INSERT INTO orders.orders (id) VALUES (gen_random_uuid())"
-    assert run_as(test_database, "orders_app", add_order) == 1
+    assert run_as(test_database, "orders_app", ADD_ORDER) == 1
     assert run_as(test_database, "orders_app", "SELECT * FROM orders.orders")
 
     add_charge = """
@@ -252,10 +260,7 @@ def snapshot(address):
             "GRANT DELETE ON orders.orders TO orders_app",
             "REVOKE DELETE ON orders.orders FROM orders_app",
         ),
-        (
-            "INSERT INTO orders.orders (id) VALUES (gen_random_uuid())",
-            "SELECT 1",
-        ),
+        (ADD_ORDER, "SELECT 1"),
     ],
     ids=["default", "function", "trigger", "table", "permission", "row"],
 )
@@ -270,11 +275,7 @@ def test_the_snapshot_notices_every_kind_of_change(test_database, change, undo):
 
 
 def test_applying_the_schema_twice_changes_nothing(test_database):
-    run_as(
-        test_database,
-        database.ADMIN,
-        "INSERT INTO orders.orders (id) VALUES (gen_random_uuid())",
-    )
+    run_as(test_database, database.ADMIN, ADD_ORDER)
     before = snapshot(test_database)
 
     database.apply_schema(test_database)
@@ -360,6 +361,25 @@ def test_a_cut_connection_is_replaced_without_a_false_alarm(test_database, name)
         assert health(process, url) == healthy
     finally:
         stop([process])
+
+
+def test_a_stuck_service_is_stopped_and_reported():
+    # Otherwise it keeps running after the tests, and nobody notices.
+    code = """
+import signal, time
+signal.signal(signal.SIGTERM, signal.SIG_IGN)
+print("ready", flush=True)
+time.sleep(60)
+"""
+    stuck = subprocess.Popen([sys.executable, "-c", code], stdout=subprocess.PIPE)
+    with stuck:
+        assert stuck.stdout.readline() == b"ready\n"
+        try:
+            with pytest.raises(AssertionError, match="did not stop"):
+                stop([stuck], timeout=0.5)
+            assert stuck.poll() is not None
+        finally:
+            stuck.kill()
 
 
 # --- Replay does not need any of this

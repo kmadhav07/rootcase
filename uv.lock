@@ -490,6 +490,7 @@ memory-test = [
 ]
 shop = [
     { name = "fastapi" },
+    { name = "httpx" },
     { name = "psycopg", extra = ["binary", "pool"] },
     { name = "uvicorn" },
 ]
@@ -512,6 +513,7 @@ memory-test = [
 ]
 shop = [
     { name = "fastapi", specifier = ">=0.168.5" },
+    { name = "httpx", specifier = ">=0.29.0" },
     { name = "psycopg", extras = ["binary", "pool"], specifier = ">=3.3.11" },
     { name = "uvicorn", specifier = ">=0.58.0" },
 ]
