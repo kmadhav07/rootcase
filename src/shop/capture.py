@@ -29,7 +29,7 @@ import psycopg
 from psycopg.rows import dict_row
 
 from shop import database
-from shop.revisions import REVISIONS
+from shop.revisions import REVISIONS, service_of
 
 ROOT = Path(__file__).parents[2]
 SAMPLE_EVERY = 5  # Seconds between two memory samples.
@@ -276,7 +276,7 @@ def plan(revision: str | None, at: float) -> list[tuple[float, str, str]]:
     """Harmless deployments always happen, so a deployment alone proves nothing."""
     steps = [(at / 3, "orders", "ord-r2"), (at * 2 / 3, "payments", "pay-r2")]
     if revision:
-        steps.append((at, "payments", revision))
+        steps.append((at, service_of(revision), revision))
     return steps
 
 
@@ -399,7 +399,9 @@ def main() -> int:
     parser.add_argument("--seconds", type=int, default=150, help="from start to cutoff")
     parser.add_argument("--rate", type=int, default=10, help="checkouts a second")
     parser.add_argument(
-        "--revision", choices=REVISIONS["payments"], help="switch Payments to this one"
+        "--revision",
+        choices=[revision for own in REVISIONS.values() for revision in own],
+        help="switch its service to this one",
     )
     parser.add_argument("--at", type=float, default=60, help="seconds until the switch")
     parser.add_argument("--folder", type=Path, default=Path("captures"))

@@ -373,6 +373,14 @@ def test_checkouts_that_k6_cannot_send_are_counted(tmp_path):
     assert planned == pytest.approx(rate * seconds, abs=1)
 
 
+def test_a_revision_of_either_service_can_be_captured():
+    harmless = [(20, "orders", "ord-r2"), (40, "payments", "pay-r2")]
+
+    assert capture.plan(None, 60) == harmless
+    assert capture.plan("pay-r3", 60) == [*harmless, (60, "payments", "pay-r3")]
+    assert capture.plan("ord-r4", 60) == [*harmless, (60, "orders", "ord-r4")]
+
+
 def test_an_unknown_revision_is_refused_before_anything_starts(tmp_path):
     done = subprocess.run(
         [*COMMAND, "--revision", "pay-r99", "--folder", str(tmp_path)],

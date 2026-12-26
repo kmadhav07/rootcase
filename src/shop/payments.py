@@ -16,6 +16,7 @@ from shop import database
 from shop.money import Payment
 from shop.revisions import REVISIONS, allow_switching
 from shop.telemetry import Telemetry, observe
+from shop.threads import allow_many
 
 telemetry = Telemetry("payments", "pay-r1")
 
@@ -28,6 +29,7 @@ class Charge(Payment):
 
 @asynccontextmanager
 async def life(app: FastAPI):
+    await allow_many()
     with (
         database.pool("payments", role="payments_app") as app.state.database,
         telemetry.sending(),

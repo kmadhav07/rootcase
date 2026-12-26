@@ -65,11 +65,16 @@ class World:
             )
         )
 
-    def press(self, begin, end=None, status=None, order_id="order", error=None):
+    def press(
+        self, begin, end=None, status=None, order_id="order", error=None, checkout=None
+    ):
         """One request. Without an end it is still open."""
         trace = f"trace-{len(self.records)}"
         started = {"method": "POST", "path": "/checkout"}
         self.record("log", "request started", begin, begin, trace, **started)
+        if checkout:
+            name = "checkout received"
+            self.record("log", name, begin, begin, trace, checkout=checkout)
         if error:
             name = "db: save order and operation"
             self.record("span", name, begin, end, trace, error=error)
@@ -278,6 +283,25 @@ def test_it_was_rejected_only_if_a_failure_proves_that_nothing_was_saved(world):
     assert (without.rejected, without.not_confirmed_saved) == (1, 0)
 
 
+def test_a_request_that_ended_before_anything_was_saved_was_rejected(world):
+    # The save is timed even when it fails, so without that span it was never tried.
+    world.press(-40, -38, 503, order_id=None)
+
+    without = world.impact().requests_without_order
+
+    assert (without.rejected, without.not_confirmed_saved) == (1, 0)
+
+
+def test_a_checkout_that_a_rule_refused_was_rejected(world):
+    world.press(-40, -39, 422, order_id=None)
+    trace = world.records[-1].trace_id
+    world.record("log", "checkout refused", -39, -39, trace, rule="currency")
+
+    without = world.impact().requests_without_order
+
+    assert (without.rejected, without.not_confirmed_saved) == (1, 0)
+
+
 def test_a_malformed_request_is_not_harm(world):
     world.press(-40, -39, 422, order_id=None)
 
@@ -293,6 +317,39 @@ def test_other_requests_than_checkouts_are_not_counted(world):
     world.record("log", "request started", -9, -9, "trace", **started)
 
     assert world.impact().requests_without_order.not_confirmed_saved == 0
+
+
+# --- An error before the order was saved, and the same customer again
+
+
+def test_an_earlier_error_belongs_to_the_order_of_the_same_checkout(world):
+    world.press(-20, -18, 503, order_id=None, error="PoolTimeout", checkout="c1")
+    world.order(-15, "confirmed", since=-14, paid=[("op-1", "charged", -14)])
+    world.press(-15, -14, 201, checkout="c1")
+
+    impact = world.impact()
+
+    assert [order.state for order in impact.harmed] == ["completed"]
+    assert impact.requests_without_order.rejected == 0
+
+
+def test_the_deadline_runs_from_an_attempt_that_saved_nothing(world):
+    world.press(-31, -29, 503, order_id=None, error="PoolTimeout", checkout="c1")
+    world.order(-15)
+    world.press(-15, checkout="c1")
+
+    assert world.state() == "stuck"
+
+
+def test_another_checkout_is_not_mixed_in(world):
+    world.press(-20, -18, 503, order_id=None, error="PoolTimeout", checkout="c1")
+    world.order(-15, "confirmed", since=-14, paid=[("op-1", "charged", -14)])
+    world.press(-15, -14, 201, checkout="c2")
+
+    impact = world.impact()
+
+    assert impact.harmed == []
+    assert impact.requests_without_order.rejected == 1
 
 
 # --- The list
@@ -349,9 +406,10 @@ def test_the_list_agrees_with_the_ledger_and_with_k6(real):
 
     assert result.differences == []
     assert len(impact.harmed) > 30
-    # Ten customers arrive each second, so few are right at a limit.
     assert result.compared > 300
-    assert len(result.too_close) < 0.05 * result.compared
+    # Ten customers a second: in the one second around the cutoff about ten save an order,
+    # ten are charged and ten get an answer. Ten more are right at the deadline.
+    assert len(result.too_close) <= 40
 
 
 def test_the_command_says_so_too(real):
@@ -444,6 +502,77 @@ def test_a_second_charge_in_the_ledger_is_noticed(real, tmp_path):
 
     assert order.order_id in difference
     assert "2 charges" in difference
+
+
+class SmallCapture:
+    """The files that the check reads, for a few customers. Seconds from the cutoff."""
+
+    def __init__(self, folder):
+        self.folder = folder
+        self.files = {"presses": [], "ledger": [], "orders": [], "history": []}
+
+    def customer(self, amount, *presses, saved=None):
+        for began, ended, status in presses:
+            press = {"amount_minor": amount, "status": status}
+            now = CUTOFF.timestamp()
+            press |= {"began": now + began, "ended": now + ended}
+            self.files["presses"].append(press)
+        if saved is not None:
+            order = {"order_id": f"order-{amount}"}
+            money = {"amount_minor": amount, "currency": "INR"}
+            self.files["orders"].append(order | money)
+            state = {"state": "pending", "since": at(saved).isoformat()}
+            self.files["history"].append(order | state)
+
+    def compare(self, *harmed, rejected=0):
+        for name, rows in self.files.items():
+            lines = "".join(json.dumps(row) + "\n" for row in rows)
+            (self.folder / f"{name}.jsonl").write_text(lines)
+        facts = json.dumps({"cutoff": CUTOFF.isoformat()})
+        (self.folder / "capture.json").write_text(facts)
+        impact = World().impact()
+        without = impact.requests_without_order.model_copy(
+            update={"rejected": rejected}
+        )
+        orders = [
+            HarmedOrder(
+                order_id=f"order-{amount}",
+                state="in_progress",
+                amount_minor=amount,
+                currency="INR",
+            )
+            for amount in harmed
+        ]
+        changes = {"harmed": orders, "requests_without_order": without}
+        return compare(self.folder, impact.model_copy(update=changes))
+
+
+def test_an_order_saved_after_the_cutoff_was_no_order_at_the_cutoff(tmp_path):
+    small = SmallCapture(tmp_path)
+    small.customer(1000, (-9, -7, 503), (-3, -1, 503), (2, 3, 201), saved=2)
+
+    assert small.compare(rejected=2).differences == []
+
+
+def test_an_error_before_the_order_was_saved_counts(tmp_path):
+    small = SmallCapture(tmp_path)
+    small.customer(1000, (-9, -7, 503), (-3, 1, 201), saved=-2.5)
+
+    assert small.compare(1000).compared == 1
+    assert small.compare(1000).differences == []
+    [difference] = small.compare().differences
+    assert "order-1000: k6 saw 1 errors" in difference
+
+
+@pytest.mark.parametrize("counted", [1, 4])
+def test_the_requests_without_an_order_are_compared_too(tmp_path, counted):
+    small = SmallCapture(tmp_path)
+    small.customer(1000, (-9, -7, 503), (-3, -1, 503), (-0.2, 1, 0))
+
+    assert small.compare(rejected=2).differences == []
+    assert small.compare(rejected=3).differences == []
+    [difference] = small.compare(rejected=counted).differences
+    assert f"the case has {counted} requests without an order" in difference
 
 
 def test_the_check_does_not_use_the_code_that_it_checks():

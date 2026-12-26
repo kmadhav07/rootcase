@@ -14,12 +14,42 @@ REVISIONS = {
         "ord-r1": {
             "receipt.title": "Thank you",
             "receipt.footer": "help-centre",
+            "receipt.send": "after_answer",
+            "receipt.greeting": "same_for_all",
+            "checkout.rules": "rules-4",
             "docs.runbook": "orders-1",
         },
         "ord-r2": {
             "receipt.title": "Thanks for your order",
             "receipt.footer": "help-centre-and-returns",
+            "receipt.send": "after_answer",
+            "receipt.greeting": "same_for_all",
+            "checkout.rules": "rules-4",
             "docs.runbook": "orders-1",
+        },
+        "ord-r3": {
+            "receipt.title": "Your order is on its way",
+            "receipt.footer": "help-centre-and-returns",
+            "receipt.send": "with_confirmation",
+            "receipt.greeting": "same_for_all",
+            "checkout.rules": "rules-4",
+            "docs.runbook": "orders-3",
+        },
+        "ord-r4": {
+            "receipt.title": "Thanks for your order",
+            "receipt.footer": "help-centre-and-chat",
+            "receipt.send": "after_answer",
+            "receipt.greeting": "by_earlier_orders",
+            "checkout.rules": "rules-4",
+            "docs.runbook": "orders-4",
+        },
+        "ord-r5": {
+            "receipt.title": "Thanks for shopping with us",
+            "receipt.footer": "help-centre-and-returns",
+            "receipt.send": "after_answer",
+            "receipt.greeting": "same_for_all",
+            "checkout.rules": "rules-5",
+            "docs.runbook": "orders-5",
         },
     },
     "payments": {
@@ -49,6 +79,11 @@ def diff(old: dict[str, str], new: dict[str, str]) -> list[str]:
         for name in sorted(old)
         if old[name] != new[name]
     ]
+
+
+def service_of(revision: str) -> str:
+    [service] = [name for name, own in REVISIONS.items() if revision in own]
+    return service
 
 
 class Switch(BaseModel):

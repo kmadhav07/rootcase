@@ -88,8 +88,8 @@
         "No fault makes the shop charge anyone twice"
       ],
       "verify": "uv run pytest tests/test_faults.py",
-      "passes": false,
-      "evidence": null
+      "passes": true,
+      "evidence": "26 December 2026: 'uv run pytest tests/test_faults.py' passed (15 tests). In the full run 679 of 680 tests passed; the one that failed compared a real capture without finding a difference, but expected fewer orders right at a limit than ten customers a second can give. Its limit now follows from that number, and it passed again. Three revisions of Orders were added, each with harmless changes beside it. One sends the receipt while it holds a database connection: all 10 connections are taken while each statement is fast. One counts earlier orders with a statement of 1 to 2 seconds. One has rules that refuse dollars. In the same run, the revision before them showed none of this. Each mechanism is visible in one record of the evidence: the state of the pool, the time of a statement apart from the wait for a connection, or the refusal. Nobody was charged twice, and no log, span, setting or name says which revision is faulty. All three were also captured, sealed and compared with the ledger and k6, order by order: 0 differences. That found two mistakes, both fixed with a test: customers whose first error came before their order was saved were missing from the list, and requests queued for up to 18 seconds for a thread where nothing recorded it. Four deliberate faults were each caught. Limits: the slow statement and the mail server are simulated waits; the unchanged rules call the refused dollars 'healthy', which M2-11 has to deal with."
     },
     {
       "id": "M2-07",
