@@ -6,9 +6,10 @@ no AI provider. The cutoff view is applied here, so no caller can forget it.
 
 import json
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
+from datetime import UTC
 from typing import Any, Literal, NamedTuple
 
 from pydantic import Field, ValidationError
@@ -340,6 +341,22 @@ class EvidenceTools:
         cutoff = known.manifest.cutoff
         evidence = [item for item in known.evidence if item.event_time <= cutoff]
         self._case = known.model_copy(update={"evidence": evidence})
+
+    def about(self) -> Output:
+        """Which case this is, how many records it has, and what it does not know."""
+        manifest = self._case.manifest
+        start, cutoff = (t.astimezone(UTC) for t in (manifest.start, manifest.cutoff))
+        counts = Counter(item.source for item in self._case.evidence)
+        held = ", ".join(
+            f"{counts[source]} {source}"
+            for source in ("metric", "log", "trace", "deployment")
+        )
+        window = f"{start:%Y-%m-%d %H:%M:%S} to {cutoff:%H:%M:%S} UTC"
+        lines = [f"Case {word(manifest.case_id)}, {window}.", f"Records: {held}."]
+        if manifest.known_gaps:
+            lines.append("Not known at the cutoff, or left out:")
+            lines += [f"  {quoted(gap, MAX_LINE - 100)}" for gap in manifest.known_gaps]
+        return limited([Line(line) for line in lines])
 
     def call(self, name: str, arguments: object) -> Output:
         """Run one tool. A bad request is refused in words and never raises."""

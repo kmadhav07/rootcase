@@ -56,14 +56,21 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.9.26"
-      - name: Install without the shop
+      - name: Install without the shop and the MCP library
         run: uv sync --locked --no-default-groups
-      - name: The shop's libraries are really absent
-        run: "! uv run --no-sync python -c 'import fastapi' && ! uv run --no-sync python -c 'import psycopg'"
+      - name: Those libraries are really absent
+        run: |
+          for name in fastapi psycopg mcp; do
+            ! uv run --no-sync python -c "import $name" 2> error.txt || exit 1
+            grep "No module named '$name'" error.txt
+          done
       - name: Replay still works
         run: |
           uv run --no-sync rootcase replay cases/case-001
           uv run --no-sync rootcase report cases/case-001
+          uv run --no-sync rootcase detect cases/case-001
+      - name: The evidence tools work without the MCP library
+        run: uv run --no-sync python -c "import rootcase.tools"
       - name: Score the saved answers
         run: |
           uv run --no-sync python -m evals.score answers/practice/rules-m1 | tee scores.txt

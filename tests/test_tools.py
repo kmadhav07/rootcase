@@ -50,7 +50,7 @@ def everything(some_case):
     ]
     asked += [("runbooks", {"topic": topic}) for topic in RUNBOOKS]
     asked += [("record", {"id": item.id}) for item in some_case.evidence]
-    return [tools.call(name, arguments) for name, arguments in asked]
+    return [tools.about(), *(tools.call(name, arguments) for name, arguments in asked)]
 
 
 # --- What a tool gives
@@ -178,6 +178,19 @@ def test_one_record_can_be_opened_with_all_its_fields():
                 assert f"{name}: {json.dumps(value)}" in output.text
 
 
+def test_it_says_which_case_it_is_and_what_it_holds():
+    full = case()
+    text = EvidenceTools(full).about().text
+
+    assert text.splitlines()[:3] == [
+        f"Case {full.manifest.case_id}, 2026-12-26 17:13:52 to 17:16:40 UTC.",
+        "Records: 12 metric, 119 log, 27 trace, 2 deployment.",
+        "Not known at the cutoff, or left out:",
+    ]
+    known = as_known_at_cutoff(full).manifest.known_gaps
+    assert text.splitlines()[3:] == [f"  {json.dumps(gap)}" for gap in known]
+
+
 # --- Nothing from after the cutoff
 
 
@@ -190,7 +203,7 @@ def test_later_knowledge_is_taken_away_by_the_tools_themselves():
         assert "not_measured" in text
         assert not any(words in text for words in HINDSIGHT)
         assert not any(
-            order.order_id in outputs[5].text for order in full.impact.harmed
+            order.order_id in outputs[6].text for order in full.impact.harmed
         )
 
 
