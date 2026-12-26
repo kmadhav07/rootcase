@@ -26,12 +26,13 @@ Four of the twenty cases, one for each fault, picked and ordered by chance. Writ
 
 ## case-20261226-173042-49c682
 
-- Verdict:
-- What went wrong, in my own words:
-- The change that began it (evidence ID):
-- The records that convinced me (evidence IDs):
-- What speaks against it, or what I could not explain:
-- Help I had:
+- Verdict: Diagnosed — validation regression.
+- What went wrong, in my own words: The new checkout validation rule appears to be incorrectly rejecting USD transactions. Orders returns HTTP 422 before saving the order or calling Payments.
+- The change that began it (evidence ID): ev-05043 at 17:32:10.713, Orders r24 to r27. checkout.rules changed from rules-6 to rules-5.
+- The records that convinced me (evidence IDs): ev-05072: First sampled warning explicitly mentions checkout refusal due to the USD currency rule. ev-05074: Checkout returned 422 in 3 ms without saving an order or calling Payments. ev-10758 and ev-10760: Both windows recorded 43 refusals out of 300 requests. ev-05102: Other checkouts still succeeded on r27.
+- What speaks against it, or what I could not explain: Payments remained healthy, with zero errors and low latency. The earlier deployments were followed by successful checkouts. However, sampled logs alone cannot prove that every rejected request used USD.
+- Customer impact: 143 requests were rejected before order creation. The 142 versus 143 discrepancy is explained by the late-arriving record. Please ensure the impact report distinguishes cutoff-visible data from retrospective ground truth.
+- Help I had: AI-assisted investigation using ChatGPT. Claude showed the evidence as tables and gave no hints.
 - After opening the label:
 
 ## case-20261226-173929-c46037
