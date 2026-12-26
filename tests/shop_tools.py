@@ -10,7 +10,8 @@ import urllib.error
 import urllib.request
 import uuid
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
+from pathlib import Path
 from threading import Barrier
 
 import psycopg
@@ -19,6 +20,8 @@ from psycopg import sql
 
 from shop import database
 
+ROOT = Path(__file__).parents[1]
+NOWHERE = "http://127.0.0.1:1"  # Nothing listens there.
 SERVICES = {"orders": "orders_app", "payments": "payments_app"}
 ADD_ORDER = """
     INSERT INTO orders.orders (id, customer_id, checkout_key, fingerprint,
@@ -59,12 +62,17 @@ def free_port():
         return probe.getsockname()[1]
 
 
-def start(service, address, payments="http://127.0.0.1:1", output=None):
+def start(service, address, payments=NOWHERE, output=None, collector=NOWHERE):
     port = free_port()
     command = [sys.executable, "-m", "uvicorn", f"shop.{service}:app"]
     process = subprocess.Popen(
         [*command, "--port", str(port), "--log-level", "warning"],
-        env=os.environ | {"SHOP_DATABASE": address, "SHOP_PAYMENTS": payments},
+        env=os.environ
+        | {
+            "SHOP_DATABASE": address,
+            "SHOP_PAYMENTS": payments,
+            "SHOP_COLLECTOR": collector,
+        },
         stdout=output,
     )
     return process, f"http://127.0.0.1:{port}/health"
@@ -84,6 +92,55 @@ def stop(processes, timeout=10):
             process.wait()
             stuck.append(process.args)
     assert not stuck, f"did not stop: {stuck}"
+
+
+class Collector:
+    """A real collector of its own, which writes to a folder that the test can read."""
+
+    def __init__(self, folder):
+        self.port = free_port()
+        self.address = f"http://127.0.0.1:{self.port}"
+        self.file = folder / "telemetry.jsonl"
+        self.project = f"rootcase-test-{uuid.uuid4().hex[:12]}"
+        self.settings = {
+            "SHOP_COLLECTOR_PORT": str(self.port),
+            "SHOP_TELEMETRY": str(folder),
+            "SHOP_USER": f"{os.getuid()}:{os.getgid()}",
+        }
+
+    def compose(self, *command):
+        done = subprocess.run(
+            ["docker", "compose", "-p", self.project, *command],
+            cwd=ROOT,
+            env=os.environ | self.settings,
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        assert done.returncode == 0, done.stderr
+
+    def start(self):
+        self.compose("up", "-d", "--wait", "collector")
+        for _ in range(100):
+            with suppress(OSError):
+                if call(f"{self.address}/v1/logs", {"resourceLogs": []})[0] == 200:
+                    return
+            time.sleep(0.1)
+        raise AssertionError("the collector did not start")
+
+    def stop(self):
+        """It writes what it still holds before it stops."""
+        self.compose("stop", "collector")
+
+
+@contextmanager
+def running_collector(folder):
+    collector = Collector(folder)
+    try:
+        collector.start()
+        yield collector
+    finally:
+        collector.compose("down", "-v")
 
 
 def health(process, url):

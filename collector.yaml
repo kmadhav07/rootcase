@@ -1,13 +1,19 @@
-# Receives telemetry and only counts it. Saving it to a file comes with M1-05.
+# Receives telemetry and saves it in one file, in the order it arrives.
 receivers:
   otlp:
     protocols:
       http:
         endpoint: 0.0.0.0:4318 # Inside the container. compose.yaml limits it to this Mac.
 exporters:
-  debug:
+  file:
+    path: /telemetry/telemetry.jsonl
+    append: true # A restart must not delete what was saved. This also rules out rotation.
+    flush_interval: 200ms
 service:
   pipelines:
+    logs:
+      receivers: [otlp]
+      exporters: [file]
     traces:
       receivers: [otlp]
-      exporters: [debug]
+      exporters: [file]

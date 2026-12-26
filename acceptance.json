@@ -81,8 +81,8 @@
         "No record contains a customer ID, checkout key or database address. A test plants each one and searches the captured file"
       ],
       "verify": "uv run pytest tests/test_telemetry.py",
-      "passes": false,
-      "evidence": null
+      "passes": true,
+      "evidence": "2026-12-26, branch m1-05-telemetry, before its commit. uv run pytest tests/test_telemetry.py: '12 passed'; before the code was written the file could not even be loaded. Full suite: 347 passed (19, 124 and 204, run in three groups at the same time). Ruff check and format pass. The tests run the real services, PostgreSQL and a real collector of their own. Every record of an ordinary run was removed in turn, also the first and the last, and the gap was found each time. With the collector stopped, 100 of 100 checkouts gave 201 and both services were reported with missing records. Customer IDs and checkout keys were planted in the body, path, query, method and trace header, and a database address in the settings; none was in the file. Seven deliberate faults in throwaway copies each made a test fail. Known limits: records are sent once and never again, so a short collector failure loses them; this is noticed, not repaired. A service that is killed cannot write its last record, so its run counts as incomplete. Order and operation IDs are written, because they are needed to follow a payment."
     },
     {
       "id": "M1-06",
