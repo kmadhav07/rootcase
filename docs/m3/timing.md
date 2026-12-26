@@ -43,6 +43,8 @@ In the next full run, `test_new_customers_arrive_at_a_constant_rate_however_many
 
 At 14 seconds the database alone was slow, up to 909 ms, and no test failed.
 
+The full run after that, at `6f78109`, passed completely: 1,285 of 1,285. The probe saw nothing above 224 ms. One such pair of runs fits the explanation and does not prove it.
+
 ## What follows
 
 - **No limit is changed.** They hold on GitHub and, in quiet, on the Mac.
