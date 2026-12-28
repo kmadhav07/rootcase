@@ -340,6 +340,10 @@ def test_the_saved_answers_still_give_the_saved_scores():
         ("answers/development-v1/llm-tools-loop-1", LOOP_1),
         ("answers/development/rules-m1", DEVELOPMENT),
         ("answers/development/rules-m2", DEVELOPMENT),
+        ("answers/development/single-raw", DEVELOPMENT),
+        ("answers/development/single-guarded", DEVELOPMENT),
+        ("answers/development/loop-raw", DEVELOPMENT),
+        ("answers/development/loop-guarded", DEVELOPMENT),
     ],
 )
 def test_every_saved_try_still_gives_its_saved_score(saved, options):

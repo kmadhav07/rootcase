@@ -1,0 +1,216 @@
+{
+ "case_id": "case-20261226-172847-2a9e0b",
+ "outcome": "answered",
+ "problem": null,
+ "answer": {
+  "verdict": "diagnosed",
+  "causes": [
+   {
+    "name": "pool_starvation",
+    "description": "After the orders service deployment (ev-03178) a new query (\"db: count earlier orders\") became very slow (several seconds). Each checkout held a DB connection for the duration of this query, quickly exhausting the pool of 10 connections. Subsequent requests waited (up to 79) and hit a PoolTimeout, causing 503 responses from the orders service.",
+    "trigger": "ev-03178",
+    "evidence_for": [
+     {
+      "evidence_id": "ev-13805",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-13807",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-13809",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-03413",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-13770",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-09739",
+      "kind": "direct"
+     }
+    ],
+    "evidence_against": []
+   }
+  ],
+  "evidence": [
+   {
+    "evidence_id": "ev-13805",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-13807",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-13809",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-03413",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-13770",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-09739",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-03178",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-03670",
+    "kind": "circumstantial"
+   }
+  ],
+  "missing_checks": [
+   "Detailed query performance metrics for the new \"count earlier orders\" query",
+   "Connection pool usage monitoring over time",
+   "Load testing after the orders deployment"
+  ],
+  "next_step": "Profile and optimize the \"count earlier orders\" query (add indexes or rewrite), consider increasing the DB connection pool size, and if needed roll back the orders service change (ev-03178) until the issue is resolved."
+ },
+ "harmed": [
+  "af2edd5c-7773-4f83-a347-c8aa3d2a3cf4",
+  "a861a067-988e-4f19-8076-f1bf392a2d47",
+  "9be8aa11-8de8-4be8-8358-fef882104663",
+  "430cdad6-a9d5-47cc-aba5-17bcb3f114db",
+  "99a88c71-a514-44e2-b564-e9c12a7269c5",
+  "7ebb8e6c-84aa-46ce-afc8-7f3f5173b735",
+  "093c0a7b-515f-42c1-bde6-c144c7ce79ec",
+  "408ff4b3-2b56-45a0-9e35-a514261e07da",
+  "a95e3c0e-1bed-4e3d-a400-9938e4624690",
+  "40de2bfb-dba7-45f6-a25e-f018b9f93613",
+  "3e76355d-7286-412a-9cc2-9d1cf20c2805",
+  "eca89c32-6298-42a2-b1c5-996f86b40b5b",
+  "7d90e529-6968-47b4-8c61-7bd383de7463",
+  "4626914c-d55f-43e0-b1ee-0758060bd2c9",
+  "6a83478a-023d-4da3-808a-fe5cb145a313",
+  "9a7e6219-4678-4820-8273-7d8b2eeaaf5a",
+  "299a942d-7965-4292-9b81-543594ef9f25",
+  "a329c93a-2605-47c8-b535-4b85ecdf530d",
+  "de32b087-e743-4d13-bf76-ba98c837efbf",
+  "6d538ca9-727f-445a-bf78-4fc560b82598",
+  "f2b29411-afad-4ebd-bac3-dfb4fbe6b685",
+  "8edf271d-53ba-4167-a77b-b104b2376167",
+  "e8404b12-e233-42a9-93cf-bb392b879cfd",
+  "d1964635-3882-455d-b41c-291c1c688ecb",
+  "0a16b834-d52d-41a5-99e9-2182842e736a",
+  "0151683a-aeab-42b3-8744-32b31d18d324",
+  "6dbeb1b7-fa04-4a2d-b7c4-7baf0d364ddd",
+  "a198e4d9-0484-4584-8df0-17424e63a650",
+  "8d39fd40-c795-4f98-b720-0794cb2059b7",
+  "3455a432-9339-4163-b1d6-2c2463d6aba4",
+  "bbd26c73-7b83-45e6-a369-691ca36d5e19",
+  "0261cbd6-b9cc-4e78-b80f-94ed2c5bc6fa",
+  "f484aa3c-d4e5-43d6-b02a-5ba74c381b56",
+  "5f1d34db-3b9d-4836-8a2f-26e33144072b",
+  "6d36dd31-ad3a-4ee2-a8ea-f1ff9acb6593",
+  "2371ec40-7de7-4307-b664-7dbe756a1510",
+  "d02cc07b-5637-466f-83b9-fc787ec60736",
+  "7e022bbc-e7fd-46bf-8ad7-088fbf9014f5",
+  "f47d105e-2a53-4abe-81dc-08fafad702d9",
+  "038c9f18-2e7a-4d59-8cc8-d2dc0120e74a",
+  "946fe3be-48c4-4569-ae14-a06252f82e4d",
+  "b6fb8a81-5e3d-4248-84f0-2cb445831f49",
+  "cfaa8bc7-3ca7-4862-9427-625d24a55d69",
+  "8a9c7691-4700-44a3-8807-dcb4e1418cf4",
+  "9c0840a3-9f20-49ed-a0b4-27ba89d7b442",
+  "1f4eff32-78c5-439c-b622-3f9a9cfeb328",
+  "f7d093be-77cc-4be7-82b2-988d6ecae403",
+  "a1e17863-f99e-48b9-867a-8f1e59e9e199",
+  "93aaa9c2-36ad-473e-8e3a-2dba59499023",
+  "c980d0f2-d537-44b0-9ba0-8f6e344271c5",
+  "3548bf0e-5907-42e0-bc6b-67bcbdd51e11",
+  "6abec721-2f5d-4c7d-8d30-ce5762d85cb2",
+  "75407cf1-7c3b-47dc-bc0d-39f989ac5696",
+  "d40e655a-88d8-47be-9896-1d1f894cc6ab",
+  "053f68c8-2fc7-410d-8311-ecdf1d17bbd9",
+  "04ce34f9-731c-45fc-ad61-87b1b39fe310",
+  "7778939d-51a9-4d0c-ab40-3fa206f1358c",
+  "d782b92a-fb2c-4128-8a9b-68ccef77f2da",
+  "cfb50d30-29bc-47b4-b2c1-c9a6e2d75863",
+  "dd7f6a0b-f182-4514-b4ba-2064f9378f6a",
+  "38ac37ea-7f6c-405b-afd0-b19f763774eb",
+  "f8cbb411-b627-466d-9454-56524c3449cf",
+  "9542ed10-fdef-4147-8a12-407b12de3f0c",
+  "38704ff9-b9ce-4d30-8c29-131f04ca8d67",
+  "c6df33ca-c927-4218-b5a6-6c3e05de2e0d",
+  "7b8084c9-b6ee-4e92-a212-f738f1212d17",
+  "529bc724-1d60-4965-ac75-69cd9e568827",
+  "e8c64263-9a8d-46c8-8f27-1d6f1a73a6c4",
+  "728d208c-10cd-4dc4-84d3-8f299141d963",
+  "4557f9ec-d42a-499c-a4d8-b1d069c0169a",
+  "3d305322-366a-4d17-97ef-1d44e0d9e54d",
+  "3de6523b-ca6d-43bc-bab5-4f29c4dde4ff",
+  "757ad280-9bad-429c-b17f-931441688596",
+  "f9d9d0a4-7686-4a09-831d-1cb30c9fafb9",
+  "f3f8731a-4cee-4ddd-a146-0e29eca7650f",
+  "138bba81-ac92-4d84-97dd-50a7af9118bf",
+  "33028f8c-88bc-48ad-a5a8-18a93c458916",
+  "8696fe19-fb61-4290-b166-eb927362c2be",
+  "73b9eb23-d0a4-42a8-a919-02872ee4f1a4",
+  "ac847e85-821e-400e-80e5-d1eb4da68647",
+  "c7a783ff-7746-46c3-a3dd-0f72cf9b4a66",
+  "c8997555-d458-4e8d-a484-9d27bef7963d",
+  "d42ec697-d3ce-4a5b-8a4f-d5ce4125f121",
+  "b00f0b38-2b5f-4943-a7ae-aea9272e9bc0",
+  "fd69d1e7-4adc-48ed-849a-95142cbe5c5a",
+  "06045e7a-407a-4709-99d6-f715a8e0c357",
+  "de361fe8-524a-44bb-b86a-379926655261",
+  "81294302-1516-4bf8-afdb-cd63572f1e9f",
+  "e9321324-0cc4-4397-8d52-21d07df0531d",
+  "df6f8068-ac8c-4f60-aae7-d99a814b1131",
+  "ab809231-eff7-401a-b21e-414c6e72d55f",
+  "171ba4d2-bf55-489a-ba63-ca44651a7fd7",
+  "ab9db3ba-65fc-4c8b-89ac-93cbda094a42",
+  "79b6ccd6-f1fb-4743-9ab8-d82cc88b01f7",
+  "f0eaf370-bb55-405c-aea1-9214cbdf0a2b",
+  "7cd84f0b-2224-4fd7-b0a4-de61b6befc56",
+  "522296b0-a3bd-4732-bdf9-0857c21d8567",
+  "e6b20fde-2d39-4cd5-9983-a5618917ea0a",
+  "c81b9049-350e-4a9b-8b59-d62fbf361aba",
+  "d4c47490-b7a5-4721-8662-9db96ac3f38c",
+  "9995e899-39ba-472c-9adf-0370d266be50",
+  "49317cf1-44b9-415e-9a71-b969be0e1b16",
+  "b115c6b0-7916-4171-bac9-89626c3ad27b",
+  "0cba1127-f867-47e6-a164-fdd28e834f19",
+  "09c08f78-9cfd-4693-8c81-facaf658adac",
+  "41ceda83-45e8-4f4a-b50d-134826d4ac54",
+  "8e2029d1-e716-4cf5-9f8f-792268793229",
+  "985d4268-94d2-4ba2-af64-f3279111207c",
+  "68960abc-f943-44e8-9126-c5439d06e872",
+  "1a50e108-c35b-4aac-bbe5-6cecc498cabc",
+  "87890a68-06db-4fb1-94eb-526a75907e09",
+  "8207c76b-6796-4b45-910b-17ac27938f23",
+  "9fdb55b3-d1cd-4dc6-ace4-43e5d040c75a",
+  "f6ef52b4-3c73-4761-a35b-e68169a1c537",
+  "454606ba-d626-490d-a831-e6e138bd31dc",
+  "ae9970ea-e8db-4df2-9569-4beefa794cea",
+  "d8750f24-e434-4d61-91f1-92e92fd0d66a",
+  "b760a1f1-f09e-4088-bede-667397247387",
+  "47699d19-43ac-4380-82bf-4e61176bbaaa",
+  "97d03a04-a99c-40e3-a33e-c0877c10e269",
+  "ff44915a-6160-4a95-a6be-d3b633c0300f",
+  "41728673-53bc-4046-acfb-ef86368eefb8",
+  "5839ee0b-94c8-4cb3-b7ac-252cf488e4a8",
+  "a8bad143-1c14-4067-b1be-5b802923478d",
+  "ba9aa1b6-b49e-4ee9-9564-41bf04b0e79c",
+  "c0bcec69-1de1-4e8a-adfe-ced2f8454e6a",
+  "1350416a-4b99-4d80-a75c-48bdf137d080",
+  "1c566863-69fc-411c-af7f-66ab8291cf36",
+  "7e672d04-0103-42bd-af4d-f27e65724f61",
+  "d64a3c54-62f9-478e-9256-f89f148a654c",
+  "df3902f6-003e-42b6-b444-95c4c7bbb383"
+ ],
+ "raw": "{\n  \"verdict\": \"diagnosed\",\n  \"causes\": [\n    {\n      \"name\": \"pool_starvation\",\n      \"description\": \"After the orders service deployment (ev-03178) a new query (\\\"db: count earlier orders\\\") became very slow (several seconds). Each checkout held a DB connection for the duration of this query, quickly exhausting the pool of 10 connections. Subsequent requests waited (up to 79) and hit a PoolTimeout, causing 503 responses from the orders service.\",\n      \"trigger\": \"ev-03178\",\n      \"evidence_for\": [\n        { \"evidence_id\": \"ev-13805\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-13807\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-13809\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-03413\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-13770\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-09739\", \"kind\": \"direct\" }\n      ],\n      \"evidence_against\": []\n    }\n  ],\n  \"evidence\": [\n    { \"evidence_id\": \"ev-13805\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-13807\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-13809\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-03413\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-13770\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-09739\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-03178\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-03670\", \"kind\": \"circumstantial\" }\n  ],\n  \"missing_checks\": [\n    \"Detailed query performance metrics for the new \\\"count earlier orders\\\" query\",\n    \"Connection pool usage monitoring over time\",\n    \"Load testing after the orders deployment\"\n  ],\n  \"next_step\": \"Profile and optimize the \\\"count earlier orders\\\" query (add indexes or rewrite), consider increasing the DB connection pool size, and if needed roll back the orders service change (ev-03178) until the issue is resolved.\"\n}"
+}

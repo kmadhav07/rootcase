@@ -1,0 +1,26 @@
+{
+ "case_id": "case-20261226-172452-a88cfe",
+ "outcome": "answered",
+ "problem": null,
+ "answer": {
+  "verdict": "healthy",
+  "causes": [],
+  "evidence": [
+   {
+    "evidence_id": "ev-14007",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-00007",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-03184",
+    "kind": "direct"
+   }
+  ],
+  "missing_checks": [],
+  "next_step": "Continue normal monitoring; no technical fault detected in the captured period."
+ },
+ "harmed": []
+}

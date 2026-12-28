@@ -30,3 +30,9 @@ The second command can be repeated on any day. It goes on where the last one end
 | `practice/` | A check of the connection on the handwritten `case-001`, before the others | No |
 
 Each file has every request, reply, refusal and wait of one attempt. Only secrets are removed: the key, the account number, and what looks like an email address, a card number or a password.
+
+## After the last run
+
+Added on 28 December 2026. All 42 runs are done, each with one attempt. The results are in [../results.md](../results.md), and the counts in `summary.txt`.
+
+Then the width of a table in `src/evals/tally.py` was corrected, so its checksum is no longer the frozen one. `evals.runs run` therefore refuses this folder now. The code of the runs is in commit `e0b8399`.

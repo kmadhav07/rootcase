@@ -1,0 +1,48 @@
+{
+ "case_id": "case-20261226-173833-85d2e4",
+ "outcome": "answered",
+ "problem": null,
+ "answer": {
+  "verdict": "diagnosed",
+  "causes": [
+   {
+    "name": "validation_regression",
+    "description": "A deployment changed checkout.rules (rules-6 \u2192 rules-5) causing valid checkout requests to be rejected, resulting in 422 responses and WARN \"checkout refused\" logs.",
+    "trigger": "ev-03357",
+    "evidence_for": [
+     {
+      "evidence_id": "ev-03357",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-03388",
+      "kind": "circumstantial"
+     },
+     {
+      "evidence_id": "ev-08336",
+      "kind": "circumstantial"
+     }
+    ],
+    "evidence_against": []
+   }
+  ],
+  "evidence": [
+   {
+    "evidence_id": "ev-03357",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-03388",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-08336",
+    "kind": "direct"
+   }
+  ],
+  "missing_checks": [],
+  "next_step": "Rollback the orders deployment ev-03357 (revert checkout.rules to rules-6) or fix the rule change, then monitor for disappearance of 422 responses and WARN checkout refusals."
+ },
+ "harmed": [],
+ "raw": "{\n  \"verdict\": \"diagnosed\",\n  \"causes\": [\n    {\n      \"name\": \"validation_regression\",\n      \"description\": \"A deployment changed checkout.rules (rules-6 \u2192 rules-5) causing valid checkout requests to be rejected, resulting in 422 responses and WARN \\\"checkout refused\\\" logs.\",\n      \"trigger\": \"ev-03357\",\n      \"evidence_for\": [\n        { \"evidence_id\": \"ev-03357\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-03388\", \"kind\": \"circumstantial\" },\n        { \"evidence_id\": \"ev-08336\", \"kind\": \"circumstantial\" }\n      ],\n      \"evidence_against\": []\n    }\n  ],\n  \"evidence\": [\n    { \"evidence_id\": \"ev-03357\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-03388\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-08336\", \"kind\": \"direct\" }\n  ],\n  \"missing_checks\": [],\n  \"next_step\": \"Rollback the orders deployment ev-03357 (revert checkout.rules to rules-6) or fix the rule change, then monitor for disappearance of 422 responses and WARN checkout refusals.\"\n}"
+}

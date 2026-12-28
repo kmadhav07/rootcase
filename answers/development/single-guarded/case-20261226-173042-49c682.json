@@ -1,0 +1,74 @@
+{
+ "case_id": "case-20261226-173042-49c682",
+ "outcome": "answered",
+ "problem": null,
+ "answer": {
+  "verdict": "diagnosed",
+  "causes": [
+   {
+    "name": "validation_regression",
+    "description": "A deployment changed checkout.rules (rules-6 \u2192 rules-5) causing valid checkout requests to be rejected with HTTP 422. The change triggered a spike in 422 responses and WARN logs from the orders service.",
+    "trigger": "ev-05043",
+    "evidence_for": [
+     {
+      "evidence_id": "ev-05043",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-05074",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-10756",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-10758",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-10760",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-10762",
+      "kind": "direct"
+     }
+    ],
+    "evidence_against": []
+   }
+  ],
+  "evidence": [
+   {
+    "evidence_id": "ev-05043",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-05074",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-10756",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-10758",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-10760",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-10762",
+    "kind": "direct"
+   }
+  ],
+  "missing_checks": [
+   "checkout validation unit tests for rule changes",
+   "post\u2011deployment smoke test for checkout endpoint"
+  ],
+  "next_step": "Rollback the orders deployment (ev-05043) or revert checkout.rules to the previous version, then run validation tests and monitor for disappearance of 422 responses."
+ },
+ "harmed": []
+}

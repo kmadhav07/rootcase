@@ -170,12 +170,13 @@ def seconds(record: Investigation) -> tuple[float, float]:
 
 def table(title: str, columns: list[str], rows: dict[str, list[Any]]) -> list[str]:
     width = max(len(name) for name in [title, *rows]) + 2
-    wide = max(12, *(len(column) + 2 for column in columns))
+    cells = [*columns, *(str(cell) for row in rows.values() for cell in row)]
+    wide = max(12, *(len(cell) + 2 for cell in cells))
     return [
         title.ljust(width) + "".join(column.rjust(wide) for column in columns),
         *(
-            name.ljust(width) + "".join(str(cell).rjust(wide) for cell in cells)
-            for name, cells in rows.items()
+            name.ljust(width) + "".join(str(cell).rjust(wide) for cell in row)
+            for name, row in rows.items()
         ),
         "",
     ]

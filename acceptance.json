@@ -103,8 +103,8 @@
         "The row of the quota table is chosen again from the highest case"
       ],
       "verify": "uv run python -m evals.score on each folder in answers/development, then read docs/m3/results.md",
-      "passes": false,
-      "evidence": ""
+      "passes": true,
+      "evidence": "28 December 2026: 'evals.score' on each of the six folders in answers/development gives its saved scores.txt again, and docs/m3/results.md was read against them. 42 of 42 runs are done on Groq's free plan (20 cases and the demo, two methods), each with one attempt; none was broken off or repeated. The setup was committed before the first run (7b94a7e) and still matched after the last one. Verdict, first cause and release right in 20 cases: rules 20, single call 13, Investigator 14. Verdict right: 20, 17, 17. False alarms on 4 healthy cases: 0, 0, 1. Cause claimed without enough evidence, of 4: 0, 3, 2. Cited records that do not exist: 0. The raw reply and the guarded result are saved and scored apart and are the same in all 40 scored runs; refusals, failures and fallbacks: 0 each, so the guardrails had nothing to refuse. Of the 31 causes that the two methods named, 14 are supported, 10 not confirmed and 7 not checked; no wrong one is supported. Highest case: 26,120 uncached tokens for both methods, so the row of the quota table stays 25K-60K. The demo is in no score, and neither method says that customers were charged twice. Weak points: one run for each case, so no winner can be named; the check was written when these cases were known; the scorer looks at the first cause only, and the Investigator named a second, contradicted one on 46507d. After the last run the width of a table in evals.tally was corrected; no number changed. Details: docs/m3/results.md."
     },
     {
       "id": "M3-08",

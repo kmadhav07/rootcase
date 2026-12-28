@@ -383,6 +383,32 @@ def row(text, name):
     return line.removeprefix(name).split()
 
 
+def test_two_numbers_never_touch():
+    cells = ["3,512 / 4,092", "8,638 / 22,380"]
+    [_, line, _] = tally.table("t", ["a", "b"], {"n": cells})
+
+    assert line.split() == ["n", *" ".join(cells).split()]
+
+
+SAVED_RUNS = ROOT / "docs/m3/runs"
+
+
+def test_the_saved_runs_are_complete_and_give_the_saved_summary():
+    for group in runs.GROUPS:
+        assert not runs.open_runs(SAVED_RUNS / group, runs.queue(group))
+    assert tally.summary(SAVED_RUNS) == (SAVED_RUNS / "summary.txt").read_text()
+
+
+def test_the_saved_answers_are_what_the_saved_runs_say(tmp_path):
+    tally.write_answers(SAVED_RUNS, tmp_path)
+
+    made = [path for path in tmp_path.rglob("*") if path.is_file()]
+    assert len(made) == 4 * 20 + 1
+    for path in made:
+        saved = ROOT / "answers/development" / path.relative_to(tmp_path)
+        assert path.read_text() == saved.read_text()
+
+
 def test_each_way_to_end_is_counted_on_its_own(three):
     text = tally.summary(three)
 

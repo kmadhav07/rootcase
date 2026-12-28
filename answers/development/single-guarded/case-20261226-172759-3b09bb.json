@@ -1,0 +1,21 @@
+{
+ "case_id": "case-20261226-172759-3b09bb",
+ "outcome": "answered",
+ "problem": null,
+ "answer": {
+  "verdict": "healthy",
+  "causes": [],
+  "evidence": [
+   {
+    "evidence_id": "ev-09297",
+    "kind": "direct"
+   }
+  ],
+  "missing_checks": [
+   "customer impact measurement",
+   "end\u2011to\u2011end latency verification"
+  ],
+  "next_step": "No technical fault detected. Continue normal monitoring and ensure future releases include comprehensive impact metrics."
+ },
+ "harmed": []
+}
