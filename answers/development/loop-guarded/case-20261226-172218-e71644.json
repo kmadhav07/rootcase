@@ -1,0 +1,66 @@
+{
+ "case_id": "case-20261226-172218-e71644",
+ "outcome": "answered",
+ "problem": null,
+ "answer": {
+  "verdict": "diagnosed",
+  "causes": [
+   {
+    "name": "validation_regression",
+    "description": "A deployment changed the checkout validation rules (rules-6 \u2192 rules-4) causing previously accepted cards to be rejected, resulting in a rising number of 402 card\u2011decline responses from the orders service.",
+    "trigger": "ev-03477",
+    "evidence_for": [
+     {
+      "evidence_id": "ev-03477",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-11618",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-11620",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-11622",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-11624",
+      "kind": "direct"
+     }
+    ],
+    "evidence_against": []
+   }
+  ],
+  "evidence": [
+   {
+    "evidence_id": "ev-03477",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-11618",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-11620",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-11622",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-11624",
+    "kind": "direct"
+   }
+  ],
+  "missing_checks": [
+   "Detailed analysis of the new checkout.rules logic to confirm why valid cards are now rejected",
+   "Correlation of decline reasons from the payments service (e.g., fraud review) with the rule change"
+  ],
+  "next_step": "Rollback the checkout.rules change (ev-03477) or adjust the new rules to accept the previously valid payment requests, then monitor decline rates."
+ },
+ "harmed": []
+}

@@ -1,0 +1,47 @@
+{
+ "case_id": "case-20261226-172000-2433fc",
+ "outcome": "answered",
+ "problem": null,
+ "answer": {
+  "verdict": "diagnosed",
+  "causes": [
+   {
+    "name": "slow_query",
+    "description": "After deployment ev-03538 the orders service's \"save order and operation\" database query became extremely slow (\u22482.6\u202fs), causing checkout request latency spikes while payments remained fast.",
+    "trigger": "ev-03538",
+    "evidence_for": [
+     {
+      "evidence_id": "ev-10435",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-04940",
+      "kind": "direct"
+     }
+    ],
+    "evidence_against": []
+   }
+  ],
+  "evidence": [
+   {
+    "evidence_id": "ev-10435",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-04940",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-03538",
+    "kind": "direct"
+   }
+  ],
+  "missing_checks": [
+   "Database query plan / index verification for the order\u2011save operation",
+   "Performance regression testing for new code build"
+  ],
+  "next_step": "Review the SQL used in the \"save order and operation\" step introduced in orders\u2011156, examine its execution plan, add missing indexes or revert the change, and add a performance test to catch similar regressions before release."
+ },
+ "harmed": [],
+ "raw": "{\n  \"verdict\": \"diagnosed\",\n  \"causes\": [\n    {\n      \"name\": \"slow_query\",\n      \"description\": \"After deployment ev-03538 the orders service's \\\"save order and operation\\\" database query became extremely slow (\u22482.6\u202fs), causing checkout request latency spikes while payments remained fast.\",\n      \"trigger\": \"ev-03538\",\n      \"evidence_for\": [\n        { \"evidence_id\": \"ev-10435\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-04940\", \"kind\": \"direct\" }\n      ],\n      \"evidence_against\": []\n    }\n  ],\n  \"evidence\": [\n    { \"evidence_id\": \"ev-10435\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-04940\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-03538\", \"kind\": \"direct\" }\n  ],\n  \"missing_checks\": [\n    \"Database query plan / index verification for the order\u2011save operation\",\n    \"Performance regression testing for new code build\"\n  ],\n  \"next_step\": \"Review the SQL used in the \\\"save order and operation\\\" step introduced in orders\u2011156, examine its execution plan, add missing indexes or revert the change, and add a performance test to catch similar regressions before release.\"\n}"
+}

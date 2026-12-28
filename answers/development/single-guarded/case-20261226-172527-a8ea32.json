@@ -1,0 +1,66 @@
+{
+ "case_id": "case-20261226-172527-a8ea32",
+ "outcome": "answered",
+ "problem": null,
+ "answer": {
+  "verdict": "diagnosed",
+  "causes": [
+   {
+    "name": "validation_regression",
+    "description": "A recent deployment changed the checkout validation rules (rules-4 \u2192 rules-5). The new rules incorrectly reject otherwise valid checkout requests, causing HTTP 422 responses and WARN log entries \"checkout refused\". The regression appears right after the deployment and is observed in traces and logs.",
+    "trigger": "ev-02761",
+    "evidence_for": [
+     {
+      "evidence_id": "ev-02761",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-02800",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-02804",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-04844",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-05215",
+      "kind": "direct"
+     }
+    ],
+    "evidence_against": []
+   }
+  ],
+  "evidence": [
+   {
+    "evidence_id": "ev-02761",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-02800",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-02804",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-04844",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-05215",
+    "kind": "direct"
+   }
+  ],
+  "missing_checks": [
+   "Automated integration test for checkout rule changes",
+   "Canary deployment validation for checkout endpoint"
+  ],
+  "next_step": "Rollback the checkout.rules change (ev-02761) or fix the rule definitions, then redeploy. Add a test suite that validates that legitimate checkout payloads are accepted under the new rules before future releases."
+ },
+ "harmed": []
+}

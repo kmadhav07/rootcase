@@ -2,7 +2,7 @@
 
 RootCase will turn an alert into a cited diagnosis and an honest count of affected customers.
 
-**It is still being built.** Today it can replay a recorded incident, list every harmed order, and report on the cause with fixed rules, which know four kinds of fault. The report uses no AI. Two AI methods were only tried out, to measure their cost. [docs/PLAN.md](docs/PLAN.md) is the full plan, and [acceptance.json](acceptance.json) shows what is done in the current milestone.
+**It is still being built.** Today it can replay a recorded incident, list every harmed order, and report on the cause with fixed rules, which know four kinds of fault. The report uses no AI. Two AI methods were tested on 20 recorded incidents. [docs/PLAN.md](docs/PLAN.md) is the full plan, and [acceptance.json](acceptance.json) shows what is done in the current milestone.
 
 ## Replay an incident
 
@@ -35,6 +35,8 @@ uv run --no-default-groups python -m evals.score answers/development/rules-m2 --
 ```
 
 The rules did not see these cases before, but they come from the same shop with the same four faults, so the score does not show how good the rules are. The first 20 cases gave their answers away by accident. They are kept in the folders that end in `-v1`, together with the answers of two AI methods. [docs/m2/results.md](docs/m2/results.md) has the numbers, the failures and the limits.
+
+Two AI methods answered the same 20 cases: one single call, and a loop that asks for evidence with tools. Both were wrong in several cases. [docs/m3/results.md](docs/m3/results.md) has every count and every wrong answer.
 
 ## Start the shop
 

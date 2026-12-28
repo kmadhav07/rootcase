@@ -1,0 +1,31 @@
+{
+ "case_id": "case-20261226-171345-c950e8",
+ "outcome": "answered",
+ "problem": null,
+ "answer": {
+  "verdict": "healthy",
+  "causes": [],
+  "evidence": [
+   {
+    "evidence_id": "ev-10067",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-00013",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-03172",
+    "kind": "direct"
+   }
+  ],
+  "missing_checks": [
+   "customer impact measurement (orders harmed count)",
+   "error rate alerting for unexpected status codes",
+   "database connection pool saturation monitoring"
+  ],
+  "next_step": "No technical fault detected. Continue normal operation and ensure that impact metrics for harmed orders are collected for future investigations."
+ },
+ "harmed": [],
+ "raw": "{\n  \"verdict\": \"healthy\",\n  \"causes\": [],\n  \"evidence\": [\n    { \"evidence_id\": \"ev-10067\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-00013\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-03172\", \"kind\": \"direct\" }\n  ],\n  \"missing_checks\": [\n    \"customer impact measurement (orders harmed count)\",\n    \"error rate alerting for unexpected status codes\",\n    \"database connection pool saturation monitoring\"\n  ],\n  \"next_step\": \"No technical fault detected. Continue normal operation and ensure that impact metrics for harmed orders are collected for future investigations.\"\n}"
+}

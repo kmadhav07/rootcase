@@ -329,6 +329,8 @@ The repeat set is 12 known plus all 12 unseen cases. Request counts must also fi
 
 **M0 chose the first row** from small practice cases (`docs/m0/quota.md`). **M2 measured real captures and moved it to the second row:** the highest case needs 28,910 uncached tokens for both methods, or 36,590 if nothing is cached. So M3 shrinks the tool output first and measures again. Only 7 of the 20 cases ran before the daily limit of 200,000 tokens, so the highest figure can still rise. See `docs/m2/quota.md`.
 
+**M3 measured all 20 development cases (28 December 2026), and the second row stays:** the highest case needs 26,120 measured uncached tokens for both methods. Four rejected requests came back without a token count. If they are counted at their most, the highest case is 35,387. See `docs/m3/results.md`.
+
 **Provider for the whole comparison, chosen by the user on 26 December 2026: Amazon Bedrock with `gpt-oss-120b`.** On Groq's free plan the 100 case-runs would take 10 to 20 full days. At Bedrock's list price they cost an estimated $0.47 to $0.65, without the Reviewer and the M4 agents. The limits above are Groq's; development can stay on its free plan.
 
 **Not verified, because nothing has been called on Bedrock yet:** whether AWS credits cover this model, whether it answers and calls tools there as it does on Groq, its speed, and the real limits of the account. Check these with a few calls, approved by the user, before the freeze. If credits do not cover it, ask the user again.

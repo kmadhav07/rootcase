@@ -1,0 +1,95 @@
+{
+ "case_id": "case-20261226-172218-e71644",
+ "outcome": "answered",
+ "problem": null,
+ "answer": {
+  "verdict": "healthy",
+  "causes": [],
+  "evidence": [
+   {
+    "evidence_id": "ev-11616",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-11618",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-11620",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-11622",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-11624",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-11617",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-11619",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-11621",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-11623",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-11625",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-00001",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-00003",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-00012",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-00013",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-00006",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-00080",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-03054",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-03477",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-04578",
+    "kind": "direct"
+   }
+  ],
+  "missing_checks": [
+   "checkout validation consistency after rule change",
+   "payment provider latency monitoring",
+   "database connection pool saturation metrics"
+  ],
+  "next_step": "Continue monitoring the decline rate and latency metrics; verify that the recent checkout.rules change (rules-6 \u2192 rules-4) does not unintentionally reject valid cards."
+ },
+ "harmed": [],
+ "raw": "{\n  \"verdict\": \"healthy\",\n  \"causes\": [],\n  \"evidence\": [\n    { \"evidence_id\": \"ev-11616\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-11618\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-11620\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-11622\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-11624\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-11617\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-11619\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-11621\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-11623\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-11625\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-00001\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-00003\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-00012\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-00013\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-00006\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-00080\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-03054\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-03477\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-04578\", \"kind\": \"direct\" }\n  ],\n  \"missing_checks\": [\n    \"checkout validation consistency after rule change\",\n    \"payment provider latency monitoring\",\n    \"database connection pool saturation metrics\"\n  ],\n  \"next_step\": \"Continue monitoring the decline rate and latency metrics; verify that the recent checkout.rules change (rules-6 \u2192 rules-4) does not unintentionally reject valid cards.\"\n}"
+}

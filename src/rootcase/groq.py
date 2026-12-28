@@ -28,6 +28,9 @@ SETTINGS: dict[str, JsonValue] = {
 FREE_LIMITS = {"x-ratelimit-limit-requests": "100", "x-ratelimit-limit-tokens": "8000"}
 TOKENS_PER_SECOND = 8000 / 60
 LONGEST_WAIT = 120  # Seconds. If Groq asks for more, the limit of the day is used up.
+# Two problems in which no model answered. Whoever makes many runs must know them.
+DAILY_LIMIT = "the free limit of the day is used up"
+NO_REPLY = "no reply from Groq"
 KEPT = ("role", "content", "reasoning", "tool_calls", "executed_tools")
 
 # Takes a request and seconds. Gives a status (0: no connection), headers and a body.
@@ -155,8 +158,7 @@ def read(
     if status == 429:
         wait = float(headers.get("retry-after") or 20)
         if wait > LONGEST_WAIT:
-            problem = "the free limit of the day is used up"
-            return Reply(raw=raw, problem=problem, **nothing)
+            return Reply(raw=raw, problem=DAILY_LIMIT, **nothing)
         return Reply(raw=raw, problem=problem, again="same", wait=wait, **nothing)
     if status >= 500:
         return Reply(raw=raw, problem=problem, again="same", wait=20)
@@ -166,7 +168,7 @@ def read(
             return usable(message, raw=raw)
         return Reply(raw=raw, problem=problem, again="changed")
     if status == 0:
-        return Reply(raw=raw, problem="no reply from Groq")
+        return Reply(raw=raw, problem=NO_REPLY)
     return Reply(raw=raw, problem=problem, **nothing)
 
 

@@ -1,0 +1,38 @@
+{
+ "case_id": "case-20261226-171345-c950e8",
+ "outcome": "answered",
+ "problem": null,
+ "answer": {
+  "verdict": "healthy",
+  "causes": [],
+  "evidence": [
+   {
+    "evidence_id": "ev-10067",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-10068",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-00002",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-00004",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-03172",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-04200",
+    "kind": "direct"
+   }
+  ],
+  "missing_checks": [],
+  "next_step": "Continue normal monitoring; no immediate action required."
+ },
+ "harmed": []
+}

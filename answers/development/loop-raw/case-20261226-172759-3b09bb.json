@@ -1,0 +1,47 @@
+{
+ "case_id": "case-20261226-172759-3b09bb",
+ "outcome": "answered",
+ "problem": null,
+ "answer": {
+  "verdict": "healthy",
+  "causes": [],
+  "evidence": [
+   {
+    "evidence_id": "ev-09297",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-09298",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-00001",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-00010",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-00074",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-03001",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-03484",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-04204",
+    "kind": "direct"
+   }
+  ],
+  "missing_checks": [],
+  "next_step": "Continue normal monitoring; no technical fault detected."
+ },
+ "harmed": [],
+ "raw": "{\n  \"verdict\": \"healthy\",\n  \"causes\": [],\n  \"evidence\": [\n    {\"evidence_id\": \"ev-09297\", \"kind\": \"direct\"},\n    {\"evidence_id\": \"ev-09298\", \"kind\": \"direct\"},\n    {\"evidence_id\": \"ev-00001\", \"kind\": \"direct\"},\n    {\"evidence_id\": \"ev-00010\", \"kind\": \"direct\"},\n    {\"evidence_id\": \"ev-00074\", \"kind\": \"direct\"},\n    {\"evidence_id\": \"ev-03001\", \"kind\": \"direct\"},\n    {\"evidence_id\": \"ev-03484\", \"kind\": \"direct\"},\n    {\"evidence_id\": \"ev-04204\", \"kind\": \"direct\"}\n  ],\n  \"missing_checks\": [],\n  \"next_step\": \"Continue normal monitoring; no technical fault detected.\"\n}"
+}

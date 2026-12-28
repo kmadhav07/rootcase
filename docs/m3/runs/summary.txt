@@ -1,0 +1,75 @@
+All finished runs                                single            loop
+finished runs                                        20              20
+answered                                             20              20
+refused by the guardrails                             0               0
+failed, no answer                                     0               0
+shown the rules' answer instead                       0               0
+requests                                             20             128
+refused by the minute limit                           0               0
+replies without a token count                         0               4
+input tokens                                     51,902         279,335
+of these cached                                     768          85,760
+output tokens                                    18,289          20,584
+uncached tokens                                  69,423         214,159
+uncached, middle and most                 3,512 / 4,092  8,638 / 22,380
+model seconds, middle and most                1.8 / 2.0       3.6 / 6.1
+whole run in seconds, middle and most            5 / 19        86 / 176
+
+The 20 cases of both                         rules      single raw  single guarded        loop raw    loop guarded
+verdict diagnosed                               12              15              15              15              15
+verdict healthy                                  4               4               4               3               3
+verdict insufficient_evidence                    4               1               1               2               2
+no verdict                                       0               0               0               0               0
+causes named                                    12              15              15              16              16
+causes supported                                12               7               7               7               7
+causes not confirmed                             0               5               5               5               5
+causes not checked                               0               3               3               4               4
+causes unreadable                                0               0               0               0               0
+supported with partial citations                 0               2               2               1               1
+
+Highest case, both methods together
+  uncached tokens: 26,120
+  if nothing is cached: 32,826
+  as the guardrails count, unknown replies in full: 36,411
+
+Every attempt
+  case-20261226-171345-c950e8 single 1: answered, 1 requests, 3,003 uncached
+  case-20261226-171345-c950e8 loop 1: answered, 7 requests, 8,366 uncached
+  case-20261226-171345-fee057 single 1: answered, 1 requests, 3,283 uncached
+  case-20261226-171345-fee057 loop 1: answered, 7 requests, 6,995 uncached
+  case-20261226-171644-ca7a64 single 1: answered, 1 requests, 4,092 uncached
+  case-20261226-171644-ca7a64 loop 1: answered, 6 requests, 6,397 uncached
+  case-20261226-171654-d1d266 single 1: answered, 1 requests, 3,534 uncached
+  case-20261226-171654-d1d266 loop 1: answered, 5 requests, 12,483 uncached
+  case-20261226-172000-2433fc single 1: answered, 1 requests, 3,164 uncached
+  case-20261226-172000-2433fc loop 1: answered, 6 requests, 6,512 uncached
+  case-20261226-172000-75aecc single 1: answered, 1 requests, 3,726 uncached
+  case-20261226-172000-75aecc loop 1: answered, 10 requests, 20,652 uncached
+  case-20261226-172218-e71644 single 1: answered, 1 requests, 3,595 uncached
+  case-20261226-172218-e71644 loop 1: answered, 7 requests, 10,965 uncached
+  case-20261226-172303-46571b single 1: answered, 1 requests, 3,279 uncached
+  case-20261226-172303-46571b loop 1: answered, 6 requests, 7,170 uncached
+  case-20261226-172452-a88cfe single 1: answered, 1 requests, 2,833 uncached
+  case-20261226-172452-a88cfe loop 1: answered, 7 requests, 12,293 uncached
+  case-20261226-172527-a8ea32 single 1: answered, 1 requests, 3,740 uncached
+  case-20261226-172527-a8ea32 loop 1: answered, 8 requests, 22,380 uncached
+  case-20261226-172759-3b09bb single 1: answered, 1 requests, 2,972 uncached
+  case-20261226-172759-3b09bb loop 1: answered, 7 requests, 8,909 uncached
+  case-20261226-172847-2a9e0b single 1: answered, 1 requests, 3,489 uncached
+  case-20261226-172847-2a9e0b loop 1: answered, 4 requests, 4,813 uncached
+  case-20261226-173042-49c682 single 1: answered, 1 requests, 3,664 uncached
+  case-20261226-173042-49c682 loop 1: answered, 8 requests, 16,894 uncached
+  case-20261226-173130-34caf6 single 1: answered, 1 requests, 3,876 uncached
+  case-20261226-173130-34caf6 loop 1: answered, 5 requests, 7,070 uncached
+  case-20261226-173354-46507d single 1: answered, 1 requests, 3,575 uncached
+  case-20261226-173354-46507d loop 1: answered, 6 requests, 14,388 uncached
+  case-20261226-173459-3a4270 single 1: answered, 1 requests, 3,901 uncached
+  case-20261226-173459-3a4270 loop 1: answered, 6 requests, 10,500 uncached
+  case-20261226-173656-8cad6a single 1: answered, 1 requests, 3,447 uncached
+  case-20261226-173656-8cad6a loop 1: answered, 4 requests, 6,287 uncached
+  case-20261226-173833-85d2e4 single 1: answered, 1 requests, 3,181 uncached
+  case-20261226-173833-85d2e4 loop 1: answered, 7 requests, 6,596 uncached
+  case-20261226-173929-c46037 single 1: answered, 1 requests, 3,375 uncached
+  case-20261226-173929-c46037 loop 1: answered, 5 requests, 8,360 uncached
+  case-20261226-174105-97e233 single 1: answered, 1 requests, 3,694 uncached
+  case-20261226-174105-97e233 loop 1: answered, 7 requests, 16,129 uncached

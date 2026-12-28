@@ -1,0 +1,55 @@
+{
+ "case_id": "case-20261226-173130-34caf6",
+ "outcome": "answered",
+ "problem": null,
+ "answer": {
+  "verdict": "diagnosed",
+  "causes": [
+   {
+    "name": "provider_timeout",
+    "description": "The orders service called payments and waited longer than its 2000\u202fms deadline. The call timed out (deadline_exceeded) causing an error and long checkout latency.",
+    "trigger": "ev-03240",
+    "evidence_for": [
+     {
+      "evidence_id": "ev-04007",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-03912",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-12741",
+      "kind": "circumstantial"
+     }
+    ],
+    "evidence_against": []
+   }
+  ],
+  "evidence": [
+   {
+    "evidence_id": "ev-03240",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-04007",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-03912",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-12741",
+    "kind": "circumstantial"
+   }
+  ],
+  "missing_checks": [
+   "verify orders timeout configuration matches payments response times",
+   "monitor payments latency after each deployment"
+  ],
+  "next_step": "Roll back or hot\u2011fix the orders ord\u2011r14 deployment (ev-03240) to restore the previous checkout call behavior, and add alerts for payments call latency exceeding the 2000\u202fms deadline."
+ },
+ "harmed": [],
+ "raw": "{\n  \"verdict\": \"diagnosed\",\n  \"causes\": [\n    {\n      \"name\": \"provider_timeout\",\n      \"description\": \"The orders service called payments and waited longer than its 2000\u202fms deadline. The call timed out (deadline_exceeded) causing an error and long checkout latency.\",\n      \"trigger\": \"ev-03240\",\n      \"evidence_for\": [\n        { \"evidence_id\": \"ev-04007\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-03912\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-12741\", \"kind\": \"circumstantial\" }\n      ],\n      \"evidence_against\": []\n    }\n  ],\n  \"evidence\": [\n    { \"evidence_id\": \"ev-03240\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-04007\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-03912\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-12741\", \"kind\": \"circumstantial\" }\n  ],\n  \"missing_checks\": [\n    \"verify orders timeout configuration matches payments response times\",\n    \"monitor payments latency after each deployment\"\n  ],\n  \"next_step\": \"Roll back or hot\u2011fix the orders ord\u2011r14 deployment (ev-03240) to restore the previous checkout call behavior, and add alerts for payments call latency exceeding the 2000\u202fms deadline.\"\n}"
+}

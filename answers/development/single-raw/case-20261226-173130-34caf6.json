@@ -1,0 +1,76 @@
+{
+ "case_id": "case-20261226-173130-34caf6",
+ "outcome": "answered",
+ "problem": null,
+ "answer": {
+  "verdict": "diagnosed",
+  "causes": [
+   {
+    "name": "provider_timeout",
+    "description": "The orders service waits up to 2000\u202fms for a payment response. After the payments service was redeployed (ev-03779) its charge endpoint became slower (p95_ms rose to ~2400\u202fms). Orders therefore hit a deadline, logged \u201ccall payments: no response within 2000\u202fms\u201d and returned an error instead of the payment result.",
+    "trigger": "ev-03779",
+    "evidence_for": [
+     {
+      "evidence_id": "ev-04007",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-03912",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-03779",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-12744",
+      "kind": "circumstantial"
+     },
+     {
+      "evidence_id": "ev-12746",
+      "kind": "circumstantial"
+     }
+    ],
+    "evidence_against": [
+     {
+      "evidence_id": "ev-12740",
+      "kind": "circumstantial"
+     },
+     {
+      "evidence_id": "ev-12742",
+      "kind": "circumstantial"
+     }
+    ]
+   }
+  ],
+  "evidence": [
+   {
+    "evidence_id": "ev-04007",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-03912",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-03779",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-12744",
+    "kind": "circumstantial"
+   },
+   {
+    "evidence_id": "ev-12746",
+    "kind": "circumstantial"
+   }
+  ],
+  "missing_checks": [
+   "Latency monitoring for payments charge endpoint",
+   "Circuit\u2011breaker or fallback for payment timeouts in orders"
+  ],
+  "next_step": "Rollback the payments service to the previous version (pay\u2011r15) or increase the orders timeout threshold while investigating the cause of the slowdown introduced in the pay\u2011r16 deployment. Add alerts on payment\u2011service p95 latency and on orders timeout errors."
+ },
+ "harmed": [],
+ "raw": "{\n  \"verdict\": \"diagnosed\",\n  \"causes\": [\n    {\n      \"name\": \"provider_timeout\",\n      \"description\": \"The orders service waits up to 2000\u202fms for a payment response. After the payments service was redeployed (ev-03779) its charge endpoint became slower (p95_ms rose to ~2400\u202fms). Orders therefore hit a deadline, logged \u201ccall payments: no response within 2000\u202fms\u201d and returned an error instead of the payment result.\",\n      \"trigger\": \"ev-03779\",\n      \"evidence_for\": [\n        { \"evidence_id\": \"ev-04007\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-03912\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-03779\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-12744\", \"kind\": \"circumstantial\" },\n        { \"evidence_id\": \"ev-12746\", \"kind\": \"circumstantial\" }\n      ],\n      \"evidence_against\": [\n        { \"evidence_id\": \"ev-12740\", \"kind\": \"circumstantial\" },\n        { \"evidence_id\": \"ev-12742\", \"kind\": \"circumstantial\" }\n      ]\n    }\n  ],\n  \"evidence\": [\n    { \"evidence_id\": \"ev-04007\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-03912\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-03779\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-12744\", \"kind\": \"circumstantial\" },\n    { \"evidence_id\": \"ev-12746\", \"kind\": \"circumstantial\" }\n  ],\n  \"missing_checks\": [\n    \"Latency monitoring for payments charge endpoint\",\n    \"Circuit\u2011breaker or fallback for payment timeouts in orders\"\n  ],\n  \"next_step\": \"Rollback the payments service to the previous version (pay\u2011r15) or increase the orders timeout threshold while investigating the cause of the slowdown introduced in the pay\u2011r16 deployment. Add alerts on payment\u2011service p95 latency and on orders timeout errors.\"\n}"
+}

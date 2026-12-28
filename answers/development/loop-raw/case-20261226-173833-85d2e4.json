@@ -1,0 +1,48 @@
+{
+ "case_id": "case-20261226-173833-85d2e4",
+ "outcome": "answered",
+ "problem": null,
+ "answer": {
+  "verdict": "diagnosed",
+  "causes": [
+   {
+    "name": "validation_regression",
+    "description": "A change to checkout.rules (rules-6 \u2192 rules-5) caused valid checkout requests to be rejected, resulting in WARN \"checkout refused\" logs and HTTP 422 responses from the orders service.",
+    "trigger": "ev-03357",
+    "evidence_for": [
+     {
+      "evidence_id": "ev-03388",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-03392",
+      "kind": "direct"
+     },
+     {
+      "evidence_id": "ev-03357",
+      "kind": "direct"
+     }
+    ],
+    "evidence_against": []
+   }
+  ],
+  "evidence": [
+   {
+    "evidence_id": "ev-03388",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-03392",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-03357",
+    "kind": "direct"
+   }
+  ],
+  "missing_checks": [],
+  "next_step": "Rollback the checkout.rules change (ev-03357) or adjust the new rules to accept the previously valid requests, then monitor for disappearance of WARN logs and 422 responses."
+ },
+ "harmed": [],
+ "raw": "{\n  \"verdict\": \"diagnosed\",\n  \"causes\": [\n    {\n      \"name\": \"validation_regression\",\n      \"description\": \"A change to checkout.rules (rules-6 \u2192 rules-5) caused valid checkout requests to be rejected, resulting in WARN \\\"checkout refused\\\" logs and HTTP 422 responses from the orders service.\",\n      \"trigger\": \"ev-03357\",\n      \"evidence_for\": [\n        { \"evidence_id\": \"ev-03388\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-03392\", \"kind\": \"direct\" },\n        { \"evidence_id\": \"ev-03357\", \"kind\": \"direct\" }\n      ],\n      \"evidence_against\": []\n    }\n  ],\n  \"evidence\": [\n    { \"evidence_id\": \"ev-03388\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-03392\", \"kind\": \"direct\" },\n    { \"evidence_id\": \"ev-03357\", \"kind\": \"direct\" }\n  ],\n  \"missing_checks\": [],\n  \"next_step\": \"Rollback the checkout.rules change (ev-03357) or adjust the new rules to accept the previously valid requests, then monitor for disappearance of WARN logs and 422 responses.\"\n}"
+}

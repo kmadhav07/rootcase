@@ -1,0 +1,30 @@
+{
+ "case_id": "case-20261226-171345-c950e8",
+ "outcome": "answered",
+ "problem": null,
+ "answer": {
+  "verdict": "healthy",
+  "causes": [],
+  "evidence": [
+   {
+    "evidence_id": "ev-10067",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-00013",
+    "kind": "direct"
+   },
+   {
+    "evidence_id": "ev-03172",
+    "kind": "direct"
+   }
+  ],
+  "missing_checks": [
+   "customer impact measurement (orders harmed count)",
+   "error rate alerting for unexpected status codes",
+   "database connection pool saturation monitoring"
+  ],
+  "next_step": "No technical fault detected. Continue normal operation and ensure that impact metrics for harmed orders are collected for future investigations."
+ },
+ "harmed": []
+}
