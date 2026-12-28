@@ -140,7 +140,9 @@ The double charge, `case-20261226-221810-e547db`, ran with the same setup.
 | Check | supported | supported, complete citations | not checked: it cites no record that shows the cause itself |
 | Requests, uncached tokens | – | 1, 3,943 | 6, 11,199 |
 
-**No method says that customers were charged twice,** or that the release of Orders before it (`ev-02146`) made a second try dangerous. The Investigator lists that release among its evidence without a word about it. The 232 orders that were charged twice are found by plain code that compares the records, not by a model.
+**No method says that customers were charged more than once,** or that the release of Orders before it (`ev-02146`) made a second try dangerous. The Investigator lists that release among its evidence without a word about it. Plain code finds the 232 orders with more than one charge, by comparing the records. No model does.
+
+The payment provider's own ledger confirms these 232 and no other. **By the cutoff, 133 had been charged twice and 99 three times:** 331 charges too many, worth 5,388.26 INR and 816.24 USD. The shop and the money are simulated. The ledger is in the raw recording, which is not published, so a reader can check the 232 in the sealed case but not this split.
 
 ## Published files
 
