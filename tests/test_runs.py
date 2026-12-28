@@ -409,6 +409,46 @@ def test_the_saved_answers_are_what_the_saved_runs_say(tmp_path):
         assert path.read_text() == saved.read_text()
 
 
+def test_wrong_runs_and_wrong_claims_are_counted_apart():
+    wrong_runs, claims, extra = {}, {}, []
+    for method, records in tally.finished(SAVED_RUNS).items():
+        wrong_runs[method], claims[method] = 0, [0, 0]
+        for case_id, record in records.items():
+            label = json.loads(
+                (ROOT / "labels/development" / f"{case_id}.json").read_text()
+            )
+            said = tally.raw(record)
+            known = (label["mechanism"], label["trigger_evidence"])
+            right = [(c["name"], c["trigger"]) == known for c in said["causes"]]
+            fine = said["verdict"] == label["expected_verdict"] and all(right[:1])
+            wrong_runs[method] += not fine
+            claims[method][0] += right.count(True)
+            claims[method][1] += right.count(False)
+            if fine and not all(right):
+                extra.append((case_id, method))
+
+    assert wrong_runs == {"single": 7, "loop": 6}
+    assert claims == {"single": [8, 7], "loop": [9, 7]}
+    assert extra == [("case-20261226-173354-46507d", "loop")]  # 14 is 13 and this one.
+
+
+def test_unknown_tokens_are_not_added_to_the_measured_ones():
+    highest = {}
+    unknown = 0
+    for records in tally.finished(SAVED_RUNS).values():
+        for case_id, record in records.items():
+            used = tally.usage(record)
+            most = used["at most"] - used["input"] - used["output"]
+            unknown += most
+            measured, at_most = highest.get(case_id, (0, 0))
+            measured += used["uncached"]
+            highest[case_id] = (measured, at_most + used["uncached"] + most)
+
+    assert unknown == 50_054
+    assert max(measured for measured, _ in highest.values()) == 26_120
+    assert max(at_most for _, at_most in highest.values()) == 35_387
+
+
 def test_each_way_to_end_is_counted_on_its_own(three):
     text = tally.summary(three)
 

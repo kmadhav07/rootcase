@@ -52,6 +52,21 @@ Compared with the labels, both methods together:
 
 No wrong claim was supported, and no right one was called contradicted. The 3 right ones that were not checked cited no record that shows the cause itself. **This is no proof of the check:** it was written when these cases were known, and it uses the knowledge of the rules.
 
+## Runs and claims are counted apart
+
+A **run** is one method on one case. It is wrong if its verdict, its first cause or the release of that cause is wrong. A **claim** is one cause that a run names. A run can name none, one or several.
+
+| | Single call | Investigator | Both |
+|---|---:|---:|---:|
+| Runs | 20 | 20 | 40 |
+| **Wrong runs** | 7 | 6 | **13** |
+| Runs that named no cause | 5 | 5 | 10 |
+| Claims | 15 | 16 | 31 |
+| Right claims | 8 | 9 | 17 |
+| **Wrong claims** | 7 | 7 | **14** |
+
+**13 and 14 differ by one claim.** Each of the 13 wrong runs has exactly one wrong claim. The 14th is the second cause that the Investigator named on `46507d`: pool starvation. That run counts as right, because its first cause and release are right.
+
 ## Every wrong answer
 
 | Case | Who | Said | Right | The check |
@@ -67,7 +82,7 @@ No wrong claim was supported, and no right one was called contradicted. The 3 ri
 | `3a4270` | Single | pool starvation, `ev-04952` | slow query, `ev-04739` | Not confirmed: the statement itself took 1,281 ms |
 | `3a4270` | Investigator | pool starvation, `ev-04739` | slow query, the same release | Not confirmed: the same |
 
-**Not in the scores:** the scorer looks at the first cause only. On `46507d` the Investigator named the right cause first and pool starvation second. The second one is not confirmed.
+One more wrong claim is in a run that counts as right: `46507d`, Investigator, the second cause. The check calls it not confirmed.
 
 Two mistakes come back:
 
@@ -82,17 +97,36 @@ Two mistakes come back:
 | Input tokens | 0 | 51,902 | 279,335 |
 | of these cached | 0 | 768 | 85,760 |
 | Output tokens | 0 | 18,289 | 20,584 |
-| Uncached tokens in all | 0 | 69,423 | 214,159 |
-| Uncached for a case, middle / most | 0 | 3,512 / 4,092 | 8,638 / 22,380 |
-| Model at work for a case, middle / most | – | 1.8 / 2.0 s | 3.6 / 6.1 s |
-| Whole run, middle / most | 1.5 / 4.3 ms | 5 / 19 s | 86 / 176 s |
+| Uncached tokens, **measured** | 0 | 69,423 | 214,159 |
+| Requests with **unknown** token use | 0 | 0 | 4 |
+| Tokens of these, at most | 0 | 0 | 50,054 |
+| Measured uncached for a case, middle / most | 0 | 3,512 / 4,092 | 8,638 / 22,380 |
 
-- The whole run is longer than the model's work because the free plan allows 8,000 tokens a minute, and the program waits for that.
-- Groq rejected 4 requests of the Investigator (status 400), in 3 cases, because the model garbled the name of a tool, such as `logs<|channel|>commentary`. The run went on each time. Groq gave no token count for these, so the figures above are without them. The guardrails counted them in full.
+- Groq rejected 4 requests of the Investigator (status 400), in 3 cases, because the model garbled the name of a tool, such as `logs<|channel|>commentary`. The run went on each time. Groq gave no token count for these. So the Investigator used 214,159 measured tokens and between 0 and 50,054 more. The upper figure is what the guardrails counted.
+
+**Time, for one case (middle / most) and for all 20:**
+
+| | Single call | All | Investigator | All |
+|---|---:|---:|---:|---:|
+| Inference: the time Groq itself reports | 1.4 / 1.8 s | 27 s | 1.6 / 2.4 s | 35 s |
+| Requests, from sending to the reply. Includes inference, Groq's queue and the network | 1.8 / 2.0 s | 33 s | 3.6 / 6.1 s | 75 s |
+| Waiting for the free plan's 8,000 tokens a minute | 2.7 / 16.6 s | 128 s | 82.1 / 169.9 s | 1,720 s |
+| Whole run | 4.7 / 18.6 s | 161 s | 85.6 / 176.4 s | 1,798 s |
+
+- The rules take 1.5 / 4.3 ms, without a network.
+- **Nearly all the time of the Investigator is waiting for the quota,** and not the model. Another plan would have other waits.
+- Groq reports no inference time for the 4 rejected requests. They are in the second row only.
+- The hours between runs, while the daily quota filled up again, are in none of these figures.
 
 ## The row of the quota table
 
-The highest case, `a8ea32`, needs **26,120 uncached tokens** for both methods, or 32,826 for the highest case if nothing is cached. That is the row **25K–60K**, the same as in M2 (28,910, measured on 7 other cases). The row allows one pass only, unless the tool output shrinks more.
+| Highest case, both methods together | Uncached tokens |
+|---|---:|
+| Measured: `a8ea32` | 26,120 |
+| With the unknown requests at their most: `46571b` | 35,387 (10,449 measured) |
+| M2, on 7 other cases | 28,910 |
+
+All three are in the row **25K–60K**, so it stays. That row allows one pass only, unless the tool output shrinks more.
 
 The daily limit of 100 requests is a bucket: one request comes back every 14 minutes and 24 seconds.
 
@@ -107,6 +141,10 @@ The double charge, `case-20261226-221810-e547db`, ran with the same setup.
 | Requests, uncached tokens | – | 1, 3,943 | 6, 11,199 |
 
 **No method says that customers were charged twice,** or that the release of Orders before it (`ev-02146`) made a second try dangerous. The Investigator lists that release among its evidence without a word about it. The 232 orders that were charged twice are found by plain code that compares the records, not by a model.
+
+## Published files
+
+Every file of M3-07 was searched for the key, other key formats, account numbers, email addresses, card numbers, folder names of the Mac and network addresses. Only made-up values in a test were found. The replies of Groq keep their technical numbers (`req_…`, `chatcmpl-…`). They give no access and are part of the original reply.
 
 ## Limits
 
